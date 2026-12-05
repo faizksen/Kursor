@@ -9,10 +9,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import dev.faizksen.kursor.R
+import dev.faizksen.kursor.resources.Res
+import dev.faizksen.kursor.resources.top_level_alerts
+import dev.faizksen.kursor.resources.top_level_converter
+import dev.faizksen.kursor.resources.top_level_more
 import dev.faizksen.kursor.alerts.navigation.AlertsRoute
 import dev.faizksen.kursor.converter.navigation.ConverterRoute
 import dev.faizksen.kursor.settings.navigation.SettingsRoute
@@ -62,9 +65,9 @@ fun KursorNavHost(
             onRunClick = appState.navController::navigateToRunDetail,
         )
         runDetailScreen(onBackClick = appState.navController::popBackStack)
-        composable<ConverterRoute> { PlaceholderScreen(stringResource(R.string.top_level_converter)) }
-        composable<AlertsRoute> { PlaceholderScreen(stringResource(R.string.top_level_alerts)) }
-        composable<SettingsRoute> { PlaceholderScreen(stringResource(R.string.top_level_more)) }
+        composable<ConverterRoute> { PlaceholderScreen(stringResource(Res.string.top_level_converter)) }
+        composable<AlertsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_alerts)) }
+        composable<SettingsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_more)) }
     }
 }
 

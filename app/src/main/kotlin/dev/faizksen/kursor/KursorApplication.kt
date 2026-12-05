@@ -2,7 +2,7 @@ package dev.faizksen.kursor
 
 import android.app.Application
 import androidx.work.Configuration
-import dev.faizksen.kursor.di.appModule
+import dev.faizksen.kursor.di.androidAppModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.factory.KoinWorkerFactory
 import org.koin.core.context.startKoin
@@ -13,7 +13,7 @@ class KursorApplication : Application(), Configuration.Provider {
         super.onCreate()
         startKoin {
             androidContext(this@KursorApplication)
-            modules(appModule)
+            modules(androidAppModule)
         }
     }
 

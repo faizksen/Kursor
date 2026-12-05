@@ -36,26 +36,17 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:designsystem"))
-    implementation(project(":feature:watchlist"))
-    implementation(project(":feature:converter"))
-    implementation(project(":feature:alerts"))
-    implementation(project(":feature:settings"))
+    implementation(project(":composeApp"))
     implementation(project(":core:sync"))
-    implementation(project(":core:domain"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.compose.material3.adaptive)
-    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
 
     implementation(libs.androidx.work.runtime)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.workmanager)
-    implementation(libs.koin.compose.viewmodel)
 
     testImplementation(platform(libs.koin.bom))
     testImplementation(libs.koin.test)

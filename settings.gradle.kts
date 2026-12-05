@@ -25,6 +25,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Kursor"
 include(":app")
+include(":composeApp")
 include(":core:model")
 include(":core:common")
 include(":core:database")

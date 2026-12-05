@@ -1,13 +1,17 @@
 package dev.faizksen.kursor.navigation
 
-import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.faizksen.kursor.R
+import org.jetbrains.compose.resources.StringResource
+import dev.faizksen.kursor.resources.Res
+import dev.faizksen.kursor.resources.top_level_alerts
+import dev.faizksen.kursor.resources.top_level_converter
+import dev.faizksen.kursor.resources.top_level_more
+import dev.faizksen.kursor.resources.top_level_rates
 import dev.faizksen.kursor.alerts.navigation.AlertsRoute
 import dev.faizksen.kursor.converter.navigation.ConverterRoute
 import dev.faizksen.kursor.settings.navigation.SettingsRoute
@@ -15,27 +19,27 @@ import dev.faizksen.kursor.watchlist.navigation.WatchlistRoute
 import kotlin.reflect.KClass
 
 enum class TopLevelDestination(
-    @get:StringRes val labelRes: Int,
+    val labelRes: StringResource,
     val icon: ImageVector,
     val route: KClass<*>,
 ) {
     RATES(
-        labelRes = R.string.top_level_rates,
-        icon = Icons.Default.List,
+        labelRes = Res.string.top_level_rates,
+        icon = Icons.AutoMirrored.Filled.List,
         route = WatchlistRoute::class,
     ),
     CONVERTER(
-        labelRes = R.string.top_level_converter,
+        labelRes = Res.string.top_level_converter,
         icon = Icons.Default.Refresh,
         route = ConverterRoute::class,
     ),
     ALERTS(
-        labelRes = R.string.top_level_alerts,
+        labelRes = Res.string.top_level_alerts,
         icon = Icons.Default.Notifications,
         route = AlertsRoute::class,
     ),
     MORE(
-        labelRes = R.string.top_level_more,
+        labelRes = Res.string.top_level_more,
         icon = Icons.Default.MoreVert,
         route = SettingsRoute::class,
     )

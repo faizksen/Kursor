@@ -8,7 +8,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.window.core.layout.WindowSizeClass
 import dev.faizksen.kursor.navigation.KursorNavHost
 import dev.faizksen.kursor.navigation.TopLevelDestination

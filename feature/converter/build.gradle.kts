@@ -1,7 +1,9 @@
 plugins {
-    alias(libs.plugins.kursor.feature)
+    alias(libs.plugins.kursor.kmp.feature)
 }
 
-android {
-    namespace = "dev.faizksen.kursor.converter"
+kotlin {
+    android {
+        namespace = "dev.faizksen.kursor.converter"
+    }
 }
