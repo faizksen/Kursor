@@ -26,6 +26,14 @@ gradlePlugin {
             id = "kursor.compose"
             implementationClass = "dev.faizksen.kursor.build_logic.KursorComposeConventionPlugin"
         }
+        register("kursorKmpCompose") {
+            id = "kursor.kmp.compose"
+            implementationClass = "dev.faizksen.kursor.build_logic.KursorKmpComposeConventionPlugin"
+        }
+        register("kursorKmpFeature") {
+            id = "kursor.kmp.feature"
+            implementationClass = "dev.faizksen.kursor.build_logic.KursorKmpFeatureConventionPlugin"
+        }
         register("kursorFeature") {
             id = "kursor.feature"
             implementationClass = "dev.faizksen.kursor.build_logic.KursorFeatureConventionPlugin"
