@@ -1,12 +1,19 @@
 plugins {
-    alias(libs.plugins.kursor.android.library)
+    alias(libs.plugins.kursor.kmp.library)
 }
 
-android {
-    namespace = "dev.faizksen.kursor.format"
-}
+kotlin {
+    android {
+        namespace = "dev.faizksen.kursor.format"
+    }
 
-dependencies {
-    api(project(":core:model"))
-    api(libs.kotlinx.datetime)
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":core:model"))
+            api(libs.kotlinx.datetime)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+    }
 }

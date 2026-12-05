@@ -30,9 +30,10 @@ interface CurrencyDisplayNames {
     fun displayName(code: CurrencyCode, languageTag: String): String?
 }
 
-val dateTimeFormats: DateTimeFormats = JvmDateTimeFormats()
+expect val dateTimeFormats: DateTimeFormats
 
-fun dateTimeFormatsUsing(patterns: DateTimePatterns): DateTimeFormats =
-    JvmDateTimeFormats(patterns)
-val numberFormats: NumberFormats = JvmNumberFormats()
-val currencyDisplayNames: CurrencyDisplayNames = JvmCurrencyDisplayNames()
+expect val numberFormats: NumberFormats
+
+expect val currencyDisplayNames: CurrencyDisplayNames
+
+expect fun dateTimeFormatsUsing(patterns: DateTimePatterns): DateTimeFormats

@@ -75,4 +75,13 @@ internal class JvmCurrencyDisplayNames : CurrencyDisplayNames {
     }
 }
 
+actual val dateTimeFormats: DateTimeFormats = JvmDateTimeFormats()
+
+actual val numberFormats: NumberFormats = JvmNumberFormats()
+
+actual val currencyDisplayNames: CurrencyDisplayNames = JvmCurrencyDisplayNames()
+
+actual fun dateTimeFormatsUsing(patterns: DateTimePatterns): DateTimeFormats =
+    JvmDateTimeFormats(patterns)
+
 private fun String.toLocale(): Locale = Locale.forLanguageTag(this)
