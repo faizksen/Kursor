@@ -25,8 +25,8 @@ abstract class BaseMviViewModel<State : UiState, Action : UiAction, Effect : UiE
     protected abstract fun handleActions(action: Action)
 
     protected open fun onHandleActionsError(action: Action, e: Throwable) {
-        System.err.println("${this::class.simpleName}: handleActions crash on action=$action")
-        e.printStackTrace()
+        println("${this::class.simpleName}: handleActions crash on action=$action")
+        println(e.stackTraceToString())
     }
 
     fun obtainAction(action: Action) {

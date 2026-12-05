@@ -1,12 +1,19 @@
 plugins {
-    alias(libs.plugins.kursor.android.library)
+    alias(libs.plugins.kursor.kmp.library)
 }
 
-android {
-    namespace = "dev.faizksen.kursor.ui"
-}
+kotlin {
+    android {
+        namespace = "dev.faizksen.kursor.ui"
+    }
 
-dependencies {
-    api(libs.androidx.lifecycle.viewmodel)
-    api(libs.kotlinx.coroutines.core)
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.compose.lifecycle.viewmodel)
+            api(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+    }
 }
