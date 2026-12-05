@@ -1,8 +1,14 @@
 plugins {
-    alias(libs.plugins.kursor.android.library)
-    alias(libs.plugins.kursor.compose)
+    alias(libs.plugins.kursor.kmp.compose)
 }
 
-android {
-    namespace = "dev.faizksen.kursor.designsystem"
+kotlin {
+    android {
+        namespace = "dev.faizksen.kursor.designsystem"
+    }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "dev.faizksen.kursor.designsystem.resources"
 }

@@ -14,12 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import dev.faizksen.kursor.designsystem.resources.Res
+import dev.faizksen.kursor.designsystem.resources.ds_navigate_back
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.faizksen.kursor.designsystem.KursorTheme
-import dev.faizksen.kursor.designsystem.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,7 +29,7 @@ fun ScreenTopBar(
     title: String,
     modifier: Modifier = Modifier,
     navButtonIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
-    navButtonContentDescription: String = stringResource(R.string.ds_navigate_back),
+    navButtonContentDescription: String = stringResource(Res.string.ds_navigate_back),
     lifted: Boolean = false,
     actions: @Composable (RowScope.() -> Unit) = {}
 ) {
