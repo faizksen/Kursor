@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.faizksen.kursor.designsystem.KursorDimens
@@ -28,7 +28,10 @@ import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
-import dev.faizksen.kursor.watchlist.R
+import dev.faizksen.kursor.watchlist.resources.Res
+import dev.faizksen.kursor.watchlist.resources.add_pair_no_providers
+import dev.faizksen.kursor.watchlist.resources.add_pair_recommended
+import dev.faizksen.kursor.watchlist.resources.add_pair_show_all
 
 private val RadioSize = 20.dp
 private val RadioDotSize = 10.dp
@@ -50,7 +53,7 @@ internal fun ProviderList(
 ) {
     if (providers.isEmpty()) {
         header()
-        Note(text = stringResource(R.string.add_pair_no_providers))
+        Note(text = stringResource(Res.string.add_pair_no_providers))
         return
     }
 
@@ -92,7 +95,7 @@ internal fun ProviderList(
         if (!showingEveryProvider) {
             item {
                 Note(
-                    text = stringResource(R.string.add_pair_show_all, everyProviderCount),
+                    text = stringResource(Res.string.add_pair_show_all, everyProviderCount),
                     color = KursorTheme.colorScheme.primary,
                     modifier = Modifier.clickable(onClick = onShowEvery),
                 )
@@ -127,7 +130,7 @@ private fun ProviderRow(
                 )
                 if (recommended) {
                     Text(
-                        text = stringResource(R.string.add_pair_recommended),
+                        text = stringResource(Res.string.add_pair_recommended),
                         style = KursorTheme.typography.labelSmall,
                         color = KursorTheme.colorScheme.primary,
                     )

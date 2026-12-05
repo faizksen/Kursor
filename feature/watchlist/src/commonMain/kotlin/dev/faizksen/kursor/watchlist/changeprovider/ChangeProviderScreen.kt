@@ -13,13 +13,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.faizksen.kursor.designsystem.KursorDimens
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.designsystem.components.KursorButton
 import dev.faizksen.kursor.designsystem.components.ScreenTopBar
-import dev.faizksen.kursor.watchlist.R
+import dev.faizksen.kursor.watchlist.resources.Res
+import dev.faizksen.kursor.watchlist.resources.change_provider_confirm
+import dev.faizksen.kursor.watchlist.resources.change_provider_gone
+import dev.faizksen.kursor.watchlist.resources.change_provider_subtitle
+import dev.faizksen.kursor.watchlist.resources.change_provider_title
 import dev.faizksen.kursor.watchlist.addpair.ProviderList
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -46,7 +50,7 @@ internal fun ChangeProviderContent(
         topBar = {
             ScreenTopBar(
                 onNavButtonClick = onClose,
-                title = stringResource(R.string.change_provider_title),
+                title = stringResource(Res.string.change_provider_title),
             )
         },
         bottomBar = {
@@ -61,7 +65,7 @@ internal fun ChangeProviderContent(
                             ),
                     ) {
                         KursorButton(
-                            text = stringResource(R.string.change_provider_confirm),
+                            text = stringResource(Res.string.change_provider_confirm),
                             onClick = { onAction(ChangeProviderUiAction.ConfirmClicked) },
                             enabled = state.selected != null && state.selected != state.current,
                             modifier = Modifier.fillMaxWidth(),
@@ -87,7 +91,7 @@ internal fun ChangeProviderContent(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = stringResource(R.string.change_provider_gone),
+                        text = stringResource(Res.string.change_provider_gone),
                         style = KursorTheme.typography.bodyMedium,
                         color = KursorTheme.colorScheme.onSurfaceVariant,
                     )
@@ -96,7 +100,7 @@ internal fun ChangeProviderContent(
                 is ChangeProviderUiState.Picking -> Column(modifier = Modifier.fillMaxSize()) {
                     Text(
                         text = stringResource(
-                            R.string.change_provider_subtitle,
+                            Res.string.change_provider_subtitle,
                             state.pair.base.code,
                             state.pair.quote.code,
                         ),

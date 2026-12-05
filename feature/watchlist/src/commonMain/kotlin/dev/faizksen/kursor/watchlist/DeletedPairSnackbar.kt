@@ -5,8 +5,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import dev.faizksen.kursor.model.CurrencyPair
+import dev.faizksen.kursor.watchlist.resources.Res
+import dev.faizksen.kursor.watchlist.resources.watchlist_pair_deleted
+import dev.faizksen.kursor.watchlist.resources.watchlist_undo
 
 @Composable
 internal fun DeletedPairSnackbar(
@@ -17,8 +20,8 @@ internal fun DeletedPairSnackbar(
 ) {
     if (pair == null) return
 
-    val message = stringResource(R.string.watchlist_pair_deleted, pair.base.code, pair.quote.code)
-    val undo = stringResource(R.string.watchlist_undo)
+    val message = stringResource(Res.string.watchlist_pair_deleted, pair.base.code, pair.quote.code)
+    val undo = stringResource(Res.string.watchlist_undo)
 
     LaunchedEffect(pair) {
         val result = hostState.showSnackbar(

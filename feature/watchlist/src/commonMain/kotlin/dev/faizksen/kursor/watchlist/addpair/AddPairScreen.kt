@@ -44,7 +44,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -58,7 +59,21 @@ import dev.faizksen.kursor.designsystem.components.KursorButton
 import dev.faizksen.kursor.designsystem.components.KursorSmallButton
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.Provider
-import dev.faizksen.kursor.watchlist.R
+import dev.faizksen.kursor.watchlist.resources.Res
+import dev.faizksen.kursor.watchlist.resources.add_pair_close
+import dev.faizksen.kursor.watchlist.resources.add_pair_confirm
+import dev.faizksen.kursor.watchlist.resources.add_pair_currencies_header
+import dev.faizksen.kursor.watchlist.resources.add_pair_matches
+import dev.faizksen.kursor.watchlist.resources.add_pair_nothing_found
+import dev.faizksen.kursor.watchlist.resources.add_pair_providers_header
+import dev.faizksen.kursor.watchlist.resources.add_pair_search_hint
+import dev.faizksen.kursor.watchlist.resources.add_pair_search_note
+import dev.faizksen.kursor.watchlist.resources.add_pair_step_base
+import dev.faizksen.kursor.watchlist.resources.add_pair_step_provider
+import dev.faizksen.kursor.watchlist.resources.add_pair_step_quote
+import dev.faizksen.kursor.watchlist.resources.add_pair_title
+import dev.faizksen.kursor.watchlist.resources.add_pair_too_old
+import dev.faizksen.kursor.watchlist.resources.add_pair_tracking
 import dev.faizksen.kursor.watchlist.rememberScrollingUp
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -155,7 +170,7 @@ private fun AddPairTopBar(
             IconButton(onClick = { onAction(AddPairUiAction.BackClicked) }) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.add_pair_close),
+                    contentDescription = stringResource(Res.string.add_pair_close),
                 )
             }
         },
@@ -165,7 +180,7 @@ private fun AddPairTopBar(
                 horizontalArrangement = Arrangement.spacedBy(KursorDimens.cardContentSpacing),
             ) {
                 Text(
-                    text = stringResource(R.string.add_pair_title),
+                    text = stringResource(Res.string.add_pair_title),
                     style = KursorTheme.typography.titleLarge,
                 )
                 if (searchInBar && picking?.step?.picksCurrency == true) {
@@ -183,7 +198,7 @@ private fun AddPairTopBar(
             if (confirmInBar && picking?.step == AddPairStep.PROVIDER) {
                 KursorSmallButton(
                     text = stringResource(
-                        R.string.add_pair_confirm,
+                        Res.string.add_pair_confirm,
                         picking.base?.code.orEmpty(),
                         picking.quote?.code.orEmpty(),
                     ),
@@ -216,7 +231,7 @@ private fun CatalogueTooOld() {
             shape = RoundedCornerShape(KursorRadius.cardCompact),
         ) {
             Text(
-                text = stringResource(R.string.add_pair_too_old),
+                text = stringResource(Res.string.add_pair_too_old),
                 style = KursorTheme.typography.bodyMedium,
                 color = KursorTheme.colors.stale,
                 textAlign = TextAlign.Center,
@@ -252,7 +267,7 @@ private fun Picking(
                 )
                 AddPairStep.PROVIDER -> {
                     PairSummary(base = state.base, quote = state.quote)
-                    SectionHeader(text = stringResource(R.string.add_pair_providers_header))
+                    SectionHeader(text = stringResource(Res.string.add_pair_providers_header))
                     ProviderList(
                         providers = state.providers,
                         selected = state.provider,
@@ -330,7 +345,7 @@ private fun SearchField(
         onValueChange = { changed -> onAction(AddPairUiAction.QueryChanged(changed)) },
         singleLine = true,
         shape = RoundedCornerShape(KursorRadius.card),
-        placeholder = { Text(text = stringResource(R.string.add_pair_search_hint)) },
+        placeholder = { Text(text = stringResource(Res.string.add_pair_search_hint)) },
         leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
         modifier = modifier,
     )
@@ -365,8 +380,8 @@ private fun CurrencyPicker(
     }
 
     if (matches.isEmpty()) {
-        SectionHeader(text = stringResource(R.string.add_pair_matches, matches.size))
-        Note(text = stringResource(R.string.add_pair_nothing_found, state.query.trim()))
+        SectionHeader(text = stringResource(Res.string.add_pair_matches, matches.size))
+        Note(text = stringResource(Res.string.add_pair_nothing_found, state.query.trim()))
         return
     }
 
@@ -384,9 +399,9 @@ private fun CurrencyPicker(
         item(span = { GridItemSpan(maxLineSpan) }) {
             SectionHeader(
                 text = if (state.query.isBlank()) {
-                    stringResource(R.string.add_pair_currencies_header)
+                    stringResource(Res.string.add_pair_currencies_header)
                 } else {
-                    stringResource(R.string.add_pair_matches, matches.size)
+                    stringResource(Res.string.add_pair_matches, matches.size)
                 },
             )
         }
@@ -410,7 +425,7 @@ private fun CurrencyPicker(
         }
 
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Note(text = stringResource(R.string.add_pair_search_note))
+            Note(text = stringResource(Res.string.add_pair_search_note))
         }
     }
 }
@@ -431,7 +446,7 @@ private fun PairSummary(base: CurrencyCode?, quote: CurrencyCode?) {
             ),
     ) {
         Text(
-            text = stringResource(R.string.add_pair_tracking, base.code, quote.code),
+            text = stringResource(Res.string.add_pair_tracking, base.code, quote.code),
             style = KursorTheme.typography.titleMedium,
             modifier = Modifier.padding(
                 horizontal = KursorDimens.cardPaddingHorizontal,
@@ -518,7 +533,7 @@ private fun AddPairBottomBar(
         ) {
             KursorButton(
                 text = stringResource(
-                    R.string.add_pair_confirm,
+                    Res.string.add_pair_confirm,
                     state.base?.code.orEmpty(),
                     state.quote?.code.orEmpty(),
                 ),
@@ -537,9 +552,9 @@ internal fun WindowAdaptiveInfo.isShortOnHeight(): Boolean = !windowSizeClass
 private val AddPairStep.picksCurrency: Boolean
     get() = this == AddPairStep.BASE || this == AddPairStep.QUOTE
 
-private val AddPairStep.labelRes: Int
+private val AddPairStep.labelRes: StringResource
     get() = when (this) {
-        AddPairStep.BASE -> R.string.add_pair_step_base
-        AddPairStep.QUOTE -> R.string.add_pair_step_quote
-        AddPairStep.PROVIDER -> R.string.add_pair_step_provider
+        AddPairStep.BASE -> Res.string.add_pair_step_base
+        AddPairStep.QUOTE -> Res.string.add_pair_step_quote
+        AddPairStep.PROVIDER -> Res.string.add_pair_step_provider
     }

@@ -46,8 +46,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -78,6 +79,33 @@ import kotlinx.datetime.LocalDate
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import org.koin.compose.viewmodel.koinViewModel
+import dev.faizksen.kursor.watchlist.resources.Res
+import dev.faizksen.kursor.watchlist.resources.source_cbr
+import dev.faizksen.kursor.watchlist.resources.source_coingecko
+import dev.faizksen.kursor.watchlist.resources.source_frankfurter
+import dev.faizksen.kursor.watchlist.resources.watchlist_action_more
+import dev.faizksen.kursor.watchlist.resources.watchlist_action_refresh
+import dev.faizksen.kursor.watchlist.resources.watchlist_add_pair
+import dev.faizksen.kursor.watchlist.resources.watchlist_empty_subtitle
+import dev.faizksen.kursor.watchlist.resources.watchlist_empty_title
+import dev.faizksen.kursor.watchlist.resources.watchlist_never_updated
+import dev.faizksen.kursor.watchlist.resources.watchlist_pair
+import dev.faizksen.kursor.watchlist.resources.watchlist_rate_meta
+import dev.faizksen.kursor.watchlist.resources.watchlist_rate_placeholder
+import dev.faizksen.kursor.watchlist.resources.watchlist_rate_quiet
+import dev.faizksen.kursor.watchlist.resources.watchlist_rate_unavailable
+import dev.faizksen.kursor.watchlist.resources.watchlist_retry
+import dev.faizksen.kursor.watchlist.resources.watchlist_sync_failed
+import dev.faizksen.kursor.watchlist.resources.watchlist_sync_failed_attempts
+import dev.faizksen.kursor.watchlist.resources.watchlist_sync_will_retry
+import dev.faizksen.kursor.watchlist.resources.watchlist_syncing
+import dev.faizksen.kursor.watchlist.resources.watchlist_syncing_progress
+import dev.faizksen.kursor.watchlist.resources.watchlist_title
+import dev.faizksen.kursor.watchlist.resources.watchlist_updated_at
+import dev.faizksen.kursor.watchlist.resources.watchlist_updated_hours_ago
+import dev.faizksen.kursor.watchlist.resources.watchlist_updated_just_now
+import dev.faizksen.kursor.watchlist.resources.watchlist_updated_minutes_ago
+import dev.faizksen.kursor.watchlist.resources.watchlist_updated_partially
 
 private const val HeaderItems = 1
 
@@ -146,7 +174,7 @@ fun WatchlistContent(
         containerColor = KursorTheme.colorScheme.background,
         topBar = {
             RootTopBar(
-                title = stringResource(R.string.watchlist_title),
+                title = stringResource(Res.string.watchlist_title),
                 lifted = gridState.canScrollBackward,
                 collapsed = collapsed,
                 compactContent = {
@@ -163,13 +191,13 @@ fun WatchlistContent(
                     if (results != null) {
                         TopAppBarButton(
                             icon = Icons.Default.Refresh,
-                            contentDescription = stringResource(R.string.watchlist_action_refresh),
+                            contentDescription = stringResource(Res.string.watchlist_action_refresh),
                             onClick = { onAction(WatchlistUiAction.RefreshClicked) },
                             enabled = results.lastUpdate !is LastUpdate.Progress,
                         )
                         TopAppBarButton(
                             icon = Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.watchlist_action_more),
+                            contentDescription = stringResource(Res.string.watchlist_action_more),
                             onClick = onSyncStatusClick,
                         )
                     }
@@ -310,20 +338,20 @@ private fun WatchlistEmpty(
             verticalArrangement = Arrangement.spacedBy(EmptyContentSpacing),
         ) {
             Text(
-                text = stringResource(R.string.watchlist_empty_title),
+                text = stringResource(Res.string.watchlist_empty_title),
                 style = KursorTheme.typography.titleMedium,
                 color = KursorTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = stringResource(R.string.watchlist_empty_subtitle),
+                text = stringResource(Res.string.watchlist_empty_subtitle),
                 style = KursorTheme.typography.bodyMedium,
                 color = KursorTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }
         KursorButton(
-            text = stringResource(R.string.watchlist_add_pair),
+            text = stringResource(Res.string.watchlist_add_pair),
             onClick = onAddPairClick,
         )
     }
@@ -448,10 +476,10 @@ private fun FreshnessRow(
     }
 }
 
-private fun failedTitleRes(lastUpdate: LastUpdate.Failed): Int = if (lastUpdate.willRetry) {
-    R.string.watchlist_sync_will_retry
+private fun failedTitleRes(lastUpdate: LastUpdate.Failed): StringResource = if (lastUpdate.willRetry) {
+    Res.string.watchlist_sync_will_retry
 } else {
-    R.string.watchlist_sync_failed
+    Res.string.watchlist_sync_failed
 }
 
 @Composable
@@ -493,7 +521,7 @@ private fun FreshnessRowFailed(
                 )
                 Text(
                     text = pluralStringResource(
-                        R.plurals.watchlist_sync_failed_attempts,
+                        Res.plurals.watchlist_sync_failed_attempts,
                         lastUpdate.failedAttempts,
                         lastUpdate.failedAttempts,
                         lastTryText,
@@ -502,7 +530,7 @@ private fun FreshnessRowFailed(
                 )
             }
             KursorSmallButton(
-                text = stringResource(R.string.watchlist_retry),
+                text = stringResource(Res.string.watchlist_retry),
                 onClick = onTryAgainClick,
                 containerColor = if (lastUpdate.willRetry) {
                     KursorTheme.colorScheme.tertiary
@@ -550,7 +578,7 @@ private fun RateCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(
-                        R.string.watchlist_pair,
+                        Res.string.watchlist_pair,
                         shown.base.code,
                         shown.quote.code,
                     ),
@@ -587,11 +615,11 @@ private fun rateMetaText(
     val issuer = provider?.key ?: rate?.let { stringResource(it.sourceId.labelRes) }
 
     return when {
-        issuer == null -> stringResource(R.string.watchlist_rate_unavailable)
-        quiet -> stringResource(R.string.watchlist_rate_quiet, issuer)
+        issuer == null -> stringResource(Res.string.watchlist_rate_unavailable)
+        quiet -> stringResource(Res.string.watchlist_rate_quiet, issuer)
         rate == null -> issuer
         else -> stringResource(
-            R.string.watchlist_rate_meta,
+            Res.string.watchlist_rate_meta,
             issuer,
             rememberShortDateText(rate.date),
         )
@@ -600,14 +628,14 @@ private fun rateMetaText(
 
 @Composable
 private fun rateValueText(value: Rate?): String = if (value == null) {
-    stringResource(R.string.watchlist_rate_placeholder)
+    stringResource(Res.string.watchlist_rate_placeholder)
 } else {
     rememberRateValueText(value)
 }
 
 @Composable
 private fun freshnessText(lastUpdate: LastUpdate): String = when (lastUpdate) {
-    LastUpdate.Empty -> stringResource(R.string.watchlist_never_updated)
+    LastUpdate.Empty -> stringResource(Res.string.watchlist_never_updated)
 
     is LastUpdate.Failed -> stringResource(failedTitleRes(lastUpdate))
 
@@ -618,14 +646,14 @@ private fun freshnessText(lastUpdate: LastUpdate): String = when (lastUpdate) {
         if (partial == null) {
             updatedAt
         } else {
-            stringResource(R.string.watchlist_updated_partially, partial, updatedAt)
+            stringResource(Res.string.watchlist_updated_partially, partial, updatedAt)
         }
     }
 
     is LastUpdate.Progress -> if (lastUpdate.percents > 0) {
-        stringResource(R.string.watchlist_syncing_progress, lastUpdate.percents)
+        stringResource(Res.string.watchlist_syncing_progress, lastUpdate.percents)
     } else {
-        stringResource(R.string.watchlist_syncing)
+        stringResource(Res.string.watchlist_syncing)
     }
 }
 
@@ -634,22 +662,22 @@ private fun rememberUpdatedAtText(
     updatedAt: Instant,
     clock: Clock = Clock.System,
 ): String = when (val freshness = rememberFreshness(updatedAt, clock)) {
-    Freshness.JustNow -> stringResource(R.string.watchlist_updated_just_now)
+    Freshness.JustNow -> stringResource(Res.string.watchlist_updated_just_now)
 
     is Freshness.Minutes -> pluralStringResource(
-        R.plurals.watchlist_updated_minutes_ago,
+        Res.plurals.watchlist_updated_minutes_ago,
         freshness.value,
         freshness.value,
     )
 
     is Freshness.Hours -> pluralStringResource(
-        R.plurals.watchlist_updated_hours_ago,
+        Res.plurals.watchlist_updated_hours_ago,
         freshness.value,
         freshness.value,
     )
 
     is Freshness.At -> stringResource(
-        R.string.watchlist_updated_at,
+        Res.string.watchlist_updated_at,
         rememberShortDateTimeText(freshness.instant, clock),
     )
 }
@@ -673,11 +701,11 @@ private fun rememberFreshness(updatedAt: Instant, clock: Clock): Freshness {
     return freshness
 }
 
-private val SourceId.labelRes: Int
+private val SourceId.labelRes: StringResource
     get() = when (this) {
-        SourceId.FRANKFURTER -> R.string.source_frankfurter
-        SourceId.COINGECKO -> R.string.source_coingecko
-        SourceId.CBR -> R.string.source_cbr
+        SourceId.FRANKFURTER -> Res.string.source_frankfurter
+        SourceId.COINGECKO -> Res.string.source_coingecko
+        SourceId.CBR -> Res.string.source_cbr
     }
 
 private fun previewPair(

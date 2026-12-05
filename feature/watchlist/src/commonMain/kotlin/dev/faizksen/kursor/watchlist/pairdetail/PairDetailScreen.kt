@@ -22,7 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,7 +41,19 @@ import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
-import dev.faizksen.kursor.watchlist.R
+import dev.faizksen.kursor.watchlist.resources.Res
+import dev.faizksen.kursor.watchlist.resources.pair_detail_added
+import dev.faizksen.kursor.watchlist.resources.pair_detail_cadence
+import dev.faizksen.kursor.watchlist.resources.pair_detail_change_provider
+import dev.faizksen.kursor.watchlist.resources.pair_detail_delete
+import dev.faizksen.kursor.watchlist.resources.pair_detail_flip
+import dev.faizksen.kursor.watchlist.resources.pair_detail_gone
+import dev.faizksen.kursor.watchlist.resources.pair_detail_menu
+import dev.faizksen.kursor.watchlist.resources.pair_detail_no_rate
+import dev.faizksen.kursor.watchlist.resources.pair_detail_quiet
+import dev.faizksen.kursor.watchlist.resources.pair_detail_source
+import dev.faizksen.kursor.watchlist.resources.pair_detail_source_unknown
+import dev.faizksen.kursor.watchlist.resources.watchlist_pair
 import dev.faizksen.kursor.watchlist.addpair.cadenceText
 import dev.faizksen.kursor.watchlist.displayedPair
 import dev.faizksen.kursor.watchlist.displayedValue
@@ -102,7 +114,7 @@ internal fun PairDetailContent(
                 PairDetailUiState.Loading -> Centred { CircularProgressIndicator() }
 
                 PairDetailUiState.Gone -> Centred {
-                    Message(text = stringResource(R.string.pair_detail_gone))
+                    Message(text = stringResource(Res.string.pair_detail_gone))
                 }
 
                 is PairDetailUiState.Watching -> Watching(
@@ -132,7 +144,7 @@ private fun Watching(state: PairDetailUiState.Watching, onChangeProviderClick: (
     ) {
         if (value == null) {
             Text(
-                text = stringResource(R.string.pair_detail_no_rate),
+                text = stringResource(Res.string.pair_detail_no_rate),
                 style = KursorTheme.typography.bodyLarge,
                 color = KursorTheme.colorScheme.onSurfaceVariant,
             )
@@ -160,7 +172,7 @@ private fun Watching(state: PairDetailUiState.Watching, onChangeProviderClick: (
             state.provider?.let { provider ->
                 Meta(
                     text = stringResource(
-                        R.string.pair_detail_cadence,
+                        Res.string.pair_detail_cadence,
                         cadenceText(provider.cadence),
                     ),
                 )
@@ -168,7 +180,7 @@ private fun Watching(state: PairDetailUiState.Watching, onChangeProviderClick: (
 
             Meta(
                 text = stringResource(
-                    R.string.pair_detail_added,
+                    Res.string.pair_detail_added,
                     rememberLongDateText(state.watched.watchedPair.addedOn()),
                 ),
             )
@@ -186,7 +198,7 @@ private fun QuietNote(issuer: String, observedOn: LocalDate, onClick: () -> Unit
     ) {
         Text(
             text = stringResource(
-                R.string.pair_detail_quiet,
+                Res.string.pair_detail_quiet,
                 issuer,
                 rememberLongDateText(observedOn),
             ),
@@ -210,20 +222,20 @@ private fun PairMenu(
 
     TopAppBarButton(
         icon = Icons.Default.MoreVert,
-        contentDescription = stringResource(R.string.pair_detail_menu),
+        contentDescription = stringResource(Res.string.pair_detail_menu),
         onClick = { expanded = true },
     )
 
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         DropdownMenuItem(
-            text = { Text(text = stringResource(R.string.pair_detail_change_provider)) },
+            text = { Text(text = stringResource(Res.string.pair_detail_change_provider)) },
             onClick = {
                 expanded = false
                 onChangeProviderClick()
             },
         )
         DropdownMenuItem(
-            text = { Text(text = stringResource(R.string.pair_detail_flip)) },
+            text = { Text(text = stringResource(Res.string.pair_detail_flip)) },
             onClick = {
                 expanded = false
                 onFlipClick()
@@ -232,7 +244,7 @@ private fun PairMenu(
         DropdownMenuItem(
             text = {
                 Text(
-                    text = stringResource(R.string.pair_detail_delete),
+                    text = stringResource(Res.string.pair_detail_delete),
                     color = KursorTheme.colorScheme.error,
                 )
             },
@@ -246,10 +258,10 @@ private fun PairMenu(
 
 @Composable
 private fun sourceText(issuer: String?, rate: RatePoint?): String = when {
-    issuer == null -> stringResource(R.string.pair_detail_source_unknown)
+    issuer == null -> stringResource(Res.string.pair_detail_source_unknown)
     rate == null -> issuer
     else -> stringResource(
-        R.string.pair_detail_source,
+        Res.string.pair_detail_source,
         issuer,
         rememberLongDateText(rate.date),
     )
@@ -283,7 +295,7 @@ private fun Centred(content: @Composable () -> Unit) {
 @Composable
 private fun PairDetailUiState.titleText(): String = if (this is PairDetailUiState.Watching) {
     watched.watchedPair.displayedPair().let { shown ->
-        stringResource(R.string.watchlist_pair, shown.base.code, shown.quote.code)
+        stringResource(Res.string.watchlist_pair, shown.base.code, shown.quote.code)
     }
 } else {
     ""
