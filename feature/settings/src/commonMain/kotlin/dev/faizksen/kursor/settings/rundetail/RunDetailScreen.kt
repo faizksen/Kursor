@@ -21,7 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.faizksen.kursor.designsystem.KursorDimens
@@ -32,7 +33,25 @@ import dev.faizksen.kursor.model.AttemptResult
 import dev.faizksen.kursor.model.ProviderAttempt
 import dev.faizksen.kursor.model.SyncErrorKind
 import dev.faizksen.kursor.model.SyncRun
-import dev.faizksen.kursor.settings.R
+import dev.faizksen.kursor.settings.resources.Res
+import dev.faizksen.kursor.settings.resources.run_detail_answered
+import dev.faizksen.kursor.settings.resources.run_detail_empty
+import dev.faizksen.kursor.settings.resources.run_detail_failed
+import dev.faizksen.kursor.settings.resources.run_detail_gone
+import dev.faizksen.kursor.settings.resources.run_detail_no_attempts
+import dev.faizksen.kursor.settings.resources.run_detail_pairs
+import dev.faizksen.kursor.settings.resources.run_detail_pairs_with_reason
+import dev.faizksen.kursor.settings.resources.run_detail_summary
+import dev.faizksen.kursor.settings.resources.run_detail_title
+import dev.faizksen.kursor.settings.resources.run_detail_without_issuer
+import dev.faizksen.kursor.settings.resources.sync_error_invalid_currency
+import dev.faizksen.kursor.settings.resources.sync_error_no_network
+import dev.faizksen.kursor.settings.resources.sync_error_parse
+import dev.faizksen.kursor.settings.resources.sync_error_rate_limited
+import dev.faizksen.kursor.settings.resources.sync_error_server
+import dev.faizksen.kursor.settings.resources.sync_error_timeout
+import dev.faizksen.kursor.settings.resources.sync_error_unknown
+import dev.faizksen.kursor.settings.resources.sync_error_unknown_source
 import dev.faizksen.kursor.settings.syncstatus.rememberRunTimeText
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -61,7 +80,7 @@ internal fun RunDetailContent(
         topBar = {
             ScreenTopBar(
                 onNavButtonClick = onBackClick,
-                title = stringResource(R.string.run_detail_title),
+                title = stringResource(Res.string.run_detail_title),
             )
         },
     ) { padding ->
@@ -71,7 +90,7 @@ internal fun RunDetailContent(
 
                 RunDetailUiState.Gone -> Centered {
                     Text(
-                        text = stringResource(R.string.run_detail_gone),
+                        text = stringResource(Res.string.run_detail_gone),
                         style = KursorTheme.typography.bodyMedium,
                         color = KursorTheme.colorScheme.onSurfaceVariant,
                     )
@@ -123,7 +142,7 @@ private fun Attempts(run: SyncRun, attempts: List<ProviderAttempt>) {
         if (attempts.isEmpty()) {
             item {
                 Text(
-                    text = stringResource(R.string.run_detail_no_attempts),
+                    text = stringResource(Res.string.run_detail_no_attempts),
                     style = KursorTheme.typography.bodyMedium,
                     color = KursorTheme.colorScheme.onSurfaceVariant,
                 )
@@ -154,7 +173,7 @@ private fun AttemptRow(attempt: ProviderAttempt) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = attempt.provider?.key
-                        ?: stringResource(R.string.run_detail_without_issuer),
+                        ?: stringResource(Res.string.run_detail_without_issuer),
                     style = KursorTheme.typography.labelLarge,
                 )
                 Text(
@@ -193,7 +212,7 @@ private fun Badge(text: String, containerColor: Color, contentColor: Color) {
 
 @Composable
 private fun runSummaryText(run: SyncRun): String = stringResource(
-    R.string.run_detail_summary,
+    Res.string.run_detail_summary,
     run.updatedCount ?: 0,
     run.requestedCount ?: 0,
     rememberRunTimeText(run.finishedAt),
@@ -202,13 +221,13 @@ private fun runSummaryText(run: SyncRun): String = stringResource(
 @Composable
 private fun attemptMetaText(attempt: ProviderAttempt): String {
     val pairs = stringResource(
-        R.string.run_detail_pairs,
+        Res.string.run_detail_pairs,
         attempt.coveredCount,
         attempt.requestedCount,
     )
 
     return attempt.errorKind?.let { kind ->
-        stringResource(R.string.run_detail_pairs_with_reason, pairs, stringResource(kind.labelRes))
+        stringResource(Res.string.run_detail_pairs_with_reason, pairs, stringResource(kind.labelRes))
     } ?: pairs
 }
 
@@ -226,21 +245,21 @@ private fun AttemptResult.contentColor(): Color = when (this) {
     AttemptResult.Failed -> KursorTheme.colorScheme.onErrorContainer
 }
 
-private val AttemptResult.labelRes: Int
+private val AttemptResult.labelRes: StringResource
     get() = when (this) {
-        AttemptResult.Answered -> R.string.run_detail_answered
-        AttemptResult.Empty -> R.string.run_detail_empty
-        AttemptResult.Failed -> R.string.run_detail_failed
+        AttemptResult.Answered -> Res.string.run_detail_answered
+        AttemptResult.Empty -> Res.string.run_detail_empty
+        AttemptResult.Failed -> Res.string.run_detail_failed
     }
 
-private val SyncErrorKind.labelRes: Int
+private val SyncErrorKind.labelRes: StringResource
     get() = when (this) {
-        SyncErrorKind.NoNetwork -> R.string.sync_error_no_network
-        SyncErrorKind.Timeout -> R.string.sync_error_timeout
-        SyncErrorKind.ServerError -> R.string.sync_error_server
-        SyncErrorKind.RateLimited -> R.string.sync_error_rate_limited
-        SyncErrorKind.InvalidCurrency -> R.string.sync_error_invalid_currency
-        SyncErrorKind.ParseError -> R.string.sync_error_parse
-        SyncErrorKind.UnknownSource -> R.string.sync_error_unknown_source
-        SyncErrorKind.Unknown -> R.string.sync_error_unknown
+        SyncErrorKind.NoNetwork -> Res.string.sync_error_no_network
+        SyncErrorKind.Timeout -> Res.string.sync_error_timeout
+        SyncErrorKind.ServerError -> Res.string.sync_error_server
+        SyncErrorKind.RateLimited -> Res.string.sync_error_rate_limited
+        SyncErrorKind.InvalidCurrency -> Res.string.sync_error_invalid_currency
+        SyncErrorKind.ParseError -> Res.string.sync_error_parse
+        SyncErrorKind.UnknownSource -> Res.string.sync_error_unknown_source
+        SyncErrorKind.Unknown -> Res.string.sync_error_unknown
     }

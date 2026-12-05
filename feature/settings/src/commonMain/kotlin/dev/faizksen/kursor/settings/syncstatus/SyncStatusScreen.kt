@@ -41,8 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import dev.faizksen.kursor.format.numberFormats
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -60,7 +61,45 @@ import dev.faizksen.kursor.model.SyncRun
 import dev.faizksen.kursor.model.SyncQueue
 import dev.faizksen.kursor.model.SyncState
 import dev.faizksen.kursor.model.SyncTrigger
-import dev.faizksen.kursor.settings.R
+import dev.faizksen.kursor.settings.resources.Res
+import dev.faizksen.kursor.settings.resources.sync_error_invalid_currency
+import dev.faizksen.kursor.settings.resources.sync_error_no_network
+import dev.faizksen.kursor.settings.resources.sync_error_parse
+import dev.faizksen.kursor.settings.resources.sync_error_rate_limited
+import dev.faizksen.kursor.settings.resources.sync_error_server
+import dev.faizksen.kursor.settings.resources.sync_error_timeout
+import dev.faizksen.kursor.settings.resources.sync_error_unknown
+import dev.faizksen.kursor.settings.resources.sync_error_unknown_source
+import dev.faizksen.kursor.settings.resources.sync_result_failed
+import dev.faizksen.kursor.settings.resources.sync_result_retry
+import dev.faizksen.kursor.settings.resources.sync_result_success
+import dev.faizksen.kursor.settings.resources.sync_state_failed
+import dev.faizksen.kursor.settings.resources.sync_state_idle
+import dev.faizksen.kursor.settings.resources.sync_state_running
+import dev.faizksen.kursor.settings.resources.sync_state_scheduled
+import dev.faizksen.kursor.settings.resources.sync_state_succeeded
+import dev.faizksen.kursor.settings.resources.sync_status_attempt
+import dev.faizksen.kursor.settings.resources.sync_status_countdown_hours
+import dev.faizksen.kursor.settings.resources.sync_status_countdown_minutes
+import dev.faizksen.kursor.settings.resources.sync_status_duration_millis
+import dev.faizksen.kursor.settings.resources.sync_status_duration_seconds
+import dev.faizksen.kursor.settings.resources.sync_status_history_empty
+import dev.faizksen.kursor.settings.resources.sync_status_history_title
+import dev.faizksen.kursor.settings.resources.sync_status_meta_separator
+import dev.faizksen.kursor.settings.resources.sync_status_next_run_awaiting
+import dev.faizksen.kursor.settings.resources.sync_status_next_run_in
+import dev.faizksen.kursor.settings.resources.sync_status_now_title
+import dev.faizksen.kursor.settings.resources.sync_status_retry_awaiting
+import dev.faizksen.kursor.settings.resources.sync_status_retry_in
+import dev.faizksen.kursor.settings.resources.sync_status_run_now
+import dev.faizksen.kursor.settings.resources.sync_status_source_cbr
+import dev.faizksen.kursor.settings.resources.sync_status_source_coingecko
+import dev.faizksen.kursor.settings.resources.sync_status_source_frankfurter
+import dev.faizksen.kursor.settings.resources.sync_status_title
+import dev.faizksen.kursor.settings.resources.sync_status_trigger_manual
+import dev.faizksen.kursor.settings.resources.sync_status_trigger_pair_added
+import dev.faizksen.kursor.settings.resources.sync_status_trigger_periodic
+import dev.faizksen.kursor.settings.resources.sync_status_updated_count
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -131,7 +170,7 @@ fun SyncStatusContent(
                 ScreenTopBar(
                     navButtonIcon = Icons.AutoMirrored.Filled.ArrowBack,
                     onNavButtonClick = onBackClick,
-                    title = stringResource(R.string.sync_status_title),
+                    title = stringResource(Res.string.sync_status_title),
                     lifted = lifted,
                     actions = {
                         if (twoPane && content != null) {
@@ -241,7 +280,7 @@ private fun LazyListScope.activeWorkItems(
     compact: Boolean,
 ) {
     item(key = ActiveHeaderKey) {
-        SectionHeader(text = stringResource(R.string.sync_status_now_title))
+        SectionHeader(text = stringResource(Res.string.sync_status_now_title))
     }
     item(key = SyncTrigger.Periodic.name) {
         WorkRow(trigger = SyncTrigger.Periodic, queue = periodic, compact = compact)
@@ -257,12 +296,12 @@ private fun LazyListScope.runItems(
     compact: Boolean,
 ) {
     item(key = HistoryHeaderKey) {
-        SectionHeader(text = stringResource(R.string.sync_status_history_title))
+        SectionHeader(text = stringResource(Res.string.sync_status_history_title))
     }
     if (runs.isEmpty()) {
         item(key = HistoryEmptyKey) {
             Text(
-                text = stringResource(R.string.sync_status_history_empty),
+                text = stringResource(Res.string.sync_status_history_empty),
                 style = KursorTheme.typography.bodyMedium,
                 color = KursorTheme.colorScheme.onSurfaceVariant,
             )
@@ -327,16 +366,16 @@ private fun scheduleText(queue: SyncQueue): String? {
     return when (val countdown = rememberCountdown(nextRunAt)) {
         Countdown.Imminent -> stringResource(
             if (waitingForRetry) {
-                R.string.sync_status_retry_awaiting
+                Res.string.sync_status_retry_awaiting
             } else {
-                R.string.sync_status_next_run_awaiting
+                Res.string.sync_status_next_run_awaiting
             }
         )
 
         is Countdown.Minutes -> scheduleInText(
             waitingForRetry = waitingForRetry,
             countdown = stringResource(
-                R.string.sync_status_countdown_minutes,
+                Res.string.sync_status_countdown_minutes,
                 countdown.value,
             ),
         )
@@ -344,7 +383,7 @@ private fun scheduleText(queue: SyncQueue): String? {
         is Countdown.Hours -> scheduleInText(
             waitingForRetry = waitingForRetry,
             countdown = stringResource(
-                R.string.sync_status_countdown_hours,
+                Res.string.sync_status_countdown_hours,
                 countdown.value,
                 countdown.minutes,
             ),
@@ -355,9 +394,9 @@ private fun scheduleText(queue: SyncQueue): String? {
 @Composable
 private fun scheduleInText(waitingForRetry: Boolean, countdown: String): String = stringResource(
     if (waitingForRetry) {
-        R.string.sync_status_retry_in
+        Res.string.sync_status_retry_in
     } else {
-        R.string.sync_status_next_run_in
+        Res.string.sync_status_next_run_in
     },
     countdown,
 )
@@ -475,7 +514,7 @@ private fun RunSyncAction(
     modifier: Modifier = Modifier,
 ) {
     KursorSmallButton(
-        text = stringResource(R.string.sync_status_run_now),
+        text = stringResource(Res.string.sync_status_run_now),
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.padding(end = KursorDimens.screenHorizontalPadding),
@@ -498,7 +537,7 @@ private fun RunSyncBar(
                 color = KursorTheme.colorScheme.outlineVariant,
             )
             KursorButton(
-                text = stringResource(R.string.sync_status_run_now),
+                text = stringResource(Res.string.sync_status_run_now),
                 onClick = onClick,
                 enabled = enabled,
                 modifier = Modifier
@@ -526,14 +565,14 @@ private fun SyncStatusLoading(modifier: Modifier = Modifier) {
 
 @Composable
 private fun runTitleText(run: SyncRun): String = stringResource(
-    R.string.sync_status_meta_separator,
+    Res.string.sync_status_meta_separator,
     stringResource(run.sourceId.labelRes),
     rememberRunTimeText(run.finishedAt),
 )
 
 @Composable
 private fun runMetaText(run: SyncRun): String = stringResource(
-    R.string.sync_status_meta_separator,
+    Res.string.sync_status_meta_separator,
     runDetailText(run),
     rememberDurationText(run.startedAt, run.finishedAt),
 )
@@ -545,18 +584,18 @@ private fun runDetailText(run: SyncRun): String {
 
     return when {
         errorKind != null -> stringResource(
-            R.string.sync_status_meta_separator,
-            stringResource(R.string.sync_status_attempt, run.attempt),
+            Res.string.sync_status_meta_separator,
+            stringResource(Res.string.sync_status_attempt, run.attempt),
             stringResource(errorKind.labelRes),
         )
 
         updatedCount != null -> pluralStringResource(
-            R.plurals.sync_status_updated_count,
+            Res.plurals.sync_status_updated_count,
             updatedCount,
             updatedCount,
         )
 
-        else -> stringResource(R.string.sync_status_attempt, run.attempt)
+        else -> stringResource(Res.string.sync_status_attempt, run.attempt)
     }
 }
 
@@ -568,7 +607,7 @@ private fun rememberDurationText(startedAt: Instant, finishedAt: Instant): Strin
     }
 
     if (millis < MillisInSecond) {
-        return stringResource(R.string.sync_status_duration_millis, millis)
+        return stringResource(Res.string.sync_status_duration_millis, millis)
     }
 
     val seconds = remember(millis, languageTag) {
@@ -579,7 +618,7 @@ private fun rememberDurationText(startedAt: Instant, finishedAt: Instant): Strin
         )
     }
 
-    return stringResource(R.string.sync_status_duration_seconds, seconds)
+    return stringResource(Res.string.sync_status_duration_seconds, seconds)
 }
 
 internal const val TimeSkeleton = "Hm"
@@ -588,46 +627,46 @@ internal const val DateTimeSkeleton = "d MMM Hm"
 private val SyncStatusUiState.Content.isSyncing: Boolean
     get() = periodic.state == SyncState.Running || manual.state == SyncState.Running
 
-private val SyncTrigger.labelRes: Int
+private val SyncTrigger.labelRes: StringResource
     get() = when (this) {
-        SyncTrigger.Periodic -> R.string.sync_status_trigger_periodic
-        SyncTrigger.Manual -> R.string.sync_status_trigger_manual
-        SyncTrigger.PairAdded -> R.string.sync_status_trigger_pair_added
+        SyncTrigger.Periodic -> Res.string.sync_status_trigger_periodic
+        SyncTrigger.Manual -> Res.string.sync_status_trigger_manual
+        SyncTrigger.PairAdded -> Res.string.sync_status_trigger_pair_added
     }
 
-private val SyncState.labelRes: Int
+private val SyncState.labelRes: StringResource
     get() = when (this) {
-        SyncState.Idle -> R.string.sync_state_idle
-        SyncState.Scheduled -> R.string.sync_state_scheduled
-        SyncState.Running -> R.string.sync_state_running
-        SyncState.Succeeded -> R.string.sync_state_succeeded
-        SyncState.Failed -> R.string.sync_state_failed
+        SyncState.Idle -> Res.string.sync_state_idle
+        SyncState.Scheduled -> Res.string.sync_state_scheduled
+        SyncState.Running -> Res.string.sync_state_running
+        SyncState.Succeeded -> Res.string.sync_state_succeeded
+        SyncState.Failed -> Res.string.sync_state_failed
     }
 
-private val SyncResult.labelRes: Int
+private val SyncResult.labelRes: StringResource
     get() = when (this) {
-        SyncResult.Success -> R.string.sync_result_success
-        SyncResult.Retry -> R.string.sync_result_retry
-        SyncResult.Failed -> R.string.sync_result_failed
+        SyncResult.Success -> Res.string.sync_result_success
+        SyncResult.Retry -> Res.string.sync_result_retry
+        SyncResult.Failed -> Res.string.sync_result_failed
     }
 
-private val SyncErrorKind.labelRes: Int
+private val SyncErrorKind.labelRes: StringResource
     get() = when (this) {
-        SyncErrorKind.NoNetwork -> R.string.sync_error_no_network
-        SyncErrorKind.Timeout -> R.string.sync_error_timeout
-        SyncErrorKind.ServerError -> R.string.sync_error_server
-        SyncErrorKind.RateLimited -> R.string.sync_error_rate_limited
-        SyncErrorKind.InvalidCurrency -> R.string.sync_error_invalid_currency
-        SyncErrorKind.ParseError -> R.string.sync_error_parse
-        SyncErrorKind.UnknownSource -> R.string.sync_error_unknown_source
-        SyncErrorKind.Unknown -> R.string.sync_error_unknown
+        SyncErrorKind.NoNetwork -> Res.string.sync_error_no_network
+        SyncErrorKind.Timeout -> Res.string.sync_error_timeout
+        SyncErrorKind.ServerError -> Res.string.sync_error_server
+        SyncErrorKind.RateLimited -> Res.string.sync_error_rate_limited
+        SyncErrorKind.InvalidCurrency -> Res.string.sync_error_invalid_currency
+        SyncErrorKind.ParseError -> Res.string.sync_error_parse
+        SyncErrorKind.UnknownSource -> Res.string.sync_error_unknown_source
+        SyncErrorKind.Unknown -> Res.string.sync_error_unknown
     }
 
-private val SourceId.labelRes: Int
+private val SourceId.labelRes: StringResource
     get() = when (this) {
-        SourceId.FRANKFURTER -> R.string.sync_status_source_frankfurter
-        SourceId.COINGECKO -> R.string.sync_status_source_coingecko
-        SourceId.CBR -> R.string.sync_status_source_cbr
+        SourceId.FRANKFURTER -> Res.string.sync_status_source_frankfurter
+        SourceId.COINGECKO -> Res.string.sync_status_source_coingecko
+        SourceId.CBR -> Res.string.sync_status_source_cbr
     }
 
 @Composable

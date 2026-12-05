@@ -1,12 +1,21 @@
 plugins {
-    alias(libs.plugins.kursor.feature)
+    alias(libs.plugins.kursor.kmp.feature)
     alias(libs.plugins.koin.compiler)
 }
 
-android {
-    namespace = "dev.faizksen.kursor.settings"
+kotlin {
+    android {
+        namespace = "dev.faizksen.kursor.settings"
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.kotlinx.datetime)
+        }
+    }
 }
 
-dependencies {
-    implementation(libs.kotlinx.datetime)
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "dev.faizksen.kursor.settings.resources"
 }
