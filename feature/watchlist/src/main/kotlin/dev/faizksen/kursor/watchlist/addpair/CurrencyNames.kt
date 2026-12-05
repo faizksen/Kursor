@@ -2,7 +2,7 @@ package dev.faizksen.kursor.watchlist.addpair
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.text.intl.Locale as ComposeLocale
+import androidx.compose.ui.platform.LocalLocale
 import dev.faizksen.kursor.model.Currency
 import java.util.Locale
 import java.util.Currency as JavaCurrency
@@ -13,7 +13,7 @@ internal fun interface CurrencyNamer {
 
 @Composable
 internal fun rememberCurrencyNamer(): CurrencyNamer {
-    val languageTag = ComposeLocale.current.toLanguageTag()
+    val languageTag = LocalLocale.current.toLanguageTag()
 
     return remember(languageTag) {
         val locale = Locale.forLanguageTag(languageTag)

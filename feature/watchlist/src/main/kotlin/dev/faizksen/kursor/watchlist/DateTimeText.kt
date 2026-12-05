@@ -3,7 +3,7 @@ package dev.faizksen.kursor.watchlist
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLocale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDate
@@ -18,10 +18,10 @@ import kotlin.time.Instant
 
 @Composable
 fun rememberShortDateText(date: LocalDate): String {
-    val configuration = LocalConfiguration.current
+    val currentLocale = LocalLocale.current
 
-    return remember(date, configuration) {
-        val locale = configuration.locales[0]
+    return remember(date, currentLocale) {
+        val locale = Locale.forLanguageTag(currentLocale.toLanguageTag())
         val pattern = DateFormat.getBestDateTimePattern(locale, "d MMM")
 
         DateTimeFormatter.ofPattern(pattern, locale).format(date.toJavaLocalDate())
@@ -30,10 +30,10 @@ fun rememberShortDateText(date: LocalDate): String {
 
 @Composable
 fun rememberLongDateText(date: LocalDate): String {
-    val configuration = LocalConfiguration.current
+    val currentLocale = LocalLocale.current
 
-    return remember(date, configuration) {
-        val locale = configuration.locales[0]
+    return remember(date, currentLocale) {
+        val locale = Locale.forLanguageTag(currentLocale.toLanguageTag())
         val pattern = DateFormat.getBestDateTimePattern(locale, "d MMMM y")
 
         DateTimeFormatter.ofPattern(pattern, locale).format(date.toJavaLocalDate())
@@ -46,10 +46,10 @@ fun rememberShortDateTimeText(
     clock: Clock = Clock.System,
     zone: TimeZone = TimeZone.currentSystemDefault(),
 ): String {
-    val configuration = LocalConfiguration.current
+    val currentLocale = LocalLocale.current
 
-    return remember(instant, configuration, clock, zone) {
-        val locale = configuration.locales[0]
+    return remember(instant, currentLocale, clock, zone) {
+        val locale = Locale.forLanguageTag(currentLocale.toLanguageTag())
 
         formatShortDateTime(
             instant = instant,

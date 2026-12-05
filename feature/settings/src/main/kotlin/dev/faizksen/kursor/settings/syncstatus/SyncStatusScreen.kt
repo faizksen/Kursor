@@ -40,7 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -62,6 +62,7 @@ import dev.faizksen.kursor.model.SyncState
 import dev.faizksen.kursor.model.SyncTrigger
 import dev.faizksen.kursor.settings.R
 import java.text.NumberFormat
+import java.util.Locale
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -563,7 +564,7 @@ private fun runDetailText(run: SyncRun): String {
 
 @Composable
 private fun rememberDurationText(startedAt: Instant, finishedAt: Instant): String {
-    val configuration = LocalConfiguration.current
+    val locale = LocalLocale.current
     val millis = remember(startedAt, finishedAt) {
         (finishedAt - startedAt).inWholeMilliseconds
     }
@@ -572,8 +573,8 @@ private fun rememberDurationText(startedAt: Instant, finishedAt: Instant): Strin
         return stringResource(R.string.sync_status_duration_millis, millis)
     }
 
-    val seconds = remember(millis, configuration) {
-        NumberFormat.getNumberInstance(configuration.locales[0]).apply {
+    val seconds = remember(millis, locale) {
+        NumberFormat.getNumberInstance(Locale.forLanguageTag(locale.toLanguageTag())).apply {
             minimumFractionDigits = SecondsFractionDigits
             maximumFractionDigits = SecondsFractionDigits
         }.format(millis.toDouble() / MillisInSecond)

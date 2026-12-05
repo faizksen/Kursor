@@ -3,7 +3,7 @@ package dev.faizksen.kursor.settings.syncstatus
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLocale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDateTime
@@ -33,11 +33,11 @@ internal fun rememberRunTimeText(
     instant: Instant,
     clock: Clock = Clock.System,
 ): String {
-    val configuration = LocalConfiguration.current
+    val currentLocale = LocalLocale.current
     val zone = TimeZone.currentSystemDefault()
 
-    return remember(instant, configuration, clock, zone) {
-        val locale = configuration.locales[0]
+    return remember(instant, currentLocale, clock, zone) {
+        val locale = Locale.forLanguageTag(currentLocale.toLanguageTag())
 
         formatRunTime(
             instant = instant,
