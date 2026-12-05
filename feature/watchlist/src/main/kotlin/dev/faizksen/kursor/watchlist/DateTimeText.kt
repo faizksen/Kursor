@@ -1,42 +1,35 @@
 package dev.faizksen.kursor.watchlist
 
-import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLocale
+import dev.faizksen.kursor.format.DateTimeFormats
+import dev.faizksen.kursor.format.dateTimeFormats
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Locale
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+internal const val ShortDateSkeleton = "d MMM"
+internal const val LongDateSkeleton = "d MMMM y"
+
 @Composable
 fun rememberShortDateText(date: LocalDate): String {
-    val currentLocale = LocalLocale.current
+    val languageTag = LocalLocale.current.toLanguageTag()
 
-    return remember(date, currentLocale) {
-        val locale = Locale.forLanguageTag(currentLocale.toLanguageTag())
-        val pattern = DateFormat.getBestDateTimePattern(locale, "d MMM")
-
-        DateTimeFormatter.ofPattern(pattern, locale).format(date.toJavaLocalDate())
+    return remember(date, languageTag) {
+        dateTimeFormats.date(date, ShortDateSkeleton, languageTag)
     }
 }
 
 @Composable
 fun rememberLongDateText(date: LocalDate): String {
-    val currentLocale = LocalLocale.current
+    val languageTag = LocalLocale.current.toLanguageTag()
 
-    return remember(date, currentLocale) {
-        val locale = Locale.forLanguageTag(currentLocale.toLanguageTag())
-        val pattern = DateFormat.getBestDateTimePattern(locale, "d MMMM y")
-
-        DateTimeFormatter.ofPattern(pattern, locale).format(date.toJavaLocalDate())
+    return remember(date, languageTag) {
+        dateTimeFormats.date(date, LongDateSkeleton, languageTag)
     }
 }
 
@@ -46,17 +39,15 @@ fun rememberShortDateTimeText(
     clock: Clock = Clock.System,
     zone: TimeZone = TimeZone.currentSystemDefault(),
 ): String {
-    val currentLocale = LocalLocale.current
+    val languageTag = LocalLocale.current.toLanguageTag()
 
-    return remember(instant, currentLocale, clock, zone) {
-        val locale = Locale.forLanguageTag(currentLocale.toLanguageTag())
-
+    return remember(instant, languageTag, clock, zone) {
         formatShortDateTime(
             instant = instant,
             zone = zone,
-            locale = locale,
+            languageTag = languageTag,
             today = clock.todayIn(zone),
-            datePattern = DateFormat.getBestDateTimePattern(locale, "d MMM"),
+            formats = dateTimeFormats,
         )
     }
 }
@@ -64,17 +55,15 @@ fun rememberShortDateTimeText(
 internal fun formatShortDateTime(
     instant: Instant,
     zone: TimeZone,
-    locale: Locale,
+    languageTag: String,
     today: LocalDate,
-    datePattern: String,
+    formats: DateTimeFormats,
 ): String {
     val dateTime = instant.toLocalDateTime(zone)
 
-    val formatter = if (dateTime.date == today) {
-        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
+    return if (dateTime.date == today) {
+        formats.shortTime(dateTime, languageTag)
     } else {
-        DateTimeFormatter.ofPattern(datePattern, locale)
+        formats.dateTime(dateTime, ShortDateSkeleton, languageTag)
     }
-
-    return formatter.format(dateTime.toJavaLocalDateTime())
 }

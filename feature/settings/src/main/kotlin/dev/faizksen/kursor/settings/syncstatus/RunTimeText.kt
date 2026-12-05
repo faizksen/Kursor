@@ -1,15 +1,13 @@
 package dev.faizksen.kursor.settings.syncstatus
 
-import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLocale
+import dev.faizksen.kursor.format.DateTimeFormats
+import dev.faizksen.kursor.format.dateTimeFormats
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -17,15 +15,14 @@ import kotlin.time.Instant
 internal fun formatRunTime(
     instant: Instant,
     zone: TimeZone,
-    locale: Locale,
+    languageTag: String,
     today: LocalDate,
-    timePattern: String,
-    dateTimePattern: String,
+    formats: DateTimeFormats,
 ): String {
     val dateTime = instant.toLocalDateTime(zone)
-    val pattern = if (dateTime.date == today) timePattern else dateTimePattern
+    val skeleton = if (dateTime.date == today) TimeSkeleton else DateTimeSkeleton
 
-    return DateTimeFormatter.ofPattern(pattern, locale).format(dateTime.toJavaLocalDateTime())
+    return formats.dateTime(dateTime, skeleton, languageTag)
 }
 
 @Composable
@@ -33,19 +30,16 @@ internal fun rememberRunTimeText(
     instant: Instant,
     clock: Clock = Clock.System,
 ): String {
-    val currentLocale = LocalLocale.current
+    val languageTag = LocalLocale.current.toLanguageTag()
     val zone = TimeZone.currentSystemDefault()
 
-    return remember(instant, currentLocale, clock, zone) {
-        val locale = Locale.forLanguageTag(currentLocale.toLanguageTag())
-
+    return remember(instant, languageTag, clock, zone) {
         formatRunTime(
             instant = instant,
             zone = zone,
-            locale = locale,
+            languageTag = languageTag,
             today = clock.todayIn(zone),
-            timePattern = DateFormat.getBestDateTimePattern(locale, TimeSkeleton),
-            dateTimePattern = DateFormat.getBestDateTimePattern(locale, DateTimeSkeleton),
+            formats = dateTimeFormats,
         )
     }
 }

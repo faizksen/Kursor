@@ -1,6 +1,5 @@
 package dev.faizksen.kursor.settings.syncstatus
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
+import dev.faizksen.kursor.format.numberFormats
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -61,8 +61,6 @@ import dev.faizksen.kursor.model.SyncQueue
 import dev.faizksen.kursor.model.SyncState
 import dev.faizksen.kursor.model.SyncTrigger
 import dev.faizksen.kursor.settings.R
-import java.text.NumberFormat
-import java.util.Locale
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -564,7 +562,7 @@ private fun runDetailText(run: SyncRun): String {
 
 @Composable
 private fun rememberDurationText(startedAt: Instant, finishedAt: Instant): String {
-    val locale = LocalLocale.current
+    val languageTag = LocalLocale.current.toLanguageTag()
     val millis = remember(startedAt, finishedAt) {
         (finishedAt - startedAt).inWholeMilliseconds
     }
@@ -573,11 +571,12 @@ private fun rememberDurationText(startedAt: Instant, finishedAt: Instant): Strin
         return stringResource(R.string.sync_status_duration_millis, millis)
     }
 
-    val seconds = remember(millis, locale) {
-        NumberFormat.getNumberInstance(Locale.forLanguageTag(locale.toLanguageTag())).apply {
-            minimumFractionDigits = SecondsFractionDigits
-            maximumFractionDigits = SecondsFractionDigits
-        }.format(millis.toDouble() / MillisInSecond)
+    val seconds = remember(millis, languageTag) {
+        numberFormats.decimal(
+            value = millis.toDouble() / MillisInSecond,
+            languageTag = languageTag,
+            fractionDigits = SecondsFractionDigits,
+        )
     }
 
     return stringResource(R.string.sync_status_duration_seconds, seconds)

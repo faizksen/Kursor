@@ -1,25 +1,26 @@
 package dev.faizksen.kursor.watchlist
 
 import com.google.common.truth.Truth.assertThat
-import org.junit.Test
+import dev.faizksen.kursor.format.dateTimeFormatsUsing
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import java.util.Locale
+import org.junit.Test
 import kotlin.time.Instant
 
 class FormatShortDateTimeTest {
 
     private val zone = TimeZone.of("Europe/Moscow")
-    private val locale = Locale.of("ru")
+    private val languageTag = "ru"
+    private val formats = dateTimeFormatsUsing { skeleton, _ -> skeleton }
 
     @Test
     fun `shows time when instant is today`() {
         val text = formatShortDateTime(
             instant = Instant.parse("2026-09-20T06:12:00Z"),
             zone = zone,
-            locale = locale,
+            languageTag = languageTag,
             today = LocalDate(2026, 9, 20),
-            datePattern = "d MMM",
+            formats = formats,
         )
 
         assertThat(text).isEqualTo("09:12")
@@ -30,10 +31,11 @@ class FormatShortDateTimeTest {
         val text = formatShortDateTime(
             instant = Instant.parse("2026-09-19T06:12:00Z"),
             zone = zone,
-            locale = locale,
+            languageTag = languageTag,
             today = LocalDate(2026, 9, 20),
-            datePattern = "d MMM"
+            formats = formats,
         )
+
         assertThat(text).isEqualTo("19 сент.")
     }
 
@@ -42,9 +44,9 @@ class FormatShortDateTimeTest {
         val text = formatShortDateTime(
             instant = Instant.parse("2026-09-19T22:30:00Z"),
             zone = TimeZone.of("Asia/Vladivostok"),
-            locale = locale,
+            languageTag = languageTag,
             today = LocalDate(2026, 9, 20),
-            datePattern = "d MMM",
+            formats = formats,
         )
 
         assertThat(text).isEqualTo("08:30")

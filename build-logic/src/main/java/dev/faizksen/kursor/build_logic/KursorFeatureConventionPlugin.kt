@@ -19,6 +19,7 @@ class KursorFeatureConventionPlugin: Plugin<Project> {
             add("implementation", project(":core:ui"))
             add("implementation", project(":core:common"))
             add("implementation", project(":core:designsystem"))
+            add("implementation", project(":core:format"))
 
             add("implementation", libs.findLibrary("androidx-lifecycle-runtime-compose").get())
             add("implementation", libs.findLibrary("androidx-lifecycle-viewmodel-compose").get())
