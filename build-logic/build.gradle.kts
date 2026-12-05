@@ -24,7 +24,7 @@ gradlePlugin {
         }
         register("kursorCompose") {
             id = "kursor.compose"
-            implementationClass = "dev.faizksen.kursor.build_logic.KursorJetpackComposeConventionPlugin"
+            implementationClass = "dev.faizksen.kursor.build_logic.KursorComposeConventionPlugin"
         }
         register("kursorFeature") {
             id = "kursor.feature"
