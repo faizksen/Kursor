@@ -32,12 +32,26 @@ sealed interface AddPairUiState: UiState {
     ): AddPairUiState
 }
 
+internal fun AddPairUiState.Picking.valueFor(step: AddPairStep): String? = when (step) {
+    AddPairStep.BASE -> base?.code
+    AddPairStep.QUOTE -> quote?.code
+    AddPairStep.PROVIDER -> provider?.key
+}
+
+internal fun AddPairUiState.Picking.canJumpTo(step: AddPairStep): Boolean = when (step) {
+    AddPairStep.BASE -> true
+    AddPairStep.QUOTE -> base != null
+    AddPairStep.PROVIDER -> base != null && quote != null
+}
+
 sealed interface AddPairUiAction: UiAction {
     data class QueryChanged(val query: String): AddPairUiAction
     data class CurrencyPicked(val code: CurrencyCode): AddPairUiAction
     data class ProviderPicked(val key: ProviderKey): AddPairUiAction
+    data class StepClicked(val step: AddPairStep): AddPairUiAction
     data object ShowEveryProviderClicked: AddPairUiAction
     data object BackClicked: AddPairUiAction
+    data object CloseClicked: AddPairUiAction
     data object ConfirmClicked: AddPairUiAction
 }
 

@@ -133,7 +133,7 @@ class AddPairViewModelTest {
     }
 
     @Test
-    fun backFromTheProviderStepForgetsTheQuoteAndItsProviders() = runTest(dispatcher) {
+    fun backFromTheProviderStepKeepsEveryChoice() = runTest(dispatcher) {
         val model = viewModel()
         runCurrent()
 
@@ -145,20 +145,162 @@ class AddPairViewModelTest {
         val state = model.picking()
         assertEquals(AddPairStep.QUOTE, state.step)
         assertEquals(EUR, state.base)
+        assertEquals(PLN, state.quote)
+        assertEquals(NBP.key, state.provider)
+        assertEquals(listOf(NBP, ECB), state.providers)
+    }
+
+    @Test
+    fun backOnTheFirstStepDoesNothing() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.BackClicked)
+        runCurrent()
+
+        assertEquals(AddPairStep.BASE, model.picking().step)
+    }
+
+    @Test
+    fun theCrossLeavesTheScreenFromTheProviderStep() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+
+        model.effect.test {
+            model.obtainAction(AddPairUiAction.CloseClicked)
+            assertEquals(AddPairUiEffect.Dismissed, awaitItem())
+        }
+    }
+
+    @Test
+    fun aStepWithAValueCanBeJumpedTo() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+
+        val state = model.picking()
+        assertEquals(AddPairStep.BASE, state.step)
+        assertEquals(EUR, state.base)
+        assertEquals(PLN, state.quote)
+        assertEquals(NBP.key, state.provider)
+    }
+
+    @Test
+    fun theProviderStepCannotBeReachedWithoutBothCurrencies() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.PROVIDER))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.QUOTE))
+        runCurrent()
+
+        assertEquals(AddPairStep.BASE, model.picking().step)
+    }
+
+    @Test
+    fun pickingTheSameBaseAgainKeepsTheQuoteAndTheProvider() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        askedFor = null
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        runCurrent()
+
+        val state = model.picking()
+        assertEquals(AddPairStep.QUOTE, state.step)
+        assertEquals(PLN, state.quote)
+        assertEquals(NBP.key, state.provider)
+        assertNull(askedFor)
+    }
+
+    @Test
+    fun aDifferentBaseKeepsTheQuoteAndRanksTheProvidersAgain() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(USD))
+        runCurrent()
+
+        val state = model.picking()
+        assertEquals(AddPairStep.QUOTE, state.step)
+        assertEquals(USD, state.base)
+        assertEquals(PLN, state.quote)
+        assertEquals(CurrencyPair(base = USD, quote = PLN), askedFor)
+        assertEquals(NBP.key, state.provider)
+    }
+
+    @Test
+    fun aBaseEqualToTheQuoteDropsTheQuoteAndItsProviders() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+
+        val state = model.picking()
+        assertEquals(AddPairStep.QUOTE, state.step)
+        assertEquals(PLN, state.base)
         assertNull(state.quote)
         assertNull(state.provider)
         assertEquals(emptyList<Provider>(), state.providers)
     }
 
     @Test
-    fun backFromTheFirstStepLeavesTheScreen() = runTest(dispatcher) {
+    fun aKeptProviderOutsideTheShortlistUnfoldsEveryProvider() = runTest(dispatcher) {
         val model = viewModel()
         runCurrent()
 
-        model.effect.test {
-            model.obtainAction(AddPairUiAction.BackClicked)
-            assertEquals(AddPairUiEffect.Dismissed, awaitItem())
-        }
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ProviderPicked(HNB.key))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(USD))
+        runCurrent()
+
+        val state = model.picking()
+        assertEquals(HNB.key, state.provider)
+        assertTrue(state.showingEveryProvider)
+        assertEquals(listOf(NBP, ECB, HNB), state.providers)
+    }
+
+    @Test
+    fun aProviderMissingFromTheNewPairFallsBackToTheTopOfTheShortlist() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ProviderPicked(HNB.key))
+        candidates = ProviderCandidates(shortlist = listOf(ECB), all = listOf(ECB))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.QUOTE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(USD))
+        runCurrent()
+
+        val state = model.picking()
+        assertEquals(ECB.key, state.provider)
+        assertEquals(false, state.showingEveryProvider)
     }
 
     @Test
@@ -204,6 +346,7 @@ class AddPairViewModelTest {
     private companion object {
         val EUR = CurrencyCode("EUR")
         val PLN = CurrencyCode("PLN")
+        val USD = CurrencyCode("USD")
 
         fun fiat(code: String) = Currency(
             code = CurrencyCode(code),

@@ -49,8 +49,10 @@ class AddPairViewModel(
             is AddPairUiAction.QueryChanged -> picking { copy(query = action.query) }
             is AddPairUiAction.CurrencyPicked -> pickCurrency(action.code)
             is AddPairUiAction.ProviderPicked -> picking { copy(provider = action.key) }
+            is AddPairUiAction.StepClicked -> jumpTo(action.step)
             AddPairUiAction.ShowEveryProviderClicked -> showEveryProvider()
-            AddPairUiAction.BackClicked -> goBack()
+            AddPairUiAction.BackClicked -> stepBack()
+            AddPairUiAction.CloseClicked -> sendEffect(AddPairUiEffect.Dismissed)
             AddPairUiAction.ConfirmClicked -> confirm()
         }
     }
@@ -59,27 +61,82 @@ class AddPairViewModel(
         val state = stateValue as? AddPairUiState.Picking ?: return
 
         when (state.step) {
-            AddPairStep.BASE -> picking {
-                copy(step = AddPairStep.QUOTE, query = "", base = code, quote = null)
-            }
-            AddPairStep.QUOTE -> loadProviders(base = state.base ?: return, quote = code)
+            AddPairStep.BASE -> pickBase(state, code)
+            AddPairStep.QUOTE -> pickQuote(state, code)
             AddPairStep.PROVIDER -> Unit
         }
     }
 
-    private fun loadProviders(base: CurrencyCode, quote: CurrencyCode) {
+    private fun pickBase(state: AddPairUiState.Picking, code: CurrencyCode) {
+        if (code == state.base) {
+            picking { copy(step = AddPairStep.QUOTE, query = "") }
+            return
+        }
+
+        val survivingQuote = state.quote.takeIf { quote -> quote != code }
+
+        if (survivingQuote == null) {
+            picking {
+                copy(
+                    step = AddPairStep.QUOTE,
+                    query = "",
+                    base = code,
+                    quote = null,
+                    providers = emptyList(),
+                    everyProviderCount = 0,
+                    showingEveryProvider = false,
+                    provider = null,
+                )
+            }
+            return
+        }
+
+        loadProviders(
+            base = code,
+            quote = survivingQuote,
+            landOn = AddPairStep.QUOTE,
+            keeping = state.provider,
+        )
+    }
+
+    private fun pickQuote(state: AddPairUiState.Picking, code: CurrencyCode) {
+        val base = state.base ?: return
+
+        if (code == state.quote) {
+            picking { copy(step = AddPairStep.PROVIDER, query = "") }
+            return
+        }
+
+        loadProviders(
+            base = base,
+            quote = code,
+            landOn = AddPairStep.PROVIDER,
+            keeping = state.provider,
+        )
+    }
+
+    private fun loadProviders(
+        base: CurrencyCode,
+        quote: CurrencyCode,
+        landOn: AddPairStep,
+        keeping: ProviderKey?,
+    ) {
         viewModelScope.launch {
             candidates = providerCandidates(CurrencyPair(base = base, quote = quote))
 
+            val kept = keeping?.takeIf { key -> candidates.all.any { it.key == key } }
+            val keptOutsideShortlist = kept != null && candidates.shortlist.none { it.key == kept }
+
             picking {
                 copy(
-                    step = AddPairStep.PROVIDER,
+                    step = landOn,
                     query = "",
+                    base = base,
                     quote = quote,
-                    providers = candidates.shortlist,
+                    providers = if (keptOutsideShortlist) candidates.all else candidates.shortlist,
                     everyProviderCount = candidates.all.size,
-                    showingEveryProvider = false,
-                    provider = candidates.shortlist.firstOrNull()?.key,
+                    showingEveryProvider = keptOutsideShortlist,
+                    provider = kept ?: candidates.shortlist.firstOrNull()?.key,
                 )
             }
         }
@@ -89,28 +146,20 @@ class AddPairViewModel(
         picking { copy(providers = candidates.all, showingEveryProvider = true) }
     }
 
-    private fun goBack() {
-        val state = stateValue as? AddPairUiState.Picking ?: run {
-            sendEffect(AddPairUiEffect.Dismissed)
-            return
-        }
+    private fun jumpTo(step: AddPairStep) {
+        val state = stateValue as? AddPairUiState.Picking ?: return
+        if (!state.canJumpTo(step)) return
+
+        picking { copy(step = step, query = "") }
+    }
+
+    private fun stepBack() {
+        val state = stateValue as? AddPairUiState.Picking ?: return
 
         when (state.step) {
-            AddPairStep.BASE -> sendEffect(AddPairUiEffect.Dismissed)
-            AddPairStep.QUOTE -> picking {
-                copy(step = AddPairStep.BASE, query = "", base = null)
-            }
-            AddPairStep.PROVIDER -> picking {
-                copy(
-                    step = AddPairStep.QUOTE,
-                    query = "",
-                    quote = null,
-                    providers = emptyList(),
-                    everyProviderCount = 0,
-                    showingEveryProvider = false,
-                    provider = null,
-                )
-            }
+            AddPairStep.BASE -> Unit
+            AddPairStep.QUOTE -> jumpTo(AddPairStep.BASE)
+            AddPairStep.PROVIDER -> jumpTo(AddPairStep.QUOTE)
         }
     }
 

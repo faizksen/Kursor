@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kotlinx.datetime)
+            implementation(libs.compose.ui.backhandler)
             implementation(libs.compose.material3.adaptive)
             implementation(libs.reorderable)
         }
