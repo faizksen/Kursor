@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -516,8 +517,14 @@ private fun CurrencyPicker(
         )
     }
 
+    val pickedGap = with(LocalDensity.current) { KursorDimens.listItemSpacing.roundToPx() }
     val gridState = rememberSaveable(state.step, saver = LazyGridState.Saver) {
-        LazyGridState(firstVisibleItemIndex = matches.indexOfPicked(state))
+        val picked = matches.indexOfPicked(state)
+
+        LazyGridState(
+            firstVisibleItemIndex = picked,
+            firstVisibleItemScrollOffset = if (picked > 0) -pickedGap else 0,
+        )
     }
 
     if (!searchInBar) {
