@@ -8,6 +8,7 @@ import dev.faizksen.kursor.domain.ProviderCandidates
 import dev.faizksen.kursor.domain.ProviderCandidatesUseCase
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
+import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.ui.BaseMviViewModel
 import kotlinx.coroutines.launch
@@ -126,6 +127,8 @@ class AddPairViewModel(
 
             val kept = keeping?.takeIf { key -> candidates.all.any { it.key == key } }
             val keptOutsideShortlist = kept != null && candidates.shortlist.none { it.key == kept }
+            val chosen = kept ?: candidates.shortlist.firstOrNull()?.key
+            val offered = if (keptOutsideShortlist) candidates.all else candidates.shortlist
 
             picking {
                 copy(
@@ -133,24 +136,39 @@ class AddPairViewModel(
                     query = "",
                     base = base,
                     quote = quote,
-                    providers = if (keptOutsideShortlist) candidates.all else candidates.shortlist,
+                    providers = offered.withChosenAfterRecommended(chosen),
                     everyProviderCount = candidates.all.size,
                     showingEveryProvider = keptOutsideShortlist,
-                    provider = kept ?: candidates.shortlist.firstOrNull()?.key,
+                    provider = chosen,
                 )
             }
         }
     }
 
     private fun showEveryProvider() {
-        picking { copy(providers = candidates.all, showingEveryProvider = true) }
+        picking {
+            copy(
+                providers = candidates.all.withChosenAfterRecommended(provider),
+                showingEveryProvider = true,
+            )
+        }
     }
 
     private fun jumpTo(step: AddPairStep) {
         val state = stateValue as? AddPairUiState.Picking ?: return
         if (!state.canJumpTo(step)) return
 
-        picking { copy(step = step, query = "") }
+        picking {
+            copy(
+                step = step,
+                query = "",
+                providers = if (step == AddPairStep.PROVIDER) {
+                    providers.withChosenAfterRecommended(provider)
+                } else {
+                    providers
+                },
+            )
+        }
     }
 
     private fun stepBack() {
@@ -183,5 +201,13 @@ class AddPairViewModel(
 
     private fun picking(reducer: AddPairUiState.Picking.() -> AddPairUiState.Picking) {
         updateState { if (this is AddPairUiState.Picking) reducer() else this }
+    }
+
+    private fun List<Provider>.withChosenAfterRecommended(chosen: ProviderKey?): List<Provider> {
+        val index = indexOfFirst { provider -> provider.key == chosen }
+
+        if (index <= 1) return this
+
+        return toMutableList().apply { add(1, removeAt(index)) }
     }
 }

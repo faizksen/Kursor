@@ -281,7 +281,71 @@ class AddPairViewModelTest {
         val state = model.picking()
         assertEquals(HNB.key, state.provider)
         assertTrue(state.showingEveryProvider)
-        assertEquals(listOf(NBP, ECB, HNB), state.providers)
+        assertEquals(setOf(NBP, ECB, HNB), state.providers.toSet())
+    }
+
+    @Test
+    fun aKeptProviderStandsRightUnderTheRecommendedOne() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ProviderPicked(HNB.key))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(USD))
+        runCurrent()
+
+        assertEquals(listOf(NBP, HNB, ECB), model.picking().providers)
+    }
+
+    @Test
+    fun choosingAProviderLeavesTheListWhereItIs() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ShowEveryProviderClicked)
+        model.obtainAction(AddPairUiAction.ProviderPicked(HNB.key))
+
+        assertEquals(listOf(NBP, ECB, HNB), model.picking().providers)
+    }
+
+    @Test
+    fun comingBackToTheProviderStepHoistsTheChoice() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ShowEveryProviderClicked)
+        model.obtainAction(AddPairUiAction.ProviderPicked(HNB.key))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.PROVIDER))
+
+        val state = model.picking()
+        assertEquals(AddPairStep.PROVIDER, state.step)
+        assertEquals(listOf(NBP, HNB, ECB), state.providers)
+    }
+
+    @Test
+    fun unfoldingEveryProviderKeepsTheChoiceSecond() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ProviderPicked(ECB.key))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.PROVIDER))
+        model.obtainAction(AddPairUiAction.ShowEveryProviderClicked)
+
+        assertEquals(listOf(NBP, ECB, HNB), model.picking().providers)
     }
 
     @Test
