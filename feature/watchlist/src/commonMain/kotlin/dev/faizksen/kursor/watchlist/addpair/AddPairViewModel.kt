@@ -39,6 +39,7 @@ class AddPairViewModel(
                         everyProviderCount = 0,
                         showingEveryProvider = false,
                         provider = null,
+                        merits = emptyMap(),
                     )
                 }
             }
@@ -87,6 +88,7 @@ class AddPairViewModel(
                     everyProviderCount = 0,
                     showingEveryProvider = false,
                     provider = null,
+                    merits = emptyMap(),
                 )
             }
             return
@@ -140,6 +142,7 @@ class AddPairViewModel(
                     everyProviderCount = candidates.all.size,
                     showingEveryProvider = keptOutsideShortlist,
                     provider = chosen,
+                    merits = candidates.merits,
                 )
             }
         }

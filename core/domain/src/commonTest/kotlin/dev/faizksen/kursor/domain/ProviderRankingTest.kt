@@ -4,10 +4,12 @@ import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
+import dev.faizksen.kursor.model.ProviderMerit
 import dev.faizksen.kursor.model.PublishCadence
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ProviderRankingTest {
 
@@ -113,6 +115,32 @@ class ProviderRankingTest {
     }
 
     private fun List<Provider>.keys(): List<String> = map { provider -> provider.key.key }
+
+    @Test
+    fun issuingTheBaseCurrencyIsTheMeritShown() {
+        assertEquals(ProviderMerit.Issuer(EUR), ECB.meritFor(EUR_PLN))
+    }
+
+    @Test
+    fun issuingTheQuoteCurrencyIsAMeritToo() {
+        assertEquals(ProviderMerit.Issuer(PLN), NBP.meritFor(EUR_PLN))
+    }
+
+    @Test
+    fun issuingOutranksTheOfficialRate() {
+        assertEquals(ProviderMerit.Issuer(PLN), STALE_OFFICIAL.meritFor(EUR_PLN))
+    }
+
+    @Test
+    fun anOfficialRateIsAMeritWhenTheProviderIssuesNeitherCurrency() {
+        assertEquals(ProviderMerit.Official, CBR.meritFor(EUR_PLN))
+    }
+
+    @Test
+    fun aProviderWithNeitherStandingHasNoMerit() {
+        assertNull(CNB.meritFor(EUR_PLN))
+        assertNull(PMA.meritFor(EUR_PLN))
+    }
 
     private companion object {
         val EUR = CurrencyCode("EUR")

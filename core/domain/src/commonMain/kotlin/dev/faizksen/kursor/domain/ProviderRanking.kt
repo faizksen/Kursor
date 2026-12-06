@@ -2,6 +2,7 @@ package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.Provider
+import dev.faizksen.kursor.model.ProviderMerit
 import dev.faizksen.kursor.model.PublishCadence
 
 internal fun List<Provider>.rankFor(pair: CurrencyPair): List<Provider> = sortedWith(
@@ -22,6 +23,13 @@ internal fun List<Provider>.topWithIssuers(pair: CurrencyPair, limit: Int): List
     ).filterNot { provider -> provider in top }
 
     return top + missing
+}
+
+internal fun Provider.meritFor(pair: CurrencyPair): ProviderMerit? = when {
+    pivotCurrency == pair.base -> ProviderMerit.Issuer(pair.base)
+    pivotCurrency == pair.quote -> ProviderMerit.Issuer(pair.quote)
+    rateType == OFFICIAL_RATE -> ProviderMerit.Official
+    else -> null
 }
 
 private fun Provider.issues(pair: CurrencyPair): Boolean =

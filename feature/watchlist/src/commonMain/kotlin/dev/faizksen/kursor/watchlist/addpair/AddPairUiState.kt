@@ -4,6 +4,7 @@ import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
+import dev.faizksen.kursor.model.ProviderMerit
 import dev.faizksen.kursor.ui.UiAction
 import dev.faizksen.kursor.ui.UiEffect
 import dev.faizksen.kursor.ui.UiState
@@ -29,6 +30,7 @@ sealed interface AddPairUiState: UiState {
         val everyProviderCount: Int,
         val showingEveryProvider: Boolean,
         val provider: ProviderKey?,
+        val merits: Map<ProviderKey, ProviderMerit>,
     ): AddPairUiState
 }
 

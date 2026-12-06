@@ -83,6 +83,9 @@
     <string name="add_pair_nothing_found">Ничего не найдено по «%1$s»</string>
     <string name="add_pair_no_providers">Эту пару не отдаёт ни один провайдер</string>
     <string name="add_pair_cadence_daily">ежедневно</string>
+    <string name="add_pair_cadence_with_merit">%1$s · %2$s</string>
+    <string name="add_pair_merit_issuer">эмитент %1$s</string>
+    <string name="add_pair_merit_official">официальный курс</string>
     <string name="add_pair_cadence_weekly">раз в неделю</string>
     <string name="add_pair_cadence_monthly">раз в месяц</string>
     <string name="add_pair_cadence_quarterly">раз в квартал</string>

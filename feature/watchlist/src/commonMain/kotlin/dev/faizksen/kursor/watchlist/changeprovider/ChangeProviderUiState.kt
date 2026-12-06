@@ -3,6 +3,7 @@ package dev.faizksen.kursor.watchlist.changeprovider
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
+import dev.faizksen.kursor.model.ProviderMerit
 import dev.faizksen.kursor.ui.UiAction
 import dev.faizksen.kursor.ui.UiEffect
 import dev.faizksen.kursor.ui.UiState
@@ -20,6 +21,7 @@ sealed interface ChangeProviderUiState: UiState {
         val everyProviderCount: Int,
         val showingEveryProvider: Boolean,
         val query: String,
+        val merits: Map<ProviderKey, ProviderMerit>,
     ): ChangeProviderUiState
 }
 

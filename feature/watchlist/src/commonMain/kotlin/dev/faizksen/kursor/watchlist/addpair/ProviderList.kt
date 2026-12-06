@@ -29,6 +29,7 @@ import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
+import dev.faizksen.kursor.model.ProviderMerit
 import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.add_pair_no_providers
 import dev.faizksen.kursor.watchlist.resources.add_pair_nothing_found
@@ -49,6 +50,7 @@ internal fun ProviderList(
     selected: ProviderKey?,
     everyProviderCount: Int,
     showingEveryProvider: Boolean,
+    merits: Map<ProviderKey, ProviderMerit>,
     query: String,
     onQueryChanged: (String) -> Unit,
     onPick: (ProviderKey) -> Unit,
@@ -103,6 +105,7 @@ internal fun ProviderList(
                     matches.forEachIndexed { index, provider ->
                         ProviderRow(
                             provider = provider,
+                            merit = merits[provider.key],
                             recommended = provider == providers.first(),
                             selected = provider.key == selected,
                             onClick = { onPick(provider.key) },
@@ -130,6 +133,7 @@ internal fun ProviderList(
 @Composable
 private fun ProviderRow(
     provider: Provider,
+    merit: ProviderMerit?,
     recommended: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
@@ -166,7 +170,7 @@ private fun ProviderRow(
                 modifier = Modifier.padding(top = RowTitleSpacing),
             )
             Text(
-                text = cadenceText(provider.cadence),
+                text = standingText(provider.cadence, merit),
                 style = KursorTheme.typography.labelMedium,
                 color = KursorTheme.colorScheme.onSurfaceVariant,
             )

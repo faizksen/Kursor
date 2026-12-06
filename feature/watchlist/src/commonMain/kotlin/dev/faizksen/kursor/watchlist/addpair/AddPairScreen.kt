@@ -471,6 +471,7 @@ private fun Picking(
                         selected = state.provider,
                         everyProviderCount = state.everyProviderCount,
                         showingEveryProvider = state.showingEveryProvider,
+                        merits = state.merits,
                         query = state.query,
                         onQueryChanged = { changed ->
                             onAction(AddPairUiAction.QueryChanged(changed))

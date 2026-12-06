@@ -126,6 +126,7 @@ internal fun ChangeProviderContent(
                         selected = state.selected,
                         everyProviderCount = state.everyProviderCount,
                         showingEveryProvider = state.showingEveryProvider,
+                        merits = state.merits,
                         query = state.query,
                         onQueryChanged = { changed ->
                             onAction(ChangeProviderUiAction.QueryChanged(changed))
