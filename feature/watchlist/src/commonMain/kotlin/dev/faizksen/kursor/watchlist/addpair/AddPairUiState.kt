@@ -30,6 +30,7 @@ sealed interface AddPairUiState: UiState {
         val everyProviderCount: Int,
         val showingEveryProvider: Boolean,
         val provider: ProviderKey?,
+        val recommended: ProviderKey?,
         val merits: Map<ProviderKey, ProviderMerit>,
     ): AddPairUiState
 }

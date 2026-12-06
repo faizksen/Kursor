@@ -21,6 +21,7 @@ sealed interface ChangeProviderUiState: UiState {
         val everyProviderCount: Int,
         val showingEveryProvider: Boolean,
         val query: String,
+        val recommended: ProviderKey?,
         val merits: Map<ProviderKey, ProviderMerit>,
     ): ChangeProviderUiState
 }

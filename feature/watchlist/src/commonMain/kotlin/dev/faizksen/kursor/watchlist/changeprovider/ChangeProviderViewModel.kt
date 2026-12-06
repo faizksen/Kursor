@@ -38,6 +38,7 @@ class ChangeProviderViewModel(
                     everyProviderCount = candidates.all.size,
                     showingEveryProvider = false,
                     query = "",
+                    recommended = candidates.all.firstOrNull()?.key,
                     merits = candidates.merits,
                 )
             }

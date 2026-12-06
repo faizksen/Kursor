@@ -469,6 +469,7 @@ private fun Picking(
                     ProviderList(
                         providers = state.providers,
                         selected = state.provider,
+                        recommended = state.recommended,
                         everyProviderCount = state.everyProviderCount,
                         showingEveryProvider = state.showingEveryProvider,
                         merits = state.merits,

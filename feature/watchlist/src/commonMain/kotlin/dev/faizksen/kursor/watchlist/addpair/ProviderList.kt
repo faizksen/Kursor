@@ -48,6 +48,7 @@ private val RowTitleSpacing = 2.dp
 internal fun ProviderList(
     providers: List<Provider>,
     selected: ProviderKey?,
+    recommended: ProviderKey?,
     everyProviderCount: Int,
     showingEveryProvider: Boolean,
     merits: Map<ProviderKey, ProviderMerit>,
@@ -106,7 +107,7 @@ internal fun ProviderList(
                         ProviderRow(
                             provider = provider,
                             merit = merits[provider.key],
-                            recommended = provider == providers.first(),
+                            recommended = provider.key == recommended,
                             selected = provider.key == selected,
                             onClick = { onPick(provider.key) },
                         )

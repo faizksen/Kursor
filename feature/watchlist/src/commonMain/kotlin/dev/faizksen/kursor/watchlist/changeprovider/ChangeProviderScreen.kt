@@ -124,6 +124,7 @@ internal fun ChangeProviderContent(
                     ProviderList(
                         providers = state.providers,
                         selected = state.selected,
+                        recommended = state.recommended,
                         everyProviderCount = state.everyProviderCount,
                         showingEveryProvider = state.showingEveryProvider,
                         merits = state.merits,

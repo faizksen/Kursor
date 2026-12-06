@@ -285,7 +285,7 @@ class AddPairViewModelTest {
     }
 
     @Test
-    fun aKeptProviderStandsRightUnderTheRecommendedOne() = runTest(dispatcher) {
+    fun aKeptProviderStandsFirst() = runTest(dispatcher) {
         val model = viewModel()
         runCurrent()
 
@@ -297,7 +297,9 @@ class AddPairViewModelTest {
         model.obtainAction(AddPairUiAction.CurrencyPicked(USD))
         runCurrent()
 
-        assertEquals(listOf(NBP, HNB, ECB), model.picking().providers)
+        val state = model.picking()
+        assertEquals(listOf(HNB, NBP, ECB), state.providers)
+        assertEquals(NBP.key, state.recommended)
     }
 
     @Test
@@ -329,11 +331,11 @@ class AddPairViewModelTest {
 
         val state = model.picking()
         assertEquals(AddPairStep.PROVIDER, state.step)
-        assertEquals(listOf(NBP, HNB, ECB), state.providers)
+        assertEquals(listOf(HNB, NBP, ECB), state.providers)
     }
 
     @Test
-    fun unfoldingEveryProviderKeepsTheChoiceSecond() = runTest(dispatcher) {
+    fun unfoldingEveryProviderKeepsTheChoiceFirst() = runTest(dispatcher) {
         val model = viewModel()
         runCurrent()
 
@@ -345,7 +347,7 @@ class AddPairViewModelTest {
         model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.PROVIDER))
         model.obtainAction(AddPairUiAction.ShowEveryProviderClicked)
 
-        assertEquals(listOf(NBP, ECB, HNB), model.picking().providers)
+        assertEquals(listOf(ECB, NBP, HNB), model.picking().providers)
     }
 
     @Test

@@ -39,6 +39,7 @@ class AddPairViewModel(
                         everyProviderCount = 0,
                         showingEveryProvider = false,
                         provider = null,
+                        recommended = null,
                         merits = emptyMap(),
                     )
                 }
@@ -88,6 +89,7 @@ class AddPairViewModel(
                     everyProviderCount = 0,
                     showingEveryProvider = false,
                     provider = null,
+                    recommended = null,
                     merits = emptyMap(),
                 )
             }
@@ -138,10 +140,11 @@ class AddPairViewModel(
                     query = "",
                     base = base,
                     quote = quote,
-                    providers = offered.withChosenAfterRecommended(chosen),
+                    providers = offered.withChosenFirst(chosen),
                     everyProviderCount = candidates.all.size,
                     showingEveryProvider = keptOutsideShortlist,
                     provider = chosen,
+                    recommended = candidates.all.firstOrNull()?.key,
                     merits = candidates.merits,
                 )
             }
@@ -151,7 +154,7 @@ class AddPairViewModel(
     private fun showEveryProvider() {
         picking {
             copy(
-                providers = candidates.all.withChosenAfterRecommended(provider),
+                providers = candidates.all.withChosenFirst(provider),
                 showingEveryProvider = true,
             )
         }
@@ -166,7 +169,7 @@ class AddPairViewModel(
                 step = step,
                 query = "",
                 providers = if (step == AddPairStep.PROVIDER) {
-                    providers.withChosenAfterRecommended(provider)
+                    providers.withChosenFirst(provider)
                 } else {
                     providers
                 },
@@ -206,11 +209,11 @@ class AddPairViewModel(
         updateState { if (this is AddPairUiState.Picking) reducer() else this }
     }
 
-    private fun List<Provider>.withChosenAfterRecommended(chosen: ProviderKey?): List<Provider> {
+    private fun List<Provider>.withChosenFirst(chosen: ProviderKey?): List<Provider> {
         val index = indexOfFirst { provider -> provider.key == chosen }
 
-        if (index <= 1) return this
+        if (index <= 0) return this
 
-        return toMutableList().apply { add(1, removeAt(index)) }
+        return toMutableList().apply { add(0, removeAt(index)) }
     }
 }
