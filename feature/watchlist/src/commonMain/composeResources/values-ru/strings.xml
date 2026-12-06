@@ -66,6 +66,7 @@
     <string name="add_pair_step_provider">источник</string>
     <string name="add_pair_step_numbered">%1$d · %2$s</string>
     <string name="add_pair_step_change">Шаг %1$d, %2$s: %3$s. Изменить</string>
+    <string name="add_pair_step_current">Шаг %1$d, %2$s: %3$s</string>
     <string name="add_pair_search_hint">Код или название</string>
     <string name="add_pair_matches">Совпадения · %1$d</string>
     <string name="add_pair_search_note">Поиск идёт по коду и названию. Список работает без сети.</string>
@@ -73,6 +74,7 @@
     <string name="add_pair_confirm">Добавить %1$s / %2$s</string>
     <string name="add_pair_providers_header">Источник курса</string>
     <string name="add_pair_currencies_header">Валюта</string>
+    <string name="add_pair_quote_header">К чему считаем %1$s</string>
     <string name="add_pair_show_all">Показать все (%1$d)</string>
     <string name="add_pair_recommended">рекомендуем</string>
     <string name="add_pair_too_old">Список провайдеров мог измениться. Подключитесь к сети, чтобы обновить его.</string>

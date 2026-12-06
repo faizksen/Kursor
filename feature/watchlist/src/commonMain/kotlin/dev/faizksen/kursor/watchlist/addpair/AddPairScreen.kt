@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -51,6 +50,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -75,6 +75,7 @@ import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.designsystem.components.KursorButton
 import dev.faizksen.kursor.designsystem.components.KursorSmallButton
+import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.add_pair_close
@@ -83,10 +84,12 @@ import dev.faizksen.kursor.watchlist.resources.add_pair_currencies_header
 import dev.faizksen.kursor.watchlist.resources.add_pair_matches
 import dev.faizksen.kursor.watchlist.resources.add_pair_nothing_found
 import dev.faizksen.kursor.watchlist.resources.add_pair_providers_header
+import dev.faizksen.kursor.watchlist.resources.add_pair_quote_header
 import dev.faizksen.kursor.watchlist.resources.add_pair_search_hint
 import dev.faizksen.kursor.watchlist.resources.add_pair_search_note
 import dev.faizksen.kursor.watchlist.resources.add_pair_step_base
 import dev.faizksen.kursor.watchlist.resources.add_pair_step_change
+import dev.faizksen.kursor.watchlist.resources.add_pair_step_current
 import dev.faizksen.kursor.watchlist.resources.add_pair_step_numbered
 import dev.faizksen.kursor.watchlist.resources.add_pair_step_provider
 import dev.faizksen.kursor.watchlist.resources.add_pair_step_quote
@@ -97,6 +100,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+private const val HeaderItems = 1
 private val CrumbTapHeight = 48.dp
 private val CrumbHeight = 40.dp
 private val CrumbSpacing = 6.dp
@@ -152,7 +156,6 @@ internal fun AddPairContent(
     onAction: (AddPairUiAction) -> Unit,
     shortOnHeight: Boolean,
 ) {
-    val gridState = rememberLazyGridState()
     val title = stringResource(Res.string.add_pair_title)
 
     Scaffold(
@@ -179,7 +182,6 @@ internal fun AddPairContent(
                 is AddPairUiState.Picking -> Picking(
                     state = state,
                     onAction = onAction,
-                    gridState = gridState,
                     inBar = shortOnHeight,
                 )
             }
@@ -279,7 +281,13 @@ private fun StepCrumbs(
             val picked = state.valueFor(entry)
 
             when {
-                entry == state.step -> CurrentCrumb(number = entry.number, name = name)
+                entry == state.step -> CurrentCrumb(
+                    number = entry.number,
+                    label = picked ?: name,
+                    description = picked?.let {
+                        stringResource(Res.string.add_pair_step_current, entry.number, name, it)
+                    },
+                )
 
                 picked != null && state.canJumpTo(entry) -> DoneCrumb(
                     value = picked,
@@ -301,8 +309,13 @@ private fun StepCrumbs(
 }
 
 @Composable
-private fun CurrentCrumb(number: Int, name: String) {
-    CrumbSlot(modifier = Modifier.semantics { selected = true }) {
+private fun CurrentCrumb(number: Int, label: String, description: String?) {
+    CrumbSlot(
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            selected = true
+            if (description != null) contentDescription = description
+        },
+    ) {
         Surface(
             color = KursorTheme.colorScheme.primary,
             contentColor = KursorTheme.colorScheme.onPrimary,
@@ -315,7 +328,7 @@ private fun CurrentCrumb(number: Int, name: String) {
                     style = KursorTheme.typography.labelSmall,
                     color = LocalContentColor.current.copy(alpha = CrumbNumberAlpha),
                 )
-                CrumbLabel(text = name)
+                CrumbLabel(text = label)
             }
         }
     }
@@ -426,7 +439,6 @@ private fun CatalogueTooOld() {
 private fun Picking(
     state: AddPairUiState.Picking,
     onAction: (AddPairUiAction) -> Unit,
-    gridState: LazyGridState,
     inBar: Boolean,
 ) {
     Box(
@@ -450,7 +462,6 @@ private fun Picking(
                 AddPairStep.BASE, AddPairStep.QUOTE -> CurrencyPicker(
                     state = state,
                     onAction = onAction,
-                    gridState = gridState,
                     searchInBar = inBar,
                 )
                 AddPairStep.PROVIDER -> {
@@ -494,7 +505,6 @@ private fun SearchField(
 private fun CurrencyPicker(
     state: AddPairUiState.Picking,
     onAction: (AddPairUiAction) -> Unit,
-    gridState: LazyGridState,
     searchInBar: Boolean,
 ) {
     val nameOf = rememberCurrencyNamer()
@@ -504,6 +514,10 @@ private fun CurrencyPicker(
             excluding = state.base.takeIf { state.step == AddPairStep.QUOTE },
             nameOf = nameOf,
         )
+    }
+
+    val gridState = rememberSaveable(state.step, saver = LazyGridState.Saver) {
+        LazyGridState(firstVisibleItemIndex = matches.indexOfPicked(state))
     }
 
     if (!searchInBar) {
@@ -535,13 +549,7 @@ private fun CurrencyPicker(
         horizontalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            SectionHeader(
-                text = if (state.query.isBlank()) {
-                    stringResource(Res.string.add_pair_currencies_header)
-                } else {
-                    stringResource(Res.string.add_pair_matches, matches.size)
-                },
-            )
+            SectionHeader(text = currencyHeaderText(state, matches.size))
         }
 
         items(items = matches, key = { currency -> currency.code.code }) { currency ->
@@ -573,6 +581,18 @@ private fun CurrencyPicker(
         item(span = { GridItemSpan(maxLineSpan) }) {
             Note(text = stringResource(Res.string.add_pair_search_note))
         }
+    }
+}
+
+@Composable
+private fun currencyHeaderText(state: AddPairUiState.Picking, matches: Int): String {
+    val base = state.base
+
+    return when {
+        state.query.isNotBlank() -> stringResource(Res.string.add_pair_matches, matches)
+        state.step == AddPairStep.QUOTE && base != null ->
+            stringResource(Res.string.add_pair_quote_header, base.code)
+        else -> stringResource(Res.string.add_pair_currencies_header)
     }
 }
 
@@ -715,6 +735,12 @@ private fun AddPairBottomBar(
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 internal fun WindowAdaptiveInfo.isShortOnHeight(): Boolean = !windowSizeClass
     .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+
+private fun List<Currency>.indexOfPicked(state: AddPairUiState.Picking): Int {
+    val index = indexOfFirst { currency -> state.isPicked(currency.code) }
+
+    return if (index < 0) 0 else index + HeaderItems
+}
 
 private fun AddPairUiState.Picking.isPicked(code: CurrencyCode): Boolean = when (step) {
     AddPairStep.BASE -> base == code
