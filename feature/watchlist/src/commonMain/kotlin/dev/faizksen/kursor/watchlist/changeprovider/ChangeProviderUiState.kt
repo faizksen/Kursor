@@ -19,11 +19,13 @@ sealed interface ChangeProviderUiState: UiState {
         val providers: List<Provider>,
         val everyProviderCount: Int,
         val showingEveryProvider: Boolean,
+        val query: String,
     ): ChangeProviderUiState
 }
 
 sealed interface ChangeProviderUiAction: UiAction {
     data class ProviderPicked(val key: ProviderKey): ChangeProviderUiAction
+    data class QueryChanged(val query: String): ChangeProviderUiAction
     data object ShowEveryProviderClicked: ChangeProviderUiAction
     data object ConfirmClicked: ChangeProviderUiAction
 }

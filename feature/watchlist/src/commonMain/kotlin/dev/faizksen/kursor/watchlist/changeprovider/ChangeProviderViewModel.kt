@@ -37,6 +37,7 @@ class ChangeProviderViewModel(
                     providers = candidates.shortlist,
                     everyProviderCount = candidates.all.size,
                     showingEveryProvider = false,
+                    query = "",
                 )
             }
         }
@@ -45,6 +46,8 @@ class ChangeProviderViewModel(
     override fun handleActions(action: ChangeProviderUiAction) {
         when (action) {
             is ChangeProviderUiAction.ProviderPicked -> picking { copy(selected = action.key) }
+
+            is ChangeProviderUiAction.QueryChanged -> picking { copy(query = action.query) }
 
             ChangeProviderUiAction.ShowEveryProviderClicked -> picking {
                 copy(providers = candidates.all, showingEveryProvider = true)

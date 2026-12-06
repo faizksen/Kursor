@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +31,7 @@ import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.add_pair_no_providers
+import dev.faizksen.kursor.watchlist.resources.add_pair_nothing_found
 import dev.faizksen.kursor.watchlist.resources.add_pair_recommended
 import dev.faizksen.kursor.watchlist.resources.add_pair_show_all
 
@@ -47,13 +49,34 @@ internal fun ProviderList(
     selected: ProviderKey?,
     everyProviderCount: Int,
     showingEveryProvider: Boolean,
+    query: String,
+    onQueryChanged: (String) -> Unit,
     onPick: (ProviderKey) -> Unit,
     onShowEvery: () -> Unit,
-    header: @Composable () -> Unit = {},
 ) {
     if (providers.isEmpty()) {
-        header()
         Note(text = stringResource(Res.string.add_pair_no_providers))
+        return
+    }
+
+    if (showingEveryProvider) {
+        SearchField(
+            query = query,
+            onQueryChanged = onQueryChanged,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = KursorDimens.screenHorizontalPadding,
+                    end = KursorDimens.screenHorizontalPadding,
+                    bottom = KursorDimens.listItemSpacing,
+                ),
+        )
+    }
+
+    val matches = remember(providers, query) { providers.matching(query) }
+
+    if (matches.isEmpty()) {
+        Note(text = stringResource(Res.string.add_pair_nothing_found, query.trim()))
         return
     }
 
@@ -77,14 +100,14 @@ internal fun ProviderList(
                         vertical = ProviderCardPaddingVertical,
                     ),
                 ) {
-                    providers.forEachIndexed { index, provider ->
+                    matches.forEachIndexed { index, provider ->
                         ProviderRow(
                             provider = provider,
-                            recommended = index == 0,
+                            recommended = provider == providers.first(),
                             selected = provider.key == selected,
                             onClick = { onPick(provider.key) },
                         )
-                        if (index != providers.lastIndex) {
+                        if (index != matches.lastIndex) {
                             HorizontalDivider(color = KursorTheme.colorScheme.surfaceVariant)
                         }
                     }

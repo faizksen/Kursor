@@ -126,6 +126,10 @@ internal fun ChangeProviderContent(
                         selected = state.selected,
                         everyProviderCount = state.everyProviderCount,
                         showingEveryProvider = state.showingEveryProvider,
+                        query = state.query,
+                        onQueryChanged = { changed ->
+                            onAction(ChangeProviderUiAction.QueryChanged(changed))
+                        },
                         onPick = { key -> onAction(ChangeProviderUiAction.ProviderPicked(key)) },
                         onShowEvery = {
                             onAction(ChangeProviderUiAction.ShowEveryProviderClicked)

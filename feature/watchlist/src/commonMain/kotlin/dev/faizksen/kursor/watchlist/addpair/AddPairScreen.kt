@@ -33,13 +33,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -86,7 +84,6 @@ import dev.faizksen.kursor.watchlist.resources.add_pair_matches
 import dev.faizksen.kursor.watchlist.resources.add_pair_nothing_found
 import dev.faizksen.kursor.watchlist.resources.add_pair_providers_header
 import dev.faizksen.kursor.watchlist.resources.add_pair_quote_header
-import dev.faizksen.kursor.watchlist.resources.add_pair_search_hint
 import dev.faizksen.kursor.watchlist.resources.add_pair_search_note
 import dev.faizksen.kursor.watchlist.resources.add_pair_step_base
 import dev.faizksen.kursor.watchlist.resources.add_pair_step_change
@@ -230,7 +227,9 @@ private fun AddPairTopBar(
                 if (inBar && picking?.step?.picksCurrency == true) {
                     SearchField(
                         query = picking.query,
-                        onAction = onAction,
+                        onQueryChanged = { changed ->
+                            onAction(AddPairUiAction.QueryChanged(changed))
+                        },
                         modifier = Modifier
                             .weight(1f)
                             .widthIn(min = BarSearchFieldMinWidth, max = BarSearchFieldMaxWidth),
@@ -466,40 +465,23 @@ private fun Picking(
                     searchInBar = inBar,
                 )
                 AddPairStep.PROVIDER -> {
+                    SectionHeader(text = stringResource(Res.string.add_pair_providers_header))
                     ProviderList(
                         providers = state.providers,
                         selected = state.provider,
                         everyProviderCount = state.everyProviderCount,
                         showingEveryProvider = state.showingEveryProvider,
+                        query = state.query,
+                        onQueryChanged = { changed ->
+                            onAction(AddPairUiAction.QueryChanged(changed))
+                        },
                         onPick = { key -> onAction(AddPairUiAction.ProviderPicked(key)) },
                         onShowEvery = { onAction(AddPairUiAction.ShowEveryProviderClicked) },
-                        header = {
-                            SectionHeader(
-                                text = stringResource(Res.string.add_pair_providers_header),
-                            )
-                        },
                     )
                 }
             }
         }
     }
-}
-
-@Composable
-private fun SearchField(
-    query: String,
-    onAction: (AddPairUiAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = { changed -> onAction(AddPairUiAction.QueryChanged(changed)) },
-        singleLine = true,
-        shape = RoundedCornerShape(KursorRadius.card),
-        placeholder = { Text(text = stringResource(Res.string.add_pair_search_hint)) },
-        leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
-        modifier = modifier,
-    )
 }
 
 @Composable
@@ -531,7 +513,7 @@ private fun CurrencyPicker(
         AnimatedVisibility(visible = rememberScrollingUp(gridState)) {
             SearchField(
                 query = state.query,
-                onAction = onAction,
+                onQueryChanged = { changed -> onAction(AddPairUiAction.QueryChanged(changed)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = KursorDimens.screenHorizontalPadding),
