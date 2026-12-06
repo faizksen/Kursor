@@ -6,36 +6,36 @@
 
     <string name="watchlist_updated_just_now">Только что обновлено</string>
     <plurals name="watchlist_updated_minutes_ago">
-        <item quantity="one">Обновлено %d минуту назад</item>
-        <item quantity="few">Обновлено %d минуты назад</item>
-        <item quantity="many">Обновлено %d минут назад</item>
-        <item quantity="other">Обновлено %d минуты назад</item>
+        <item quantity="one">Обновлено %1$d минуту назад</item>
+        <item quantity="few">Обновлено %1$d минуты назад</item>
+        <item quantity="many">Обновлено %1$d минут назад</item>
+        <item quantity="other">Обновлено %1$d минуты назад</item>
     </plurals>
     <plurals name="watchlist_updated_hours_ago">
-        <item quantity="one">Обновлено %d час назад</item>
-        <item quantity="few">Обновлено %d часа назад</item>
-        <item quantity="many">Обновлено %d часов назад</item>
-        <item quantity="other">Обновлено %d часа назад</item>
+        <item quantity="one">Обновлено %1$d час назад</item>
+        <item quantity="few">Обновлено %1$d часа назад</item>
+        <item quantity="many">Обновлено %1$d часов назад</item>
+        <item quantity="other">Обновлено %1$d часа назад</item>
     </plurals>
     <string name="watchlist_updated_at">Обновлено в %1$s</string>
     <string name="watchlist_never_updated">Ещё не обновлялось</string>
 
     <plurals name="watchlist_next_sync_in_hours">
-        <item quantity="one">следующая синхронизация через %d ч</item>
-        <item quantity="few">следующая синхронизация через %d ч</item>
-        <item quantity="many">следующая синхронизация через %d ч</item>
-        <item quantity="other">следующая синхронизация через %d ч</item>
+        <item quantity="one">следующая синхронизация через %1$d ч</item>
+        <item quantity="few">следующая синхронизация через %1$d ч</item>
+        <item quantity="many">следующая синхронизация через %1$d ч</item>
+        <item quantity="other">следующая синхронизация через %1$d ч</item>
     </plurals>
     <plurals name="watchlist_next_sync_in_minutes">
-        <item quantity="one">следующая синхронизация через %d мин</item>
-        <item quantity="few">следующая синхронизация через %d мин</item>
-        <item quantity="many">следующая синхронизация через %d мин</item>
-        <item quantity="other">следующая синхронизация через %d мин</item>
+        <item quantity="one">следующая синхронизация через %1$d мин</item>
+        <item quantity="few">следующая синхронизация через %1$d мин</item>
+        <item quantity="many">следующая синхронизация через %1$d мин</item>
+        <item quantity="other">следующая синхронизация через %1$d мин</item>
     </plurals>
     <string name="watchlist_freshness_with_next_sync">%1$s · %2$s</string>
 
     <string name="watchlist_syncing">Обновляем…</string>
-    <string name="watchlist_syncing_progress">Обновляем… %1$d%%</string>
+    <string name="watchlist_syncing_progress">Обновляем… %1$d%</string>
 
     <string name="watchlist_sync_failed">Не удалось обновить</string>
     <string name="watchlist_sync_will_retry">Не удалось, повторим</string>
