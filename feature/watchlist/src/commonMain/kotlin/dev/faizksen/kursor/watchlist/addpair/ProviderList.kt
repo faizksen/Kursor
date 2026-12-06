@@ -92,7 +92,7 @@ internal fun ProviderList(
             }
         }
 
-        if (!showingEveryProvider) {
+        if (!showingEveryProvider && providers.size < everyProviderCount) {
             item {
                 Note(
                     text = stringResource(Res.string.add_pair_show_all, everyProviderCount),
