@@ -231,6 +231,50 @@ class ChangeProviderViewModelTest {
         assertEquals(EUR_PLN, askedFor)
     }
 
+    @Test
+    fun `an issuer outside the shortlist still opens at the top of it`() = runTest {
+        stored.value = WATCHED.copy(provider = CBR.key)
+
+        val state = picking()
+
+        assertEquals(listOf(CBR, NBP, ECB), state.providers)
+        assertTrue(state.currentIsOffered)
+    }
+
+    @Test
+    fun `unfolding the full list keeps the current issuer at the top`() = runTest {
+        stored.value = WATCHED.copy(provider = CBR.key)
+        val viewModel = loaded()
+
+        viewModel.obtainAction(ChangeProviderUiAction.ShowEveryProviderClicked)
+
+        val state = viewModel.screenState.value as ChangeProviderUiState.Picking
+        assertEquals(listOf(CBR, NBP, ECB), state.providers)
+    }
+
+    @Test
+    fun `an issuer that no longer covers the pair is named but not offered`() = runTest {
+        stored.value = WATCHED.copy(provider = ProviderKey("SNB"))
+
+        val state = picking()
+
+        assertFalse(state.currentIsOffered)
+        assertEquals(ProviderKey("SNB"), state.current)
+        assertEquals(listOf(NBP, ECB), state.providers)
+    }
+
+    @Test
+    fun `the issuer the pair came with counts as offered`() = runTest {
+        assertTrue(picking().currentIsOffered)
+    }
+
+    @Test
+    fun `a pair without an issuer has none to name`() = runTest {
+        stored.value = WATCHED.copy(provider = null)
+
+        assertFalse(picking().currentIsOffered)
+    }
+
     private fun TestScope.loaded(): ChangeProviderViewModel {
         val viewModel = viewModel()
         advanceUntilIdle()

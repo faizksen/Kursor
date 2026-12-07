@@ -16,6 +16,7 @@ sealed interface ChangeProviderUiState: UiState {
     data class Picking(
         val pair: CurrencyPair,
         val current: ProviderKey?,
+        val currentIsOffered: Boolean,
         val selected: ProviderKey?,
         val providers: List<Provider>,
         val everyProviderCount: Int,

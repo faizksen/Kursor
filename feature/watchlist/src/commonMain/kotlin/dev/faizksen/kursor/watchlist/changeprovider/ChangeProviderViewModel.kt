@@ -5,6 +5,8 @@ import dev.faizksen.kursor.domain.ChangeProviderUseCase
 import dev.faizksen.kursor.domain.ProviderCandidates
 import dev.faizksen.kursor.domain.ProviderCandidatesUseCase
 import dev.faizksen.kursor.domain.WatchedPairUseCase
+import dev.faizksen.kursor.model.Provider
+import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.ui.BaseMviViewModel
 import kotlinx.coroutines.launch
 
@@ -33,8 +35,10 @@ class ChangeProviderViewModel(
                 ChangeProviderUiState.Picking(
                     pair = watched.pair,
                     current = watched.provider,
+                    currentIsOffered = watched.provider != null &&
+                        candidates.all.any { it.key == watched.provider },
                     selected = watched.provider,
-                    providers = candidates.shortlist,
+                    providers = candidates.shortlist.withCurrentFirst(watched.provider),
                     everyProviderCount = candidates.all.size,
                     showingEveryProvider = false,
                     query = "",
@@ -52,7 +56,10 @@ class ChangeProviderViewModel(
             is ChangeProviderUiAction.QueryChanged -> picking { copy(query = action.query) }
 
             ChangeProviderUiAction.ShowEveryProviderClicked -> picking {
-                copy(providers = candidates.all, showingEveryProvider = true)
+                copy(
+                    providers = candidates.all.withCurrentFirst(current),
+                    showingEveryProvider = true,
+                )
             }
 
             ChangeProviderUiAction.ConfirmClicked -> confirm()
@@ -67,6 +74,12 @@ class ChangeProviderViewModel(
             changeProvider(pairId, provider)
             sendEffect(ChangeProviderUiEffect.Changed)
         }
+    }
+
+    private fun List<Provider>.withCurrentFirst(current: ProviderKey?): List<Provider> {
+        if (current == null) return this
+        val provider = candidates.all.firstOrNull { it.key == current } ?: return this
+        return listOf(provider) + filterNot { it.key == current }
     }
 
     private fun picking(

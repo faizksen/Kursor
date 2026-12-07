@@ -26,8 +26,10 @@ import dev.faizksen.kursor.designsystem.components.KursorButton
 import dev.faizksen.kursor.designsystem.components.ScreenTopBar
 import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.change_provider_confirm
+import dev.faizksen.kursor.watchlist.resources.change_provider_current_gone
 import dev.faizksen.kursor.watchlist.resources.change_provider_gone
 import dev.faizksen.kursor.watchlist.resources.change_provider_subtitle
+import dev.faizksen.kursor.watchlist.resources.change_provider_subtitle_named
 import dev.faizksen.kursor.watchlist.resources.change_provider_title
 import dev.faizksen.kursor.watchlist.addpair.ProviderList
 import org.koin.compose.viewmodel.koinViewModel
@@ -107,12 +109,23 @@ internal fun ChangeProviderContent(
                 }
 
                 is ChangeProviderUiState.Picking -> Column(modifier = Modifier.fillMaxSize()) {
+                    val orphaned = state.current?.takeIf { !state.currentIsOffered }
+
                     Text(
-                        text = stringResource(
-                            Res.string.change_provider_subtitle,
-                            state.pair.base.code,
-                            state.pair.quote.code,
-                        ),
+                        text = if (orphaned != null) {
+                            stringResource(
+                                Res.string.change_provider_subtitle_named,
+                                state.pair.base.code,
+                                state.pair.quote.code,
+                                orphaned.key,
+                            )
+                        } else {
+                            stringResource(
+                                Res.string.change_provider_subtitle,
+                                state.pair.base.code,
+                                state.pair.quote.code,
+                            )
+                        },
                         style = KursorTheme.typography.titleMedium,
                         modifier = Modifier.padding(
                             start = KursorDimens.screenHorizontalPadding,
@@ -120,6 +133,19 @@ internal fun ChangeProviderContent(
                             bottom = KursorDimens.sectionSpacing,
                         ),
                     )
+
+                    if (orphaned != null) {
+                        Text(
+                            text = stringResource(Res.string.change_provider_current_gone),
+                            style = KursorTheme.typography.bodyMedium,
+                            color = KursorTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(
+                                start = KursorDimens.screenHorizontalPadding,
+                                end = KursorDimens.screenHorizontalPadding,
+                                bottom = KursorDimens.sectionSpacing,
+                            ),
+                        )
+                    }
 
                     ProviderList(
                         providers = state.providers,
