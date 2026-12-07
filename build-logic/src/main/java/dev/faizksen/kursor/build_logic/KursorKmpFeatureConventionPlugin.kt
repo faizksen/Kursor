@@ -37,9 +37,6 @@ class KursorKmpFeatureConventionPlugin: Plugin<Project> {
                 implementation(libs.findLibrary("kotlinx-coroutines-test").get())
                 implementation(libs.findLibrary("turbine").get())
             }
-            sourceSets.getByName("androidHostTest").dependencies {
-                implementation(target.dependencies.project(mapOf("path" to ":core:testing")))
-            }
         }
     }
 }
