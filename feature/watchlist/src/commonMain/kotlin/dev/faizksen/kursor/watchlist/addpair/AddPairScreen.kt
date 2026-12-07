@@ -50,9 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -66,6 +64,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
@@ -124,7 +125,7 @@ private val ContentMaxWidth = 840.dp
 private val BarSearchFieldMinWidth = 240.dp
 private val BarSearchFieldMaxWidth = 480.dp
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun AddPairScreen(
     onDismiss: () -> Unit,
@@ -137,9 +138,11 @@ fun AddPairScreen(
 
     AddPairEffects(effects = viewModel.effect, onDismiss = onDismiss, onAdded = onAdded)
 
-    BackHandler(enabled = picking != null && picking.step != AddPairStep.BASE) {
-        viewModel.obtainAction(AddPairUiAction.BackClicked)
-    }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = picking != null && picking.step != AddPairStep.BASE,
+        onBackCompleted = { viewModel.obtainAction(AddPairUiAction.BackClicked) },
+    )
 
     AddPairContent(
         state = state,
