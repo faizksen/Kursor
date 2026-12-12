@@ -72,7 +72,7 @@ class AddPairViewModel(
 
     private fun pickBase(state: AddPairUiState.Picking, code: CurrencyCode) {
         if (code == state.base) {
-            picking { copy(step = AddPairStep.QUOTE, query = "") }
+            jumpTo(AddPairStep.QUOTE)
             return
         }
 
@@ -108,7 +108,7 @@ class AddPairViewModel(
         val base = state.base ?: return
 
         if (code == state.quote) {
-            picking { copy(step = AddPairStep.PROVIDER, query = "") }
+            jumpTo(AddPairStep.PROVIDER)
             return
         }
 

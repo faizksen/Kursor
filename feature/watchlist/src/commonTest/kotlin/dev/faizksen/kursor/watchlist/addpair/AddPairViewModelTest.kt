@@ -400,6 +400,29 @@ class AddPairViewModelTest {
     }
 
     @Test
+    fun walkingTheSameCurrenciesAgainHoistsTheChoiceToo() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ShowEveryProviderClicked)
+        model.obtainAction(AddPairUiAction.ProviderPicked(HNB.key))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        askedFor = null
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+
+        val state = model.picking()
+        assertEquals(AddPairStep.PROVIDER, state.step)
+        assertEquals(HNB.key, state.provider)
+        assertEquals(listOf(HNB, NBP, ECB), state.providers)
+        assertNull(askedFor)
+    }
+
+    @Test
     fun unfoldingEveryProviderKeepsTheChoiceFirst() = runTest(dispatcher) {
         val model = viewModel()
         runCurrent()
