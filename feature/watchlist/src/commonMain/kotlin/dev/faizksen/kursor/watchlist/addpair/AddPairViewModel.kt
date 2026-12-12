@@ -100,7 +100,7 @@ class AddPairViewModel(
             base = code,
             quote = survivingQuote,
             landOn = AddPairStep.QUOTE,
-            keeping = state.provider,
+            keeping = state.providerPickedByHand(),
         )
     }
 
@@ -116,7 +116,7 @@ class AddPairViewModel(
             base = base,
             quote = code,
             landOn = AddPairStep.PROVIDER,
-            keeping = state.provider,
+            keeping = state.providerPickedByHand(),
         )
     }
 
@@ -204,6 +204,9 @@ class AddPairViewModel(
             )
         }
     }
+
+    private fun AddPairUiState.Picking.providerPickedByHand(): ProviderKey? =
+        provider?.takeIf { key -> key != recommended }
 
     private fun picking(reducer: AddPairUiState.Picking.() -> AddPairUiState.Picking) {
         updateState { if (this is AddPairUiState.Picking) reducer() else this }

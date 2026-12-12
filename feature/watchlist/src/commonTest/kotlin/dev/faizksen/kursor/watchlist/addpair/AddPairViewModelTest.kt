@@ -313,6 +313,61 @@ class AddPairViewModelTest {
     }
 
     @Test
+    fun aRecommendationTakenAsItCameDoesNotFollowTheNextPair() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        candidates = ProviderCandidates(shortlist = listOf(ECB), all = listOf(ECB, NBP))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(USD))
+        runCurrent()
+
+        val state = model.picking()
+        assertEquals(ECB.key, state.provider)
+        assertEquals(ECB.key, state.recommended)
+        assertEquals(listOf(ECB), state.providers)
+    }
+
+    @Test
+    fun aProviderPickedByHandOutranksTheNewRecommendation() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ProviderPicked(ECB.key))
+        candidates = ProviderCandidates(shortlist = listOf(NBP), all = listOf(NBP, ECB))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(USD))
+        runCurrent()
+
+        val state = model.picking()
+        assertEquals(ECB.key, state.provider)
+        assertEquals(NBP.key, state.recommended)
+    }
+
+    @Test
+    fun theRecommendationPickedByHandStillCountsAsTheRecommendation() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ProviderPicked(NBP.key))
+        candidates = ProviderCandidates(shortlist = listOf(ECB), all = listOf(ECB, NBP))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.BASE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(USD))
+        runCurrent()
+
+        assertEquals(ECB.key, model.picking().provider)
+    }
+
+    @Test
     fun choosingAProviderLeavesTheListWhereItIs() = runTest(dispatcher) {
         val model = viewModel()
         runCurrent()
