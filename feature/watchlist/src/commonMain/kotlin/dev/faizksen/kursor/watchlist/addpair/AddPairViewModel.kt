@@ -169,7 +169,7 @@ class AddPairViewModel(
                 step = step,
                 query = "",
                 providers = if (step == AddPairStep.PROVIDER) {
-                    providers.withChosenFirst(provider)
+                    offeredProviders().withChosenFirst(provider)
                 } else {
                     providers
                 },
@@ -204,6 +204,9 @@ class AddPairViewModel(
             )
         }
     }
+
+    private fun AddPairUiState.Picking.offeredProviders(): List<Provider> =
+        if (showingEveryProvider) candidates.all else candidates.shortlist
 
     private fun AddPairUiState.Picking.providerPickedByHand(): ProviderKey? =
         provider?.takeIf { key -> key != recommended }

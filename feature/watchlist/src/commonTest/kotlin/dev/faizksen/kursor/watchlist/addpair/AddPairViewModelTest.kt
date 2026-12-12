@@ -423,6 +423,42 @@ class AddPairViewModelTest {
     }
 
     @Test
+    fun onlyTheCurrentChoiceStandsAboveTheRecommendation() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ShowEveryProviderClicked)
+        model.obtainAction(AddPairUiAction.ProviderPicked(HNB.key))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.QUOTE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        model.obtainAction(AddPairUiAction.ProviderPicked(ECB.key))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.QUOTE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+
+        assertEquals(listOf(ECB, NBP, HNB), model.picking().providers)
+    }
+
+    @Test
+    fun changingTheChoiceLeavesTheListUntouchedUntilTheStepIsEnteredAgain() = runTest(dispatcher) {
+        val model = viewModel()
+        runCurrent()
+
+        model.obtainAction(AddPairUiAction.CurrencyPicked(EUR))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        runCurrent()
+        model.obtainAction(AddPairUiAction.ShowEveryProviderClicked)
+        model.obtainAction(AddPairUiAction.ProviderPicked(HNB.key))
+        model.obtainAction(AddPairUiAction.StepClicked(AddPairStep.QUOTE))
+        model.obtainAction(AddPairUiAction.CurrencyPicked(PLN))
+        model.obtainAction(AddPairUiAction.ProviderPicked(ECB.key))
+
+        assertEquals(listOf(HNB, NBP, ECB), model.picking().providers)
+    }
+
+    @Test
     fun unfoldingEveryProviderKeepsTheChoiceFirst() = runTest(dispatcher) {
         val model = viewModel()
         runCurrent()
