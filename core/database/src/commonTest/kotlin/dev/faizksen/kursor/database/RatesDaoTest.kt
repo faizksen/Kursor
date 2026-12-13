@@ -49,7 +49,7 @@ class RatesDaoTest {
     }
 
     @Test
-    fun latestRateIsTheOneFetchedLastEvenWhenAnotherCarriesALaterDate() = runTest {
+    fun latestRateIsTheOneCarryingTheLaterDateEvenWhenAnotherWasFetchedLast() = runTest {
         dao.upsertAll(
             listOf(
                 rate(date = "2026-11-08", value = "4.4016", fetchedAt = 1_000L),
@@ -60,8 +60,26 @@ class RatesDaoTest {
         val stored = dao.observeLatestRates().first()
 
         assertEquals(1, stored.size)
-        assertEquals("4.3900", stored[0].value)
-        assertEquals("2026-11-06", stored[0].date)
+        assertEquals("4.4016", stored[0].value)
+        assertEquals("2026-11-08", stored[0].date)
+    }
+
+    @Test
+    fun aHistoryWrittenInOneGoStillLeavesASingleLatestRate() = runTest {
+        dao.upsertAll(
+            (1..28).map { day ->
+                rate(
+                    date = "2026-11-" + day.toString().padStart(2, '0'),
+                    value = "4.${4000 + day}",
+                    fetchedAt = 7_000L,
+                )
+            }
+        )
+
+        val stored = dao.observeLatestRates().first()
+
+        assertEquals(1, stored.size)
+        assertEquals("2026-11-28", stored[0].date)
     }
 
     @Test
