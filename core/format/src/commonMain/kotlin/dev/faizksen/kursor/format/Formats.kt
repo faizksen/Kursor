@@ -5,6 +5,8 @@ import dev.faizksen.kursor.model.Rate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
+const val ShortTimeSkeleton = "jm"
+
 fun interface DateTimePatterns {
     fun best(skeleton: String, languageTag: String): String
 }

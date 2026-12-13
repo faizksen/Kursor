@@ -9,8 +9,6 @@ import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSDateFormatter
-import platform.Foundation.NSDateFormatterNoStyle
-import platform.Foundation.NSDateFormatterShortStyle
 import platform.Foundation.NSDecimalNumber
 import platform.Foundation.NSLocale
 import platform.Foundation.NSNumberFormatter
@@ -48,8 +46,7 @@ internal class AppleDateTimeFormats(
 
     override fun shortTime(dateTime: LocalDateTime, languageTag: String): String =
         formatter(languageTag).apply {
-            dateStyle = NSDateFormatterNoStyle
-            timeStyle = NSDateFormatterShortStyle
+            dateFormat = patterns.best(ShortTimeSkeleton, languageTag)
         }.stringFromDate(dateTime.toNSDate())
 
     private fun formatter(languageTag: String) = NSDateFormatter().apply {

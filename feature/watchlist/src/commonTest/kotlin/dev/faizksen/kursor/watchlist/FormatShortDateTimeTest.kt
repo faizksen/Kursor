@@ -1,5 +1,6 @@
 package dev.faizksen.kursor.watchlist
 
+import dev.faizksen.kursor.format.ShortTimeSkeleton
 import dev.faizksen.kursor.format.dateTimeFormatsUsing
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -11,7 +12,9 @@ class FormatShortDateTimeTest {
 
     private val zone = TimeZone.of("Europe/Moscow")
     private val languageTag = "ru"
-    private val formats = dateTimeFormatsUsing { skeleton, _ -> skeleton }
+    private val formats = dateTimeFormatsUsing { skeleton, _ ->
+        if (skeleton == ShortTimeSkeleton) "HH:mm" else skeleton
+    }
 
     @Test
     fun `shows time when instant is today`() {

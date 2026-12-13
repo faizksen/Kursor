@@ -10,7 +10,6 @@ import kotlinx.datetime.toJavaLocalDateTime
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Currency
 import java.util.Locale
 
@@ -33,9 +32,7 @@ internal class JvmDateTimeFormats(
     ): String = formatter(skeleton, languageTag).format(dateTime.toJavaLocalDateTime())
 
     override fun shortTime(dateTime: LocalDateTime, languageTag: String): String =
-        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-            .withLocale(languageTag.toLocale())
-            .format(dateTime.toJavaLocalDateTime())
+        formatter(ShortTimeSkeleton, languageTag).format(dateTime.toJavaLocalDateTime())
 
     private fun formatter(skeleton: String, languageTag: String): DateTimeFormatter =
         DateTimeFormatter.ofPattern(
