@@ -67,6 +67,21 @@ interface RatesDao {
         """
         SELECT * FROM rate
         WHERE base = :base AND quote = :quote AND provider = :provider
+            AND date >= :from
+        ORDER BY date
+    """
+    )
+    fun observeHistory(
+        base: String,
+        quote: String,
+        provider: String,
+        from: String,
+    ): Flow<List<RateEntity>>
+
+    @Query(
+        """
+        SELECT * FROM rate
+        WHERE base = :base AND quote = :quote AND provider = :provider
     """
     )
     suspend fun ratesOf(base: String, quote: String, provider: String): List<RateEntity>
@@ -78,4 +93,18 @@ interface RatesDao {
     """
     )
     suspend fun deleteRatesOf(base: String, quote: String, provider: String)
+
+    @Query(
+        """
+        DELETE FROM rate
+        WHERE date < :from
+            AND EXISTS (
+                SELECT 1 FROM rate newer
+                WHERE newer.base = rate.base AND newer.quote = rate.quote
+                    AND newer.sourceId = rate.sourceId AND newer.provider = rate.provider
+                    AND newer.date > rate.date
+            )
+    """
+    )
+    suspend fun deleteRatesOlderThan(from: String)
 }

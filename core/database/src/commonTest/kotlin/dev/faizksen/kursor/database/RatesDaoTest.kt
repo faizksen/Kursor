@@ -120,6 +120,90 @@ class RatesDaoTest {
         )
     }
 
+    @Test
+    fun theHistoryComesBackOldestFirstAndKeepsItsGaps() = runTest {
+        dao.upsertAll(
+            listOf(
+                rate(date = "2026-12-21", value = "4.4788", fetchedAt = 1_000L),
+                rate(date = "2026-12-14", value = "4.4515", fetchedAt = 1_000L),
+                rate(date = "2026-12-18", value = "4.4483", fetchedAt = 1_000L),
+            )
+        )
+
+        val history = dao.observeHistory("EUR", "PLN", "NBP", from = "2026-12-01").first()
+
+        assertEquals(
+            listOf("2026-12-14", "2026-12-18", "2026-12-21"),
+            history.map { point -> point.date },
+        )
+    }
+
+    @Test
+    fun theHistoryStartsAtTheRequestedDateAndHoldsOnePairOfOneIssuer() = runTest {
+        dao.upsertAll(
+            listOf(
+                rate(date = "2026-11-30", value = "4.4000", fetchedAt = 1_000L),
+                rate(date = "2026-12-01", value = "4.4100", fetchedAt = 1_000L),
+                rate(date = "2026-12-02", value = "4.4200", fetchedAt = 1_000L, provider = "ECB"),
+                RateEntity(
+                    base = "EUR",
+                    quote = "RUB",
+                    date = "2026-12-02",
+                    sourceId = SourceIdColumn.Frankfurter,
+                    provider = "NBP",
+                    value = "90.0556",
+                    fetchedAt = 1_000L,
+                ),
+            )
+        )
+
+        val history = dao.observeHistory("EUR", "PLN", "NBP", from = "2026-12-01").first()
+
+        assertEquals(listOf("4.4100"), history.map { point -> point.value })
+    }
+
+    @Test
+    fun pruningDropsTheOldPointsOfEveryPair() = runTest {
+        dao.upsertAll(
+            listOf(
+                rate(date = "2026-10-05", value = "4.3000", fetchedAt = 1_000L),
+                rate(date = "2026-12-18", value = "4.4483", fetchedAt = 1_000L),
+                rate(date = "2026-12-21", value = "4.4788", fetchedAt = 1_000L),
+                rate(date = "2026-10-05", value = "4.3100", fetchedAt = 1_000L, provider = "ECB"),
+                rate(date = "2026-12-21", value = "4.4600", fetchedAt = 1_000L, provider = "ECB"),
+            )
+        )
+
+        dao.deleteRatesOlderThan(from = "2026-12-01")
+
+        assertEquals(
+            listOf("2026-12-18", "2026-12-21"),
+            dao.ratesOf("EUR", "PLN", "NBP").map { point -> point.date }.sorted(),
+        )
+        assertEquals(
+            listOf("2026-12-21"),
+            dao.ratesOf("EUR", "PLN", "ECB").map { point -> point.date },
+        )
+    }
+
+    @Test
+    fun pruningLeavesTheLastRateOfAQuietIssuerAlone() = runTest {
+        dao.upsertAll(
+            listOf(
+                rate(date = "2026-08-14", value = "4.2000", fetchedAt = 1_000L),
+                rate(date = "2026-09-11", value = "4.2500", fetchedAt = 1_000L),
+            )
+        )
+
+        dao.deleteRatesOlderThan(from = "2026-12-01")
+
+        assertEquals(
+            listOf("2026-09-11"),
+            dao.ratesOf("EUR", "PLN", "NBP").map { point -> point.date },
+        )
+        assertEquals(1, dao.observeLatestRates().first().size)
+    }
+
     private fun rate(
         date: String,
         value: String,
