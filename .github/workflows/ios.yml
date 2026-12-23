@@ -1,0 +1,32 @@
+name: iOS
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: iOS compilation
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v7
+
+      - name: Set up the JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Compile the shared code for the simulator
+        run: ./gradlew compileKotlinIosSimulatorArm64

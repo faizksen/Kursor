@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kursor.compose)
     alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -36,6 +37,20 @@ android {
             matchingFallbacks += listOf("release")
         }
 
+        create("benchmarkRelease") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+
+        create("nonMinifiedRelease") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -51,7 +66,13 @@ android {
     }
 }
 
+baselineProfile {
+    mergeIntoMain = true
+}
+
 dependencies {
+    baselineProfile(project(":benchmark"))
+    implementation(libs.androidx.profileinstaller)
     implementation(project(":composeApp"))
     implementation(project(":core:sync"))
     implementation(project(":widget"))
