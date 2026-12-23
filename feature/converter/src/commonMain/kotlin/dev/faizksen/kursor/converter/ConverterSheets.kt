@@ -148,7 +148,10 @@ private fun IssuerSheet(
 
         items(items = matches, key = { provider -> provider.key.key }) { provider ->
             if (provider != matches.first()) {
-                HorizontalDivider(color = KursorTheme.colorScheme.outlineVariant)
+                HorizontalDivider(
+                    color = KursorTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.sheetSides(),
+                )
             }
             IssuerRow(
                 provider = provider,
@@ -229,7 +232,10 @@ private fun CurrencySheet(
 
         items(items = matches, key = { currency -> currency.code.code }) { currency ->
             if (currency != matches.first()) {
-                HorizontalDivider(color = KursorTheme.colorScheme.outlineVariant)
+                HorizontalDivider(
+                    color = KursorTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.sheetSides(),
+                )
             }
             CurrencyRow(
                 currency = currency,
@@ -254,10 +260,7 @@ private fun SheetScaffold(
     val scrolled by remember { derivedStateOf { listState.canScrollBackward } }
     val beside = searchBeside && query != null
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.padding(horizontal = KursorDimens.bottomSheetPaddingHorizontal),
-    ) {
+    LazyColumn(state = listState) {
         if (!beside) {
             item { Heading(title = title, note = note) }
         }
@@ -304,7 +307,9 @@ private fun SheetScaffold(
                     text = note,
                     style = KursorTheme.typography.bodyMedium,
                     color = KursorTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = KursorDimens.listItemSpacing),
+                    modifier = Modifier
+                        .sheetSides()
+                        .padding(bottom = KursorDimens.listItemSpacing),
                 )
             }
         }
@@ -321,7 +326,7 @@ private fun SheetScaffold(
 private fun PinnedTop(scrolled: Boolean, content: @Composable () -> Unit) {
     Surface(color = KursorTheme.colorScheme.surface) {
         Column(modifier = Modifier.padding(bottom = KursorDimens.listItemSpacing)) {
-            content()
+            Box(modifier = Modifier.sheetSides()) { content() }
             HorizontalDivider(
                 color = if (scrolled) {
                     KursorTheme.colorScheme.outlineVariant
@@ -338,7 +343,9 @@ private fun PinnedTop(scrolled: Boolean, content: @Composable () -> Unit) {
 private fun Heading(title: String, note: String?) {
     Column(
         verticalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing),
-        modifier = Modifier.padding(bottom = KursorDimens.listItemSpacing),
+        modifier = Modifier
+            .sheetSides()
+            .padding(bottom = KursorDimens.listItemSpacing),
     ) {
         Text(
             text = title,
@@ -401,6 +408,7 @@ private fun SheetRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .sheetSides()
             .padding(vertical = KursorDimens.sheetRowPaddingVertical),
     ) {
         Column(
@@ -468,10 +476,9 @@ private fun SheetNote(text: String) {
         text = text,
         style = KursorTheme.typography.bodyMedium,
         color = KursorTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(
-            horizontal = KursorDimens.bottomSheetPaddingHorizontal,
-            vertical = KursorDimens.bottomSheetPaddingVertical,
-        ),
+        modifier = Modifier
+            .sheetSides()
+            .padding(vertical = KursorDimens.bottomSheetPaddingVertical),
     )
 }
 
@@ -484,8 +491,12 @@ private fun SheetLink(text: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .sheetSides()
             .padding(vertical = KursorDimens.sheetRowPaddingVertical),
     )
 }
 
 private val SearchFieldWidth = 280.dp
+
+private fun Modifier.sheetSides(): Modifier =
+    padding(horizontal = KursorDimens.bottomSheetPaddingHorizontal)
