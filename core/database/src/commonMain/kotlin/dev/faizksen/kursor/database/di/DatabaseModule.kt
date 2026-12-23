@@ -6,6 +6,7 @@ import dev.faizksen.kursor.common.di.dispatchersModule
 import dev.faizksen.kursor.database.KursorDatabase
 import dev.faizksen.kursor.database.MigrateSeedingOutOfTheDatabase
 import dev.faizksen.kursor.database.MigrateToProviderPerPair
+import dev.faizksen.kursor.database.dao.AlertsDao
 import dev.faizksen.kursor.database.dao.AppStateDao
 import dev.faizksen.kursor.database.dao.CatalogueDao
 import dev.faizksen.kursor.database.dao.RatesDao
@@ -29,6 +30,7 @@ val databaseModule = module {
     factoryOf(::catalogueDao)
     factoryOf(::appStateDao)
     factoryOf(::syncAttemptDao)
+    factoryOf(::alertsDao)
 }
 
 internal fun kursorDatabase(
@@ -54,3 +56,5 @@ internal fun appStateDao(database: KursorDatabase): AppStateDao = database.appSt
 internal fun syncAttemptDao(database: KursorDatabase): SyncAttemptDao = database.syncAttemptDao
 
 internal const val DATABASE_NAME = "kursor"
+
+internal fun alertsDao(database: KursorDatabase): AlertsDao = database.alertsDao

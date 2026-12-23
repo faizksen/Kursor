@@ -2,6 +2,18 @@ package dev.faizksen.kursor.domain.di
 
 import dev.faizksen.kursor.data.di.dataModule
 import dev.faizksen.kursor.domain.AddWatchedPairUseCase
+import dev.faizksen.kursor.domain.CheckAlertsUseCase
+import dev.faizksen.kursor.domain.CheckAlertsUseCaseImpl
+import dev.faizksen.kursor.domain.DeleteAlertRuleUseCase
+import dev.faizksen.kursor.domain.DeleteAlertRuleUseCaseImpl
+import dev.faizksen.kursor.domain.ObserveAlertFiresUseCase
+import dev.faizksen.kursor.domain.ObserveAlertFiresUseCaseImpl
+import dev.faizksen.kursor.domain.ObserveAlertRulesUseCase
+import dev.faizksen.kursor.domain.ObserveAlertRulesUseCaseImpl
+import dev.faizksen.kursor.domain.SaveAlertRuleUseCase
+import dev.faizksen.kursor.domain.SaveAlertRuleUseCaseImpl
+import dev.faizksen.kursor.domain.SetAlertEnabledUseCase
+import dev.faizksen.kursor.domain.SetAlertEnabledUseCaseImpl
 import dev.faizksen.kursor.domain.AddWatchedPairUseCaseImpl
 import dev.faizksen.kursor.domain.ChangeProviderUseCase
 import dev.faizksen.kursor.domain.ChangeProviderUseCaseImpl
@@ -108,4 +120,11 @@ val domainModule = module {
     factoryOf(::SeedDefaultPairsUseCaseImpl) bind SeedDefaultPairsUseCase::class
     factoryOf(::ObserveDefaultsSeededUseCaseImpl) bind ObserveDefaultsSeededUseCase::class
     factoryOf(::ResolveMissingProvidersUseCaseImpl) bind ResolveMissingProvidersUseCase::class
+
+    factoryOf(::ObserveAlertRulesUseCaseImpl) bind ObserveAlertRulesUseCase::class
+    factoryOf(::ObserveAlertFiresUseCaseImpl) bind ObserveAlertFiresUseCase::class
+    factoryOf(::SaveAlertRuleUseCaseImpl) bind SaveAlertRuleUseCase::class
+    factoryOf(::SetAlertEnabledUseCaseImpl) bind SetAlertEnabledUseCase::class
+    factoryOf(::DeleteAlertRuleUseCaseImpl) bind DeleteAlertRuleUseCase::class
+    factoryOf(::CheckAlertsUseCaseImpl) bind CheckAlertsUseCase::class
 }

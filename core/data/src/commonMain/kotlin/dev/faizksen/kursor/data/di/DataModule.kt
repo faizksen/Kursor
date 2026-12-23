@@ -1,5 +1,7 @@
 package dev.faizksen.kursor.data.di
 
+import dev.faizksen.kursor.data.AlertsRepository
+import dev.faizksen.kursor.data.AlertsRepositoryImpl
 import dev.faizksen.kursor.data.AppStateRepository
 import dev.faizksen.kursor.data.AppStateRepositoryImpl
 import dev.faizksen.kursor.data.CatalogueRepository
@@ -27,4 +29,5 @@ val dataModule = module {
     singleOf(::CatalogueRepositoryImpl) bind CatalogueRepository::class
     singleOf(::WatchedPairsRepositoryImpl) bind WatchedPairsRepository::class
     singleOf(::AppStateRepositoryImpl) bind AppStateRepository::class
+    singleOf(::AlertsRepositoryImpl) bind AlertsRepository::class
 }
