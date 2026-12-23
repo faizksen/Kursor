@@ -1,5 +1,6 @@
 package dev.faizksen.kursor.format
 
+import dev.faizksen.kursor.model.Amount
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.Rate
 import kotlinx.datetime.LocalDate
@@ -68,6 +69,13 @@ internal class AppleNumberFormats : NumberFormats {
         setMaximumFractionDigits(maximumFractionDigits.toULong())
         roundingMode = NSNumberFormatterRoundHalfUp
     }.stringFromNumber(NSDecimalNumber(string = value.toPlainString())).orEmpty()
+
+    override fun amount(value: Amount, languageTag: String, fractionDigits: Int): String =
+        formatter(languageTag).apply {
+            setMinimumFractionDigits(fractionDigits.toULong())
+            setMaximumFractionDigits(fractionDigits.toULong())
+            roundingMode = NSNumberFormatterRoundHalfUp
+        }.stringFromNumber(NSDecimalNumber(string = value.toPlainString())).orEmpty()
 
     override fun decimal(value: Double, languageTag: String, fractionDigits: Int): String =
         formatter(languageTag).apply {

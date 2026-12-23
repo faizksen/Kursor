@@ -1,6 +1,7 @@
 package dev.faizksen.kursor.format
 
 import android.text.format.DateFormat
+import dev.faizksen.kursor.model.Amount
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.Rate
 import kotlinx.datetime.LocalDate
@@ -53,6 +54,13 @@ internal class JvmNumberFormats : NumberFormats {
         this.maximumFractionDigits = maximumFractionDigits
         roundingMode = RoundingMode.HALF_UP
     }.format(value.toPlainString().toBigDecimal())
+
+    override fun amount(value: Amount, languageTag: String, fractionDigits: Int): String =
+        NumberFormat.getNumberInstance(languageTag.toLocale()).apply {
+            minimumFractionDigits = fractionDigits
+            maximumFractionDigits = fractionDigits
+            roundingMode = RoundingMode.HALF_UP
+        }.format(value.toPlainString().toBigDecimal())
 
     override fun decimal(value: Double, languageTag: String, fractionDigits: Int): String =
         NumberFormat.getNumberInstance(languageTag.toLocale()).apply {

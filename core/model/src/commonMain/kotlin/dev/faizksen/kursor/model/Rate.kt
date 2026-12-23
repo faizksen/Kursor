@@ -32,6 +32,22 @@ value class Rate(val units: Long) {
         return Rate(if (units < 0) -rounded else rounded)
     }
 
+    fun dividedBy(other: Rate): Rate? {
+        if (units == 0L || other.units == 0L) return null
+
+        val negative = (units < 0) != (other.units < 0)
+        val dividend = units.absoluteValue
+        val divisor = other.units.absoluteValue
+
+        if (dividend > Long.MAX_VALUE / UNITS_PER_WHOLE) return null
+
+        val scaled = dividend * UNITS_PER_WHOLE
+        val quotient = scaled / divisor
+        val rounded = if (scaled % divisor * 2 >= divisor) quotient + 1 else quotient
+
+        return Rate(if (negative) -rounded else rounded)
+    }
+
     companion object {
         const val SCALE = 8
         const val UNITS_PER_WHOLE = 100_000_000L

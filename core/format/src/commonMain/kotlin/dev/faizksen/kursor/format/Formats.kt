@@ -1,5 +1,6 @@
 package dev.faizksen.kursor.format
 
+import dev.faizksen.kursor.model.Amount
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.Rate
 import kotlinx.datetime.LocalDate
@@ -24,6 +25,8 @@ interface NumberFormats {
         minimumFractionDigits: Int,
         maximumFractionDigits: Int,
     ): String
+
+    fun amount(value: Amount, languageTag: String, fractionDigits: Int): String
 
     fun decimal(value: Double, languageTag: String, fractionDigits: Int): String
 }

@@ -51,6 +51,11 @@ interface RatesRepository {
         to: LocalDate,
     ): SyncReport
     suspend fun pruneHistoryBefore(date: LocalDate)
+    suspend fun peekRate(
+        sourceId: SourceId,
+        pair: CurrencyPair,
+        provider: ProviderKey,
+    ): RatePoint?
 }
 
 internal class RatesRepositoryImpl(
@@ -145,6 +150,42 @@ internal class RatesRepositoryImpl(
             attempts = listOf(attempt),
             firstFailure = attempt.errorKind?.let { kind -> failures[kind] },
         )
+    }
+
+    override suspend fun peekRate(
+        sourceId: SourceId,
+        pair: CurrencyPair,
+        provider: ProviderKey,
+    ): RatePoint? {
+        val stored = ratesDao.latestRateOf(pair.base.code, pair.quote.code, provider.key)
+            ?.toRatePoint()
+
+        if (stored != null) return stored
+
+        val reversed = ratesDao.latestRateOf(pair.quote.code, pair.base.code, provider.key)
+            ?.toRatePoint()
+        val inverted = reversed?.value?.inverted()
+
+        if (reversed != null && inverted != null) return reversed.copy(value = inverted)
+
+        val source = sources[sourceId] ?: return null
+
+        return try {
+            source.latest(provider, listOf(pair))
+                .firstOrNull { remote -> remote.base == pair.base && remote.quote == pair.quote }
+                ?.let { remote ->
+                    RatePoint(
+                        date = remote.date,
+                        value = remote.value,
+                        sourceId = sourceId,
+                        provider = provider,
+                    )
+                }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            null
+        }
     }
 
     override suspend fun pruneHistoryBefore(date: LocalDate) {

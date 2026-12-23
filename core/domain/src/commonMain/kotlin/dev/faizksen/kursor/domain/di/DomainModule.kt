@@ -36,6 +36,8 @@ import dev.faizksen.kursor.domain.ObserveSyncStateUseCaseImpl
 import dev.faizksen.kursor.domain.ObserveWatchlistUseCase
 import dev.faizksen.kursor.domain.ObserveWatchlistUseCaseImpl
 import dev.faizksen.kursor.domain.ProviderCandidatesUseCase
+import dev.faizksen.kursor.domain.ConversionRateUseCase
+import dev.faizksen.kursor.domain.ConversionRateUseCaseImpl
 import dev.faizksen.kursor.domain.ProviderCandidatesUseCaseImpl
 import dev.faizksen.kursor.domain.PickableCurrenciesUseCase
 import dev.faizksen.kursor.domain.PickableCurrenciesUseCaseImpl
@@ -96,6 +98,7 @@ val domainModule = module {
 
     factoryOf(::PruneHistoryUseCaseImpl) bind PruneHistoryUseCase::class
     factoryOf(::ProviderCandidatesUseCaseImpl) bind ProviderCandidatesUseCase::class
+    factoryOf(::ConversionRateUseCaseImpl) bind ConversionRateUseCase::class
     factoryOf(::PickableCurrenciesUseCaseImpl) bind PickableCurrenciesUseCase::class
     factoryOf(::RefreshCatalogueUseCaseImpl) bind RefreshCatalogueUseCase::class
     factoryOf(::AddWatchedPairUseCaseImpl) bind AddWatchedPairUseCase::class

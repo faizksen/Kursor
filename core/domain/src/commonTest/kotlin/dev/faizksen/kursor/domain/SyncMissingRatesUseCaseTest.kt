@@ -48,6 +48,12 @@ class SyncMissingRatesUseCaseTest {
         ): SyncReport = SyncReport(attempts = emptyList())
 
         override suspend fun pruneHistoryBefore(date: LocalDate) = Unit
+
+        override suspend fun peekRate(
+            sourceId: SourceId,
+            pair: CurrencyPair,
+            provider: ProviderKey,
+        ): RatePoint? = error("not used")
     }
 
     private val syncScheduler = object : SyncScheduler {

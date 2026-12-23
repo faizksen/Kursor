@@ -77,6 +77,16 @@ interface RatesDao {
         """
         SELECT * FROM rate
         WHERE base = :base AND quote = :quote AND provider = :provider
+        ORDER BY date DESC
+        LIMIT 1
+    """
+    )
+    suspend fun latestRateOf(base: String, quote: String, provider: String): RateEntity?
+
+    @Query(
+        """
+        SELECT * FROM rate
+        WHERE base = :base AND quote = :quote AND provider = :provider
             AND date >= :from
         ORDER BY date
     """
