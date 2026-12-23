@@ -1,71 +1,179 @@
 # Kursor
 
-An offline-first Android app for watching currency rates. It opens with the last known
-rates immediately, without a spinner and without waiting for the network, and refreshes
-them in the background.
+An offline-first currency rate watcher for Android, written in Kotlin Multiplatform with a
+Compose Multiplatform UI. It opens with the last known rates immediately — no spinner, no
+waiting for the network — and refreshes them in the background.
 
-The app is a pet project built around one theme: **WorkManager as the backbone of a data
-layer**, not as a decoration. A home screen widget and threshold alerts have to work while
-the app is closed and its process is dead — exactly where a coroutine in a `ViewModel` does
-not reach and a foreground service is too much. `AlarmManager` is not an option either:
-exact alarms need `SCHEDULE_EXACT_ALARM`, denied by default since Android 14, and its
-auto-granted twin `USE_EXACT_ALARM` is reserved for alarm clocks and calendars, which a
-rate watcher is not. Inexact alarms need no permission but know nothing about network
-constraints and do not survive a reboot.
+| Watchlist | Pair with history | Converter |
+| --- | --- | --- |
+| ![Watchlist](docs/screenshots/watchlist.png) | ![Pair detail](docs/screenshots/pair.png) | ![Converter](docs/screenshots/converter.png) |
 
-## What works today
+| Alerts | Settings | Sync log |
+| --- | --- | --- |
+| ![Alerts](docs/screenshots/alerts.png) | ![Settings](docs/screenshots/settings.png) | ![Sync log](docs/screenshots/sync-log.png) |
 
-- **Watchlist** with rates from [Frankfurter](https://frankfurter.dev), rendered from the
-  database, with a freshness row that tells when the data was last refreshed and ages in
-  place while the screen is open.
-- **Room as the single source of truth.** The UI never waits for a request; the network
-  only writes into the database, and the screen observes it through `Flow`.
-- **Background sync.** A periodic worker every six hours and a one-off run behind the
-  refresh button, both unique, with exponential backoff and a cap of three attempts.
-- **A sync log.** Every run leaves one row — source, trigger, timings, result, error kind,
-  number of updated rates, attempt number. The watchlist reads its freshness from that log,
-  so "updated 40 minutes ago" survives a restart, and a transient failure can promise
-  another attempt while a permanent one cannot.
-- **Error classification.** Network failures are sorted into transient and permanent, which
-  is what decides between a retry and a final failure.
+<img src="docs/screenshots/widget.png" width="360" alt="Home screen widget">
 
-Coming next: a sync diagnostics screen over the same log, pair details with a chart, a
-Glance widget, threshold alerts and a converter.
+The app is a pet project built around one theme: **background work as the backbone of a
+data layer**, not as a decoration. A home screen widget and threshold alerts have to work
+while the app is closed and its process is dead — exactly where a coroutine in a
+`ViewModel` does not reach and a foreground service is too much. `AlarmManager` is not an
+option either: exact alarms need `SCHEDULE_EXACT_ALARM`, denied by default since Android
+14, and its auto-granted twin `USE_EXACT_ALARM` is reserved for alarm clocks and calendars,
+which a rate watcher is not. Inexact alarms know nothing about network constraints and do
+not survive a reboot. WorkManager does both, so it holds the whole refresh path.
 
-## Stack
+## What it does
 
-Kotlin · Coroutines + Flow · Jetpack Compose + Material 3 · Hilt · Room (KSP) ·
-WorkManager · Retrofit + OkHttp + kotlinx.serialization · Gradle version catalog with
-convention plugins · `minSdk 28`
+- **A watchlist** of currency pairs, each with its own rate provider. Rates come from
+  [Frankfurter](https://frankfurter.dev), which publishes the rates of 14 central banks and
+  monetary authorities, so EUR/PLN can follow the Polish central bank while EUR/RUB follows
+  the Russian one.
+- **History and a chart** per pair over 30 days, 90 days or a year, with the extremes and
+  the change over the period. Touching the chart puts a scrub line under the finger and
+  shows the rate on that date; dragging moves it. Gaps longer than a day are drawn dashed,
+  because a central bank that publishes on working days only has no rate for a Sunday and a
+  solid line would invent one.
+- **A converter** between any two currencies in the catalogue. When no provider quotes the
+  pair directly, the rate is crossed through the chosen base currency, and the card says so.
+- **Threshold alerts**: notify when a pair goes above or below a value, once or every time.
+  Checked after every refresh, while the app is closed.
+- **A home screen widget** with the watched pairs and their daily change, refreshed
+  whenever the data or the watchlist changes.
+- **Settings**: base currency, refresh interval, Wi-Fi only, how much history to keep,
+  theme, and clearing the rate cache.
 
-## Modules
+## Architecture
+
+The database is the single source of truth. The UI never waits for a request: the network
+writes into Room, and screens observe Room through `Flow`.
+
+```
+feature:watchlist  feature:pairdetail  feature:converter  feature:alerts  feature:settings
+                                   │
+                        core:ui · core:designsystem
+                                   │
+                              core:domain          ← use cases, SyncScheduler interface
+                                   │
+                              core:data            ← repositories, error classification
+                            ╱             ╲
+                  core:database        core:network
+                   (Room, KMP)        (Ktor, KMP)
+                                   │
+                               core:model
+```
+
+`core:sync` sits beside the domain layer and implements its `SyncScheduler` interface with
+WorkManager. It is the only Android-only module in the chain, which is what keeps the
+domain and data layers portable: on iOS the same use cases need a different scheduler, not
+a different data layer.
 
 | Module | What lives there |
 | --- | --- |
-| `app` | Application, `Configuration.Provider` for Hilt workers, navigation host |
+| `app` | Android application, `Configuration.Provider`, activity |
+| `composeApp` | Shared app shell: navigation host, theme, top-level destinations |
 | `core:model` | Plain Kotlin types shared by every layer |
-| `core:database` | Room entities, DAOs, type converters, exported schemas |
-| `core:network` | Retrofit clients and remote DTOs |
+| `core:database` | Room entities, DAOs, migrations, exported schemas |
+| `core:network` | Ktor client and remote DTOs |
 | `core:data` | Repositories, mappers, error classification |
 | `core:domain` | Use cases and the `SyncScheduler` interface |
-| `core:sync` | Workers, scheduling policy, sync logging |
+| `core:datastore` | Settings, stored in DataStore Preferences |
+| `core:sync` | Workers, scheduling policy, sync logging, notifications |
 | `core:designsystem` | Colours, typography, dimensions, shared components |
-| `core:ui` | MVI base classes for view models |
-| `feature:watchlist` | The watchlist screen |
+| `core:ui` | MVI base classes, shared formatting and filters |
+| `core:format` | Number and date formatting per platform |
+| `feature:*` | One screen each, with its own view model and strings |
+| `widget` | The Glance widget |
 
-The database is the boundary between layers: `core:database` knows only Room, and the
-strings it stores are described by sealed hierarchies next to the entities, so an unknown
-value read from an older database degrades instead of crashing.
+The strings the database stores are described by sealed hierarchies next to the entities,
+so an unknown value read from an older database degrades instead of crashing.
+
+## Background work
+
+| Work | Trigger | Uniqueness | What it does |
+| --- | --- | --- | --- |
+| `FiatRatesSyncWorker` | periodic, interval from settings; one-off behind the refresh button; one-off per pair | unique per trigger | Fetches rates for the watched pairs, writes them and logs the run |
+| `HistoryBackfillWorker` | a pair is added or its provider changes | unique, kept | Loads the history of that pair as deep as the settings ask |
+| `AlertCheckWorker` | after every successful refresh | unique, replaced | Compares the new rates against the rules and posts notifications |
+
+All of them retry with exponential backoff from 30 seconds and give up after three
+attempts. The periodic work is rescheduled with `UPDATE` whenever the settings change, so
+changing the interval does not leave a second schedule behind.
+
+**Where the framework's limits show.** WorkManager survives a reboot and process death, but
+not a force-stop: until the user opens the app again, nothing is scheduled. Doze defers
+work beyond its own interval, so "every six hours" means "no more often than every six
+hours", which is why the sync log records what actually ran and the UI reads freshness from
+that log rather than from a timer. The periodic minimum is 15 minutes, below which the
+interval is silently raised.
+
+## How errors are handled
+
+A failed request is not just a failure: whether it is worth retrying is a property of the
+error, and it decides what WorkManager does next.
+
+| Kind | Examples | Result |
+| --- | --- | --- |
+| Transient | no network, timeout, 5xx, 429 with `Retry-After` | `Result.retry()` until the attempt cap |
+| Permanent | unknown currency, unparsable body, unknown provider | `Result.failure()`, written to the log |
+
+Every run leaves one row in the sync log: provider, trigger, timings, result, error kind,
+how many rates were updated, which attempt it was. The watchlist reads its freshness from
+that log, so "updated 40 minutes ago" survives a restart, and a partial refresh can say so
+instead of pretending everything is current.
+
+## Testing
+
+678 tests across 85 files, all on the JVM. Background work is tested without a device by
+splitting it in two: the worker itself only translates a use case's outcome into a
+`Result`, and everything it needs to decide is a plain function.
+
+- **Scheduling policy** is tested by building the `WorkRequest` and asserting on its
+  constraints: that Wi-Fi only becomes `NetworkType.UNMETERED`, that the interval follows
+  the settings, that the battery constraint is set.
+- **Use cases** are tested against fakes of the repositories, with a virtual clock, so
+  "a rate older than a day" needs no waiting.
+- **Room** is tested in-memory on the JVM through the bundled SQLite driver, migrations
+  included — including that the log returns the last *successful* run rather than the last.
+- **View models** are tested through their state flow with Turbine.
+
+Two instrumentation tests remain, and only because they cannot be anything else: that the
+dependency graph assembles on a real device, and that the worker factory can build every
+worker.
 
 ## Build and test
 
 ```bash
-./gradlew assembleDebug           # build
-./gradlew testDebugUnitTest       # unit tests
-./gradlew connectedDebugAndroidTest   # Room tests, needs a device or emulator
+./gradlew :app:assembleDebug              # development build
+./gradlew :app:assembleStaging            # release build with R8, debug-signed, installs alongside
+./gradlew :app:assembleRelease            # production build
+./gradlew testAndroidHostTest testDebugUnitTest   # unit tests
+./gradlew detekt                          # static analysis, ktlint rules included
+./gradlew compileKotlinIosSimulatorArm64  # the shared code still compiles for iOS
 ```
 
-Unit tests cover the pure parts: outcome and column mappers, relative time gradations, and
-the mapping from work state plus sync history to what the screen shows. Room is tested
-in-memory on a device, including that the log returns the last *successful* run rather than
-simply the last one.
+Every push and pull request runs detekt, the tests and the Android build on Linux, and the
+iOS compilation on macOS, because Kotlin/Native cannot produce iOS binaries anywhere else.
+
+## Stack
+
+Kotlin 2.4 · Coroutines + Flow · Compose Multiplatform 1.13 + Material 3 · Koin · Room 3
+with the bundled SQLite driver · DataStore · WorkManager · Glance · Ktor +
+kotlinx.serialization · Gradle version catalog with convention plugins · detekt ·
+`minSdk 28`, `compileSdk 37`
+
+## What I would do differently
+
+- **The database would store rates as integers from the start.** It began with `Double`,
+  and the migration to scaled integers came later, after rounding had already shown up in
+  a test. Money is not a floating-point quantity, and a chart over a year makes that
+  visible.
+- **The sync log would be designed before the first worker, not after the second.** The
+  freshness row, the diagnostics screen and the alert history all read from it, and each of
+  them pulled a new column into the table.
+- **The scheduler interface would take a plan object immediately.** It started with a bare
+  `schedulePeriodicSync()`, and every setting that could change the schedule — the interval,
+  Wi-Fi, the battery — meant another parameter and another round of test updates.
+- **iOS would get a running app earlier.** The shared code compiles for the simulator and
+  has from the beginning, but without an app to launch, "it compiles" is the only thing
+  anyone can say about it.
