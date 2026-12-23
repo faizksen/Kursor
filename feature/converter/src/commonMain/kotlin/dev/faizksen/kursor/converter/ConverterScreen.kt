@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,7 +49,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.faizksen.kursor.converter.resources.Res
 import dev.faizksen.kursor.converter.resources.converter_catalogue_too_old
@@ -59,10 +63,10 @@ import dev.faizksen.kursor.converter.resources.converter_given
 import dev.faizksen.kursor.converter.resources.converter_issuers_pair
 import dev.faizksen.kursor.converter.resources.converter_rate
 import dev.faizksen.kursor.converter.resources.converter_rate_cross
+import dev.faizksen.kursor.converter.resources.converter_rate_date
 import dev.faizksen.kursor.converter.resources.converter_rate_missing
 import dev.faizksen.kursor.converter.resources.converter_rate_missing_note
 import dev.faizksen.kursor.converter.resources.converter_rate_source
-import dev.faizksen.kursor.converter.resources.converter_searching
 import dev.faizksen.kursor.converter.resources.converter_swap
 import dev.faizksen.kursor.converter.resources.converter_taken
 import dev.faizksen.kursor.converter.resources.converter_title
@@ -147,7 +151,9 @@ private fun Converting(
     ) {
         Fields(state = state, onAction = onAction, sideBySide = sideBySide)
 
-        RateCard(state = state, onAction = onAction)
+        if (state.rate != null || state.searching) {
+            RateCard(state = state, onAction = onAction)
+        }
 
         val pivot = state.rate?.pivot
 
@@ -410,35 +416,75 @@ private fun RateCard(
                 verticalArrangement = Arrangement.spacedBy(KursorDimens.extremeCardSpacing),
                 modifier = Modifier.weight(1f),
             ) {
-                Text(
+                RateLine(
                     text = state.headline(),
+                    waiting = state.searching,
                     style = KursorTheme.typography.titleMedium,
                     color = KursorTheme.colorScheme.onSurface,
+                    height = KursorDimens.rateHeadlineHeight,
+                    share = HeadlineWidthShare,
                 )
-                Text(
+                RateLine(
                     text = state.standing(),
+                    waiting = state.searching,
                     style = KursorTheme.typography.labelMedium,
                     color = KursorTheme.colorScheme.onSurfaceVariant,
+                    height = KursorDimens.rateDetailHeight,
+                    share = SourceWidthShare,
+                )
+                RateLine(
+                    text = state.standingDate(),
+                    waiting = state.searching,
+                    style = KursorTheme.typography.labelMedium,
+                    color = KursorTheme.colorScheme.onSurfaceVariant,
+                    height = KursorDimens.rateDetailHeight,
+                    share = DateWidthShare,
                 )
             }
-            if (state.issuers.isNotEmpty()) {
-                ChangeIssuerButton(
-                    onClick = { onAction(ConverterUiAction.ChangeIssuerClicked) },
-                )
-            }
+            ChangeIssuerButton(
+                enabled = state.issuers.isNotEmpty(),
+                onClick = { onAction(ConverterUiAction.ChangeIssuerClicked) },
+            )
         }
     }
 }
 
 @Composable
-private fun ChangeIssuerButton(onClick: () -> Unit) {
+private fun RateLine(
+    text: String,
+    waiting: Boolean,
+    style: TextStyle,
+    color: Color,
+    height: Dp,
+    share: Float,
+) {
+    if (waiting) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            ShimmerBar(height = height, modifier = Modifier.weight(share))
+            Spacer(modifier = Modifier.weight(1f - share))
+        }
+        return
+    }
+
+    Text(
+        text = text,
+        style = style,
+        color = color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.height(height),
+    )
+}
+
+@Composable
+private fun ChangeIssuerButton(enabled: Boolean, onClick: () -> Unit) {
     Surface(
         color = Color.Transparent,
         shape = RoundedCornerShape(KursorRadius.smallButton),
         border = BorderStroke(KursorDimens.hairline, KursorTheme.colorScheme.outline),
         modifier = Modifier
             .heightIn(min = KursorDimens.currencyChipMinHeight)
-            .clickable(onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -645,7 +691,7 @@ private fun Note(text: String) {
 
 @Composable
 private fun ConverterUiState.Converting.headline(): String {
-    val value = rate?.value ?: return stringResource(Res.string.converter_searching)
+    val value = rate?.value ?: return ""
 
     return stringResource(
         Res.string.converter_rate,
@@ -658,9 +704,7 @@ private fun ConverterUiState.Converting.headline(): String {
 @Composable
 private fun ConverterUiState.Converting.standing(): String {
     val found = rate ?: return ""
-    val date = rememberDayMonthText(found.date)
     val names = found.issuerNames()
-
     val pivot = found.pivot
 
     return if (pivot == null) {
@@ -668,11 +712,17 @@ private fun ConverterUiState.Converting.standing(): String {
             Res.string.converter_rate_source,
             found.issuers.firstOrNull()?.key?.key.orEmpty(),
             names,
-            date,
         )
     } else {
-        stringResource(Res.string.converter_rate_cross, pivot.code, names, date)
+        stringResource(Res.string.converter_rate_cross, pivot.code, names)
     }
+}
+
+@Composable
+private fun ConverterUiState.Converting.standingDate(): String {
+    val found = rate ?: return ""
+
+    return stringResource(Res.string.converter_rate_date, rememberDayMonthText(found.date))
 }
 
 @Composable
@@ -702,6 +752,9 @@ private fun String.dropCents(): String = substringBeforeLast(',').substringBefor
 private val QuickAmounts = listOf(100L, 500L, 1_000L, 5_000L)
 
 private const val ShimmerWidthShare = 0.55f
+private const val HeadlineWidthShare = 0.6f
+private const val SourceWidthShare = 0.8f
+private const val DateWidthShare = 0.45f
 
 private const val GlyphGrid = 24f
 private const val GlyphStroke = 2f

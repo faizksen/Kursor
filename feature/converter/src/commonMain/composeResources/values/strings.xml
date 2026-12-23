@@ -5,15 +5,15 @@
     <string name="converter_taken">I get</string>
     <string name="converter_swap">Swap</string>
     <string name="converter_rate">1 %1$s = %2$s %3$s</string>
-    <string name="converter_rate_source">%1$s · %2$s · rate of %3$s</string>
-    <string name="converter_rate_cross">Crossed through %1$s · %2$s · rate of %3$s</string>
+    <string name="converter_rate_source">%1$s · %2$s</string>
+    <string name="converter_rate_cross">Crossed through %1$s · %2$s</string>
+    <string name="converter_rate_date">rate of %1$s</string>
     <string name="converter_issuers_pair">%1$s and %2$s</string>
     <string name="converter_change_issuer">Change</string>
     <string name="converter_cross_title">No issuer publishes this pair directly</string>
     <string name="converter_cross_note">Counted through %1$s, your base currency.</string>
     <string name="converter_rate_missing">No rate found for this pair</string>
     <string name="converter_rate_missing_note">No issuer has a direct rate, nor a pair of legs to cross through.</string>
-    <string name="converter_searching">Looking for a rate</string>
     <string name="converter_track">Watch %1$s / %2$s</string>
     <string name="converter_tracked">%1$s / %2$s is on the list</string>
     <string name="converter_tracked_open">· open</string>
