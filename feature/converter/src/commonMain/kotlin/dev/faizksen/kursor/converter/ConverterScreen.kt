@@ -49,7 +49,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -284,7 +289,7 @@ private fun AmountField(
             ) {
                 if (waiting) {
                     ShimmerBar(
-                        height = KursorDimens.amountLineHeight,
+                        height = KursorTextStyles.amountField.lineAsDp(),
                         modifier = Modifier.weight(ShimmerWidthShare),
                     )
                     Spacer(modifier = Modifier.weight(1f - ShimmerWidthShare))
@@ -421,7 +426,6 @@ private fun RateCard(
                     waiting = state.searching,
                     style = KursorTheme.typography.titleMedium,
                     color = KursorTheme.colorScheme.onSurface,
-                    height = KursorDimens.rateHeadlineHeight,
                     share = HeadlineWidthShare,
                 )
                 RateLine(
@@ -429,7 +433,6 @@ private fun RateCard(
                     waiting = state.searching,
                     style = KursorTheme.typography.labelMedium,
                     color = KursorTheme.colorScheme.onSurfaceVariant,
-                    height = KursorDimens.rateDetailHeight,
                     share = SourceWidthShare,
                 )
                 RateLine(
@@ -437,7 +440,6 @@ private fun RateCard(
                     waiting = state.searching,
                     style = KursorTheme.typography.labelMedium,
                     color = KursorTheme.colorScheme.onSurfaceVariant,
-                    height = KursorDimens.rateDetailHeight,
                     share = DateWidthShare,
                 )
             }
@@ -450,17 +452,17 @@ private fun RateCard(
 }
 
 @Composable
-private fun RateLine(
-    text: String,
-    waiting: Boolean,
-    style: TextStyle,
-    color: Color,
-    height: Dp,
-    share: Float,
-) {
+private fun TextStyle.lineAsDp(): Dp = with(LocalDensity.current) {
+    if (lineHeight.isSpecified) lineHeight.toDp() else fontSize.toDp() * LineHeightShare
+}
+
+@Composable
+private fun RateLine(text: String, waiting: Boolean, style: TextStyle, color: Color, share: Float) {
+    val line = style.lineAsDp()
+
     if (waiting) {
         Row(modifier = Modifier.fillMaxWidth()) {
-            ShimmerBar(height = height, modifier = Modifier.weight(share))
+            ShimmerBar(height = line, modifier = Modifier.weight(share))
             Spacer(modifier = Modifier.weight(1f - share))
         }
         return
@@ -472,7 +474,7 @@ private fun RateLine(
         color = color,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.height(height),
+        modifier = Modifier.heightIn(min = line),
     )
 }
 
@@ -621,7 +623,10 @@ private fun TrackAction(
                 space = KursorDimens.listItemSpacing,
                 alignment = Alignment.CenterHorizontally,
             ),
-            modifier = Modifier.padding(horizontal = KursorDimens.containerPaddingHorizontal),
+            modifier = Modifier.padding(
+                horizontal = KursorDimens.containerPaddingHorizontal,
+                vertical = KursorDimens.fieldLabelSpacing,
+            ),
         ) {
             if (tracked) {
                 Icon(
@@ -631,18 +636,23 @@ private fun TrackAction(
                     modifier = Modifier.size(KursorDimens.actionMarkIcon),
                 )
                 Text(
-                    text = stringResource(
-                        Res.string.converter_tracked,
-                        state.given.code,
-                        state.taken.code,
-                    ),
+                    text = buildAnnotatedString {
+                        append(
+                            stringResource(
+                                Res.string.converter_tracked,
+                                state.given.code,
+                                state.taken.code,
+                            ),
+                        )
+                        append(" ")
+                        withStyle(SpanStyle(color = KursorTheme.colorScheme.primary)) {
+                            append(stringResource(Res.string.converter_tracked_open))
+                        }
+                    },
                     style = KursorTextStyles.button,
                     color = KursorTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(Res.string.converter_tracked_open),
-                    style = KursorTextStyles.button,
-                    color = KursorTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(weight = 1f, fill = false),
                 )
             } else {
                 Icon(
@@ -659,6 +669,8 @@ private fun TrackAction(
                     ),
                     style = KursorTextStyles.button,
                     color = KursorTheme.colorScheme.onPrimaryContainer,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(weight = 1f, fill = false),
                 )
             }
         }
@@ -750,6 +762,8 @@ private fun ConverterUiState.Converting.textOf(field: ConverterField): String =
 private fun String.dropCents(): String = substringBeforeLast(',').substringBeforeLast('.')
 
 private val QuickAmounts = listOf(100L, 500L, 1_000L, 5_000L)
+
+private const val LineHeightShare = 1.4f
 
 private const val ShimmerWidthShare = 0.55f
 private const val HeadlineWidthShare = 0.6f
