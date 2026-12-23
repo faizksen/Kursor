@@ -8,17 +8,28 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import org.jetbrains.compose.resources.stringResource
 import androidx.window.core.layout.WindowSizeClass
 import dev.faizksen.kursor.navigation.KursorNavHost
 import dev.faizksen.kursor.navigation.TopLevelDestination
+import dev.faizksen.kursor.pairdetail.navigation.navigateToPairDetail
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun KursorApp(
     appState: KursorAppState = rememberKursorAppState(),
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfoV2(),
+    openPairId: Long? = null,
+    onPairOpened: () -> Unit = { },
 ) {
+    LaunchedEffect(openPairId) {
+        val pairId = openPairId ?: return@LaunchedEffect
+
+        appState.navController.navigateToPairDetail(pairId)
+        onPairOpened()
+    }
+
     val currentDestination = appState.currentTopLevelDestination
     val showsNavigation = appState.showsNavigation
     NavigationSuiteScaffold(

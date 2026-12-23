@@ -116,6 +116,22 @@ interface RatesDao {
 
     @Query(
         """
+        SELECT base, quote, date, sourceId, provider, value, fetchedAt FROM (
+            SELECT
+                base, quote, date, sourceId, provider, value, fetchedAt,
+                ROW_NUMBER() OVER (
+                    PARTITION BY base, quote, provider ORDER BY date DESC
+                ) AS place
+            FROM rate
+        )
+        WHERE place <= 2
+        ORDER BY base, quote, provider, date DESC
+    """
+    )
+    suspend fun twoLatestPerPair(): List<RateEntity>
+
+    @Query(
+        """
         DELETE FROM rate
         WHERE date < :from
             AND EXISTS (

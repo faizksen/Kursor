@@ -20,6 +20,8 @@ import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
+import dev.faizksen.kursor.model.WidgetRate
+import dev.faizksen.kursor.model.WidgetSnapshot
 import dev.faizksen.kursor.network.RatesRemoteSource
 import dev.faizksen.kursor.network.model.RemoteRate
 import kotlinx.coroutines.CancellationException
@@ -56,6 +58,7 @@ interface RatesRepository {
         pair: CurrencyPair,
         provider: ProviderKey,
     ): RatePoint?
+    suspend fun widgetSnapshot(limit: Int): WidgetSnapshot
 }
 
 internal class RatesRepositoryImpl(
@@ -64,6 +67,20 @@ internal class RatesRepositoryImpl(
     private val sources: Map<SourceId, RatesRemoteSource>,
     private val clock: Clock
 ): RatesRepository {
+
+    override suspend fun widgetSnapshot(limit: Int): WidgetSnapshot {
+        val pairs = watchedPairsDao.getAll().sortedBy { pair -> pair.position }.take(limit)
+
+        if (pairs.isEmpty()) return WidgetSnapshot.Empty
+
+        val recent = ratesDao.twoLatestPerPair()
+        val rates = pairs.mapNotNull { pair -> pair.toWidgetRate(recent) }
+
+        return WidgetSnapshot(
+            rates = rates,
+            updatedAt = rates.maxOfOrNull { rate -> rate.fetchedAt },
+        )
+    }
 
     override fun observeWatchlist(): Flow<List<WatchedPairWithRate>> =
         combine(
@@ -333,6 +350,37 @@ internal fun WatchedPairEntity.toWatchedPair() = WatchedPair(
     addedAt = Instant.fromEpochMilliseconds(addedAt),
     inverted = inverted,
 )
+
+private fun WatchedPairEntity.toWidgetRate(recent: List<RateEntity>): WidgetRate? {
+    val points = recent.filter { rate ->
+        rate.base == base && rate.quote == quote && rate.provider == provider
+    }
+    val latest = points.firstOrNull() ?: return null
+    val value = Rate.parse(latest.value) ?: return null
+    val before = points.getOrNull(1)?.let { point -> Rate.parse(point.value) }
+    val shown = if (inverted) value.inverted() ?: return null else value
+    val shownBefore = if (inverted) before?.inverted() else before
+
+    return WidgetRate(
+        watchedPairId = id,
+        pair = if (inverted) {
+            CurrencyPair(base = CurrencyCode(quote), quote = CurrencyCode(base))
+        } else {
+            CurrencyPair(base = CurrencyCode(base), quote = CurrencyCode(quote))
+        },
+        value = shown,
+        deltaPercent = shownBefore?.percentFrom(shown),
+        fetchedAt = Instant.fromEpochMilliseconds(latest.fetchedAt),
+    )
+}
+
+private fun Rate.percentFrom(now: Rate): Double? {
+    if (units <= 0) return null
+
+    return (now.units - units) * PercentScale / units
+}
+
+private const val PercentScale = 100.0
 
 internal fun String.toProviderKey(): ProviderKey? = takeIf { it.isNotBlank() }?.let(::ProviderKey)
 

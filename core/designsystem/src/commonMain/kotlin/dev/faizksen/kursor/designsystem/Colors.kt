@@ -37,6 +37,8 @@ internal val DarkKursorColors = KursorColors(
 
 internal val LocalKursorColors = staticCompositionLocalOf { LightKursorColors }
 
+fun kursorColors(dark: Boolean): KursorColors = if (dark) DarkKursorColors else LightKursorColors
+
 internal val LightColorScheme: ColorScheme = lightColorScheme(
     primary = Green,
     onPrimary = White,

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_title">Kursor</string>
+    <string name="widget_name">Kursor rates</string>
+    <string name="widget_description">Watched rates on the home screen</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_updated">updated %1$s</string>
+    <string name="widget_never">no rates yet</string>
+    <string name="widget_empty">Add a pair in the app</string>
+    <string name="widget_delta_up">+%1$s %%</string>
+    <string name="widget_delta_down">−%1$s %%</string>
+    <string name="widget_delta_flat">%1$s %%</string>
+</resources>

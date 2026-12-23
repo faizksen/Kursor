@@ -2,6 +2,7 @@ package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.data.AlertsRepository
 import dev.faizksen.kursor.data.RatesRepository
+import dev.faizksen.kursor.model.WidgetSnapshot
 import dev.faizksen.kursor.model.AlertDirection
 import dev.faizksen.kursor.model.AlertFire
 import dev.faizksen.kursor.model.AlertMode
@@ -92,6 +93,8 @@ class CheckAlertsUseCaseTest {
             pair: CurrencyPair,
             provider: ProviderKey,
         ): RatePoint? = error("not used")
+
+        override suspend fun widgetSnapshot(limit: Int): WidgetSnapshot = error("not used")
     }
 
     private fun useCase(now: Instant = Now) = CheckAlertsUseCaseImpl(

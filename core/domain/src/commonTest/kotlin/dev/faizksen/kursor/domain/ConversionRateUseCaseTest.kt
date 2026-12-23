@@ -2,6 +2,7 @@ package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.data.CatalogueRepository
 import dev.faizksen.kursor.data.RatesRepository
+import dev.faizksen.kursor.model.WidgetSnapshot
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
@@ -76,6 +77,8 @@ class ConversionRateUseCaseTest {
             asked = asked + (pair to provider)
             return rates[pair to provider]
         }
+
+        override suspend fun widgetSnapshot(limit: Int): WidgetSnapshot = error("not used")
     }
 
     private val conversionRate: ConversionRateUseCase = ConversionRateUseCaseImpl(

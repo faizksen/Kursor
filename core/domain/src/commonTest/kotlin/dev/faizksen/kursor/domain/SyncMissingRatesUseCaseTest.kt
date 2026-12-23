@@ -1,6 +1,7 @@
 package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.data.RatesRepository
+import dev.faizksen.kursor.model.WidgetSnapshot
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.ProviderKey
@@ -54,6 +55,8 @@ class SyncMissingRatesUseCaseTest {
             pair: CurrencyPair,
             provider: ProviderKey,
         ): RatePoint? = error("not used")
+
+        override suspend fun widgetSnapshot(limit: Int): WidgetSnapshot = error("not used")
     }
 
     private val syncScheduler = object : SyncScheduler {

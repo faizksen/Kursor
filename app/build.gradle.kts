@@ -38,6 +38,7 @@ android {
 dependencies {
     implementation(project(":composeApp"))
     implementation(project(":core:sync"))
+    implementation(project(":widget"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

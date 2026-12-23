@@ -10,6 +10,7 @@ import dev.faizksen.kursor.domain.PruneSyncLogUseCase
 import dev.faizksen.kursor.domain.RefreshCatalogueUseCase
 import dev.faizksen.kursor.domain.RunSyncUseCase
 import dev.faizksen.kursor.domain.SyncScheduler
+import dev.faizksen.kursor.domain.WidgetRefresher
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.SourceId
@@ -25,6 +26,7 @@ class FiatRatesSyncWorker(
     private val pruneSyncLog: PruneSyncLogUseCase,
     private val pruneHistory: PruneHistoryUseCase,
     private val syncScheduler: SyncScheduler,
+    private val widgets: WidgetRefresher,
 ): CoroutineWorker(appContext, params) {
 
     companion object {
@@ -52,7 +54,10 @@ class FiatRatesSyncWorker(
             only = inputData.syncPair(),
         )
 
-        if (outcome is SyncOutcome.Success) syncScheduler.requestAlertCheck()
+        if (outcome is SyncOutcome.Success) {
+            syncScheduler.requestAlertCheck()
+            widgets.refresh()
+        }
 
         return outcome.toWorkerResult(canRetry)
     }

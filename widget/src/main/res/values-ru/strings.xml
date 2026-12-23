@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Курсы Kursor</string>
+    <string name="widget_description">Отслеживаемые курсы на домашнем экране</string>
+    <string name="widget_refresh">Обновить</string>
+    <string name="widget_updated">обновлено %1$s</string>
+    <string name="widget_never">курсов пока нет</string>
+    <string name="widget_empty">Добавьте пару в приложении</string>
+</resources>

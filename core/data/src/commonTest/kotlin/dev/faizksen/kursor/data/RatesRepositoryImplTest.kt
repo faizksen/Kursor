@@ -260,6 +260,76 @@ class RatesRepositoryImplTest {
         assertNull(repository(emptyMap()).observeWatchedPair(404).first())
     }
 
+    @Test
+    fun theWidgetSnapshotCarriesTheRateAndItsDailyChange() = runTest {
+        watchedPairsDao.insertAtEnd(EUR, PLN, NBP, 1_000L)
+        ratesDao.upsertAll(
+            listOf(
+                rate(date = "2026-09-08", provider = NBP, value = "4.00"),
+                rate(date = DATE, provider = NBP, value = "4.10"),
+            )
+        )
+
+        val snapshot = repository(emptyMap()).widgetSnapshot(limit = 4)
+        val shown = snapshot.rates.single()
+
+        assertEquals(CurrencyPair(CurrencyCode(EUR), CurrencyCode(PLN)), shown.pair)
+        assertEquals(checkNotNull(Rate.parse("4.10")), shown.value)
+        assertEquals(2.5, checkNotNull(shown.deltaPercent), 0.0001)
+        assertEquals(clock.now(), snapshot.updatedAt)
+    }
+
+    @Test
+    fun aPairWithOnePointHasNoChangeToShow() = runTest {
+        watchedPairsDao.insertAtEnd(EUR, PLN, NBP, 1_000L)
+        ratesDao.upsertAll(listOf(rate(date = DATE, provider = NBP, value = "4.10")))
+
+        assertNull(repository(emptyMap()).widgetSnapshot(limit = 4).rates.single().deltaPercent)
+    }
+
+    @Test
+    fun aFlippedPairReachesTheWidgetFlipped() = runTest {
+        val id = watchedPairsDao.insertAtEnd(EUR, PLN, NBP, 1_000L)
+        watchedPairsDao.flipDirection(id)
+        ratesDao.upsertAll(
+            listOf(
+                rate(date = "2026-09-08", provider = NBP, value = "4.00"),
+                rate(date = DATE, provider = NBP, value = "4.10"),
+            )
+        )
+
+        val shown = repository(emptyMap()).widgetSnapshot(limit = 4).rates.single()
+
+        assertEquals(CurrencyPair(CurrencyCode(PLN), CurrencyCode(EUR)), shown.pair)
+        assertEquals(checkNotNull(Rate.parse("0.24390244")), shown.value)
+        assertEquals(-2.4390243, checkNotNull(shown.deltaPercent), 0.0001)
+    }
+
+    @Test
+    fun theWidgetSnapshotKeepsTheWatchlistOrderAndItsLimit() = runTest {
+        watchedPairsDao.insertAtEnd(EUR, PLN, NBP, 1_000L)
+        watchedPairsDao.insertAtEnd(EUR, USD, NBP, 1_000L)
+        ratesDao.upsertAll(
+            listOf(
+                rate(date = DATE, provider = NBP, value = "4.10"),
+                RateEntity(
+                    base = EUR,
+                    quote = USD,
+                    date = DATE,
+                    sourceId = SourceIdColumn.Frankfurter,
+                    provider = NBP,
+                    value = "1.10",
+                    fetchedAt = clock.now().toEpochMilliseconds(),
+                ),
+            )
+        )
+
+        val snapshot = repository(emptyMap()).widgetSnapshot(limit = 1)
+
+        assertEquals(1, snapshot.rates.size)
+        assertEquals(CurrencyPair(CurrencyCode(EUR), CurrencyCode(PLN)), snapshot.rates.single().pair)
+    }
+
     private fun rate(date: String, provider: String, value: String) = RateEntity(
         base = EUR,
         quote = PLN,
