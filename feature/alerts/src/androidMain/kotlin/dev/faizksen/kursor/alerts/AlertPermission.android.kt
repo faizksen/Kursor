@@ -25,6 +25,7 @@ actual fun rememberNotifyAccess(needed: Boolean, ask: Boolean): NotifyAccess {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(context.notificationsEnabled()) }
     var asked by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf(false) }
 
     LifecycleResumeEffect(context) {
         enabled = context.notificationsEnabled()
@@ -33,21 +34,34 @@ actual fun rememberNotifyAccess(needed: Boolean, ask: Boolean): NotifyAccess {
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-        onResult = { granted -> enabled = granted && context.notificationsEnabled() },
+        onResult = { granted ->
+            enabled = granted && context.notificationsEnabled()
+
+            if (!granted && !context.canAskAgain()) asking = true
+        },
     )
 
     LaunchedEffect(ask, enabled) {
         if (!ask || enabled || asked) return@LaunchedEffect
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@LaunchedEffect
-
         asked = true
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            asking = true
+            return@LaunchedEffect
+        }
+
         launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     return NotifyAccess(
         blocked = needed && !enabled && !context.canAskAgain(),
-        openSettings = { context.openNotificationSettings() },
+        asking = asking && !enabled,
+        dismissAsk = { asking = false },
+        openSettings = {
+            asking = false
+            context.openNotificationSettings()
+        },
     )
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -37,6 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.faizksen.kursor.alerts.resources.Res
+import dev.faizksen.kursor.alerts.resources.alerts_ask_later
+import dev.faizksen.kursor.alerts.resources.alerts_ask_settings
+import dev.faizksen.kursor.alerts.resources.alerts_ask_text
+import dev.faizksen.kursor.alerts.resources.alerts_ask_title
 import dev.faizksen.kursor.alerts.resources.alerts_badge_fired
 import dev.faizksen.kursor.alerts.resources.alerts_badge_fired_once
 import dev.faizksen.kursor.alerts.resources.alerts_badge_fired_pause
@@ -96,6 +101,10 @@ fun AlertsScreen(viewModel: AlertsViewModel = koinViewModel()) {
     )
 
     AlertsContent(state = state, access = access, onAction = viewModel::obtainAction)
+
+    if (access.asking) {
+        NotifyDialog(onSettings = access.openSettings, onDismiss = access.dismissAsk)
+    }
 }
 
 @Composable
@@ -204,6 +213,55 @@ private fun Listing(
             }
         }
     }
+}
+
+@Composable
+private fun NotifyDialog(onSettings: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = KursorTheme.colorScheme.surface,
+        shape = RoundedCornerShape(KursorRadius.card),
+        title = {
+            Text(
+                text = stringResource(Res.string.alerts_ask_title),
+                style = KursorTheme.typography.titleLarge,
+                color = KursorTheme.colorScheme.onSurface,
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(Res.string.alerts_ask_text),
+                style = KursorTheme.typography.bodyMedium,
+                color = KursorTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        confirmButton = {
+            Text(
+                text = stringResource(Res.string.alerts_ask_settings),
+                style = KursorTextStyles.buttonSmall,
+                color = KursorTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clickable(onClick = onSettings)
+                    .padding(
+                        horizontal = KursorDimens.quickAmountPaddingHorizontal,
+                        vertical = KursorDimens.quickAmountPaddingVertical,
+                    ),
+            )
+        },
+        dismissButton = {
+            Text(
+                text = stringResource(Res.string.alerts_ask_later),
+                style = KursorTextStyles.buttonSmall,
+                color = KursorTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .clickable(onClick = onDismiss)
+                    .padding(
+                        horizontal = KursorDimens.quickAmountPaddingHorizontal,
+                        vertical = KursorDimens.quickAmountPaddingVertical,
+                    ),
+            )
+        },
+    )
 }
 
 @Composable
