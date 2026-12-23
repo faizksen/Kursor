@@ -14,6 +14,7 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import dev.faizksen.kursor.domain.SyncScheduler
 import dev.faizksen.kursor.model.CurrencyPair
+import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.SyncQueue
 import dev.faizksen.kursor.model.SyncState
 import dev.faizksen.kursor.model.SyncTrigger
@@ -53,6 +54,14 @@ class SyncSchedulerImpl(
             uniqueWorkName = pair.uniqueWorkName(),
             existingWorkPolicy = ExistingWorkPolicy.REPLACE,
             request = pairSyncRequest(pair),
+        )
+    }
+
+    override fun requestHistoryBackfill(pair: CurrencyPair, provider: ProviderKey) {
+        workManager.enqueueUniqueWork(
+            uniqueWorkName = pair.historyWorkName(provider),
+            existingWorkPolicy = ExistingWorkPolicy.KEEP,
+            request = historyBackfillRequest(pair, provider),
         )
     }
 
@@ -103,6 +112,32 @@ internal fun pairSyncRequest(pair: CurrencyPair): OneTimeWorkRequest =
                 .build()
         )
         .build()
+
+internal fun historyBackfillRequest(pair: CurrencyPair, provider: ProviderKey): OneTimeWorkRequest =
+    OneTimeWorkRequestBuilder<HistoryBackfillWorker>()
+        .setInputData(
+            workDataOf(
+                HistoryBackfillWorker.KEY_BASE to pair.base.code,
+                HistoryBackfillWorker.KEY_QUOTE to pair.quote.code,
+                HistoryBackfillWorker.KEY_PROVIDER to provider.key,
+            )
+        )
+        .setConstraints(
+            Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+        )
+        .setBackoffCriteria(
+            backoffPolicy = BackoffPolicy.EXPONENTIAL,
+            backoffDelay = SYNC_BACKOFF_SECONDS,
+            timeUnit = TimeUnit.SECONDS,
+        )
+        .build()
+
+internal fun CurrencyPair.historyWorkName(provider: ProviderKey): String =
+    HISTORY_BACKFILL_PREFIX + base.code + "_" + quote.code + "_" + provider.key
+
+internal const val HISTORY_BACKFILL_PREFIX = "fiat_rates_history_backfill_"
 
 internal fun CurrencyPair.uniqueWorkName(): String =
     FIAT_PAIR_SYNC_PREFIX + base.code + "_" + quote.code

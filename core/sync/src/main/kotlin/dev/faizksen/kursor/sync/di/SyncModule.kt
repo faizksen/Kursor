@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.WorkManager
 import dev.faizksen.kursor.domain.SyncScheduler
 import dev.faizksen.kursor.sync.FiatRatesSyncWorker
+import dev.faizksen.kursor.sync.HistoryBackfillWorker
 import dev.faizksen.kursor.sync.SyncSchedulerImpl
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.singleOf
@@ -16,4 +17,6 @@ val syncModule = module {
     singleOf(::SyncSchedulerImpl) bind SyncScheduler::class
 
     workerOf(::FiatRatesSyncWorker)
+
+    workerOf(::HistoryBackfillWorker)
 }

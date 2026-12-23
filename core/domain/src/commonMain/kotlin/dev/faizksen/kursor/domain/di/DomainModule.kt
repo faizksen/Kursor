@@ -17,8 +17,12 @@ import dev.faizksen.kursor.domain.ForgetDeletedPairUseCase
 import dev.faizksen.kursor.domain.ForgetDeletedPairUseCaseImpl
 import dev.faizksen.kursor.domain.ObserveDeletedPairUseCase
 import dev.faizksen.kursor.domain.ObserveDeletedPairUseCaseImpl
+import dev.faizksen.kursor.domain.BackfillHistoryUseCase
+import dev.faizksen.kursor.domain.BackfillHistoryUseCaseImpl
 import dev.faizksen.kursor.domain.ObservePairDetailUseCase
 import dev.faizksen.kursor.domain.ObservePairDetailUseCaseImpl
+import dev.faizksen.kursor.domain.ObservePairHistoryUseCase
+import dev.faizksen.kursor.domain.ObservePairHistoryUseCaseImpl
 import dev.faizksen.kursor.domain.ObserveRunUseCase
 import dev.faizksen.kursor.domain.ObserveRunUseCaseImpl
 import dev.faizksen.kursor.domain.ObserveSyncLogUseCase
@@ -33,6 +37,8 @@ import dev.faizksen.kursor.domain.ProviderCandidatesUseCase
 import dev.faizksen.kursor.domain.ProviderCandidatesUseCaseImpl
 import dev.faizksen.kursor.domain.PickableCurrenciesUseCase
 import dev.faizksen.kursor.domain.PickableCurrenciesUseCaseImpl
+import dev.faizksen.kursor.domain.PruneHistoryUseCase
+import dev.faizksen.kursor.domain.PruneHistoryUseCaseImpl
 import dev.faizksen.kursor.domain.PruneSyncLogUseCase
 import dev.faizksen.kursor.domain.PruneSyncLogUseCaseImpl
 import dev.faizksen.kursor.domain.RecordSyncRunUseCase
@@ -67,6 +73,10 @@ val domainModule = module {
     factoryOf(::ObserveSyncQueueUseCaseImpl) bind ObserveSyncQueueUseCase::class
     factoryOf(::ObserveRunUseCaseImpl) bind ObserveRunUseCase::class
     factoryOf(::ObservePairDetailUseCaseImpl) bind ObservePairDetailUseCase::class
+
+    factoryOf(::ObservePairHistoryUseCaseImpl) bind ObservePairHistoryUseCase::class
+
+    factoryOf(::BackfillHistoryUseCaseImpl) bind BackfillHistoryUseCase::class
     factoryOf(::DeletePairUseCaseImpl) bind DeletePairUseCase::class
     factoryOf(::FlipPairUseCaseImpl) bind FlipPairUseCase::class
     factoryOf(::ReorderPairsUseCaseImpl) bind ReorderPairsUseCase::class
@@ -79,6 +89,8 @@ val domainModule = module {
     factoryOf(::RecordSyncRunUseCase)
     factoryOf(::RunSyncUseCase)
     factoryOf(::PruneSyncLogUseCaseImpl) bind PruneSyncLogUseCase::class
+
+    factoryOf(::PruneHistoryUseCaseImpl) bind PruneHistoryUseCase::class
     factoryOf(::ProviderCandidatesUseCaseImpl) bind ProviderCandidatesUseCase::class
     factoryOf(::PickableCurrenciesUseCaseImpl) bind PickableCurrenciesUseCase::class
     factoryOf(::RefreshCatalogueUseCaseImpl) bind RefreshCatalogueUseCase::class

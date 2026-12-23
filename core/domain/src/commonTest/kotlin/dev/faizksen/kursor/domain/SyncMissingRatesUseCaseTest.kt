@@ -30,6 +30,21 @@ class SyncMissingRatesUseCaseTest {
 
         override suspend fun refresh(sourceId: SourceId, only: CurrencyPair?): SyncReport =
             error("not used")
+        override fun observeHistory(
+            pair: CurrencyPair,
+            provider: ProviderKey,
+            from: LocalDate,
+        ): Flow<List<RatePoint>> = flowOf(emptyList())
+
+        override suspend fun ensureHistoryLoaded(
+            sourceId: SourceId,
+            pair: CurrencyPair,
+            provider: ProviderKey,
+            from: LocalDate,
+            to: LocalDate,
+        ): SyncReport = SyncReport(attempts = emptyList())
+
+        override suspend fun pruneHistoryBefore(date: LocalDate) = Unit
     }
 
     private val syncScheduler = object : SyncScheduler {
@@ -40,6 +55,7 @@ class SyncMissingRatesUseCaseTest {
         }
 
         override fun requestPairSync(pair: CurrencyPair) = error("not used")
+        override fun requestHistoryBackfill(pair: CurrencyPair, provider: ProviderKey) = Unit
 
         override fun observeSyncQueue(trigger: SyncTrigger): Flow<SyncQueue> = error("not used")
     }

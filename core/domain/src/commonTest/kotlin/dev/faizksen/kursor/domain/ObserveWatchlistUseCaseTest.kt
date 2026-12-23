@@ -15,6 +15,7 @@ import dev.faizksen.kursor.model.SyncReport
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -48,6 +49,21 @@ class ObserveWatchlistUseCaseTest {
 
         override suspend fun refresh(sourceId: SourceId, only: CurrencyPair?): SyncReport =
             SyncReport(attempts = emptyList(), firstFailure = null)
+        override fun observeHistory(
+            pair: CurrencyPair,
+            provider: ProviderKey,
+            from: LocalDate,
+        ): Flow<List<RatePoint>> = flowOf(emptyList())
+
+        override suspend fun ensureHistoryLoaded(
+            sourceId: SourceId,
+            pair: CurrencyPair,
+            provider: ProviderKey,
+            from: LocalDate,
+            to: LocalDate,
+        ): SyncReport = SyncReport(attempts = emptyList())
+
+        override suspend fun pruneHistoryBefore(date: LocalDate) = Unit
     }
 
     private val catalogue = object : CatalogueRepository {

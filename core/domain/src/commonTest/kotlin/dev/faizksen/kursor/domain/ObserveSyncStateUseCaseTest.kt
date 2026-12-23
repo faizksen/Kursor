@@ -1,6 +1,7 @@
 package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.model.CurrencyPair
+import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.SyncQueue
 import dev.faizksen.kursor.model.SyncState
 import dev.faizksen.kursor.model.SyncTrigger
@@ -24,6 +25,7 @@ class ObserveSyncStateUseCaseTest {
         override fun requestImmediateSync() = error("not used")
 
         override fun requestPairSync(pair: CurrencyPair) = error("not used")
+        override fun requestHistoryBackfill(pair: CurrencyPair, provider: ProviderKey) = Unit
 
         override fun observeSyncQueue(trigger: SyncTrigger): Flow<SyncQueue> {
             requestedTrigger = trigger

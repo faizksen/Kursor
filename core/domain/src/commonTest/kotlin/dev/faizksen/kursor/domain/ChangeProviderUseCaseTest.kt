@@ -61,6 +61,8 @@ class ChangeProviderUseCaseTest {
             syncedPair = pair
         }
 
+        override fun requestHistoryBackfill(pair: CurrencyPair, provider: ProviderKey) = Unit
+
         override fun observeSyncQueue(trigger: SyncTrigger): Flow<SyncQueue> = emptyFlow()
     }
 

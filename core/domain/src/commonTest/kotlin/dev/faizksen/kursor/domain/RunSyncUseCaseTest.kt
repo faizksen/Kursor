@@ -15,6 +15,10 @@ import dev.faizksen.kursor.model.SyncTrigger
 import dev.faizksen.kursor.model.TransientKind
 import dev.faizksen.kursor.model.WatchedPairWithRate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.LocalDate
+import dev.faizksen.kursor.model.ProviderKey
+import dev.faizksen.kursor.model.RatePoint
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -53,6 +57,21 @@ class RunSyncUseCaseTest {
             now += 2.seconds
             return SyncReport(attempts = emptyList(), firstFailure = outcome)
         }
+        override fun observeHistory(
+            pair: CurrencyPair,
+            provider: ProviderKey,
+            from: LocalDate,
+        ): Flow<List<RatePoint>> = flowOf(emptyList())
+
+        override suspend fun ensureHistoryLoaded(
+            sourceId: SourceId,
+            pair: CurrencyPair,
+            provider: ProviderKey,
+            from: LocalDate,
+            to: LocalDate,
+        ): SyncReport = SyncReport(attempts = emptyList())
+
+        override suspend fun pruneHistoryBefore(date: LocalDate) = Unit
     }
 
     private val syncLogRepository = object : SyncLogRepository {

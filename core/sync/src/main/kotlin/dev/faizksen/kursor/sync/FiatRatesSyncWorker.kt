@@ -5,6 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
+import dev.faizksen.kursor.domain.PruneHistoryUseCase
 import dev.faizksen.kursor.domain.PruneSyncLogUseCase
 import dev.faizksen.kursor.domain.RefreshCatalogueUseCase
 import dev.faizksen.kursor.domain.RunSyncUseCase
@@ -21,6 +22,7 @@ class FiatRatesSyncWorker(
     private val runSync: RunSyncUseCase,
     private val refreshCatalogue: RefreshCatalogueUseCase,
     private val pruneSyncLog: PruneSyncLogUseCase,
+    private val pruneHistory: PruneHistoryUseCase,
 ): CoroutineWorker(appContext, params) {
 
     companion object {
@@ -37,6 +39,7 @@ class FiatRatesSyncWorker(
         if (trigger == SyncTrigger.Periodic) {
             ignoringFailure { refreshCatalogue() }
             ignoringFailure { pruneSyncLog() }
+            ignoringFailure { pruneHistory() }
         }
 
         return runSync(
