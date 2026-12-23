@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_title">Alerts</string>
+    <string name="alerts_rules_header">Rules</string>
+    <string name="alerts_history_header">What has fired</string>
+    <string name="alerts_new_rule">New rule</string>
+    <string name="alerts_edit_rule">Rule</string>
+    <string name="alerts_nothing_watched">Add a pair to your rates — alerts are set on watched pairs.</string>
+    <string name="alerts_no_rules">No rules yet. Tap the plus to set the first one.</string>
+    <string name="alerts_no_fires">Nothing has fired yet.</string>
+    <string name="alerts_pair">Pair</string>
+    <string name="alerts_when">Fire when the rate goes</string>
+    <string name="alerts_above">Above</string>
+    <string name="alerts_below">Below</string>
+    <string name="alerts_threshold">Threshold</string>
+    <string name="alerts_now">now %1$s</string>
+    <string name="alerts_pause">Pause after it fires</string>
+    <string name="alerts_pause_note">The alert arrives once and the rule pauses itself</string>
+    <string name="alerts_save">Save the rule</string>
+    <string name="alerts_delete">Delete the rule</string>
+    <string name="alerts_rule_above">above %1$s · %2$s</string>
+    <string name="alerts_rule_below">below %1$s · %2$s</string>
+    <string name="alerts_fire_above">%1$s above %2$s</string>
+    <string name="alerts_fire_below">%1$s below %2$s</string>
+    <string name="alerts_pair_label">%1$s / %2$s</string>
+    <string name="alerts_no_issuer">no issuer picked</string>
+</resources>

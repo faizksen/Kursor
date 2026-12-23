@@ -1,5 +1,6 @@
 package dev.faizksen.kursor.di
 
+import dev.faizksen.kursor.alerts.di.alertsModule
 import dev.faizksen.kursor.converter.di.converterModule
 import dev.faizksen.kursor.domain.di.domainModule
 import dev.faizksen.kursor.pairdetail.di.pairDetailModule
@@ -15,6 +16,7 @@ val appModule = module {
         watchlistModule,
         pairDetailModule,
         converterModule,
+        alertsModule,
         settingsModule,
     )
 

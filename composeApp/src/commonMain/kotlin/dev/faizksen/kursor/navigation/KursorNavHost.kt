@@ -12,10 +12,9 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import dev.faizksen.kursor.resources.Res
-import dev.faizksen.kursor.resources.top_level_alerts
 import dev.faizksen.kursor.resources.top_level_converter
 import dev.faizksen.kursor.resources.top_level_more
-import dev.faizksen.kursor.alerts.navigation.AlertsRoute
+import dev.faizksen.kursor.alerts.navigation.alertsScreen
 import dev.faizksen.kursor.converter.navigation.converterScreen
 import dev.faizksen.kursor.settings.navigation.SettingsRoute
 import dev.faizksen.kursor.settings.navigation.navigateToRunDetail
@@ -65,7 +64,7 @@ fun KursorNavHost(
         )
         runDetailScreen(onBackClick = appState.navController::popBackStack)
         converterScreen()
-        composable<AlertsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_alerts)) }
+        alertsScreen()
         composable<SettingsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_more)) }
     }
 }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_title">Оповещения</string>
+    <string name="alerts_rules_header">Правила</string>
+    <string name="alerts_history_header">История срабатываний</string>
+    <string name="alerts_new_rule">Новое правило</string>
+    <string name="alerts_edit_rule">Правило</string>
+    <string name="alerts_nothing_watched">Добавьте пару в курсы — оповещения ставятся на отслеживаемые пары.</string>
+    <string name="alerts_no_rules">Правил пока нет. Нажмите плюс, чтобы поставить первое.</string>
+    <string name="alerts_no_fires">Пока ничего не срабатывало.</string>
+    <string name="alerts_pair">Пара</string>
+    <string name="alerts_when">Сработать, когда курс станет</string>
+    <string name="alerts_above">Выше</string>
+    <string name="alerts_below">Ниже</string>
+    <string name="alerts_threshold">Порог</string>
+    <string name="alerts_now">сейчас %1$s</string>
+    <string name="alerts_pause">Снять после срабатывания</string>
+    <string name="alerts_pause_note">Оповещение придёт один раз, и правило уйдёт в паузу</string>
+    <string name="alerts_save">Сохранить правило</string>
+    <string name="alerts_delete">Удалить правило</string>
+    <string name="alerts_rule_above">выше %1$s · %2$s</string>
+    <string name="alerts_rule_below">ниже %1$s · %2$s</string>
+    <string name="alerts_fire_above">%1$s выше %2$s</string>
+    <string name="alerts_fire_below">%1$s ниже %2$s</string>
+    <string name="alerts_pair_label">%1$s / %2$s</string>
+    <string name="alerts_no_issuer">эмитент не выбран</string>
+</resources>
