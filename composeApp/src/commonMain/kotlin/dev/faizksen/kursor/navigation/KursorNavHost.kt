@@ -17,7 +17,7 @@ import dev.faizksen.kursor.resources.top_level_alerts
 import dev.faizksen.kursor.resources.top_level_converter
 import dev.faizksen.kursor.resources.top_level_more
 import dev.faizksen.kursor.alerts.navigation.AlertsRoute
-import dev.faizksen.kursor.converter.navigation.ConverterRoute
+import dev.faizksen.kursor.converter.navigation.converterScreen
 import dev.faizksen.kursor.settings.navigation.SettingsRoute
 import dev.faizksen.kursor.settings.navigation.navigateToRunDetail
 import dev.faizksen.kursor.settings.navigation.navigateToSyncStatus
@@ -65,7 +65,7 @@ fun KursorNavHost(
             onRunClick = appState.navController::navigateToRunDetail,
         )
         runDetailScreen(onBackClick = appState.navController::popBackStack)
-        composable<ConverterRoute> { PlaceholderScreen(stringResource(Res.string.top_level_converter)) }
+        converterScreen(onPairClick = appState.navController::navigateToPairDetail)
         composable<AlertsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_alerts)) }
         composable<SettingsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_more)) }
     }

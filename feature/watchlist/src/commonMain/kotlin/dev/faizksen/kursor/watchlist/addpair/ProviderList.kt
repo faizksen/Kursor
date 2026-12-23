@@ -30,6 +30,8 @@ import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.ProviderMerit
+import dev.faizksen.kursor.ui.SearchField
+import dev.faizksen.kursor.ui.matching
 import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.add_pair_no_providers
 import dev.faizksen.kursor.watchlist.resources.add_pair_nothing_found

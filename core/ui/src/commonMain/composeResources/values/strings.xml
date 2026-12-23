@@ -5,4 +5,5 @@
     <string name="cadence_monthly">monthly</string>
     <string name="cadence_quarterly">quarterly</string>
     <string name="cadence_unknown">cadence unknown</string>
+    <string name="search_hint">Code or name</string>
 </resources>

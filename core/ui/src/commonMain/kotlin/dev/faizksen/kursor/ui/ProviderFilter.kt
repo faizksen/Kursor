@@ -1,8 +1,8 @@
-package dev.faizksen.kursor.watchlist.addpair
+package dev.faizksen.kursor.ui
 
 import dev.faizksen.kursor.model.Provider
 
-internal fun List<Provider>.matching(query: String): List<Provider> {
+fun List<Provider>.matching(query: String): List<Provider> {
     val trimmed = query.trim()
 
     if (trimmed.isEmpty()) return this

@@ -34,6 +34,11 @@ internal val KursorTypography = Typography().run {
 }
 
 object KursorTextStyles {
+    val amountField = TextStyle(
+        fontSize = 28.sp,
+        fontWeight = FontWeight.Medium,
+        fontFeatureSettings = TabularFigures,
+    )
     val button = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     val buttonSmall = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
 }

@@ -67,7 +67,6 @@
     <string name="add_pair_step_numbered">%1$d · %2$s</string>
     <string name="add_pair_step_change">Шаг %1$d, %2$s: %3$s. Изменить</string>
     <string name="add_pair_step_current">Шаг %1$d, %2$s: %3$s</string>
-    <string name="add_pair_search_hint">Код или название</string>
     <string name="add_pair_matches">Совпадения · %1$d</string>
     <string name="add_pair_search_note">Поиск идёт по коду и названию. Список работает без сети.</string>
     <string name="add_pair_next">Дальше</string>

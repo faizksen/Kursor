@@ -77,6 +77,11 @@ import dev.faizksen.kursor.designsystem.components.KursorButton
 import dev.faizksen.kursor.designsystem.components.KursorSmallButton
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
+import dev.faizksen.kursor.ui.CurrencyNamer
+import dev.faizksen.kursor.ui.isShortOnHeight
+import dev.faizksen.kursor.ui.rememberCurrencyNamer
+import dev.faizksen.kursor.ui.SearchField
+import dev.faizksen.kursor.ui.matching
 import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.add_pair_close
 import dev.faizksen.kursor.watchlist.resources.add_pair_confirm
@@ -725,10 +730,6 @@ private fun AddPairBottomBar(
         }
     }
 }
-
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
-internal fun WindowAdaptiveInfo.isShortOnHeight(): Boolean = !windowSizeClass
-    .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
 
 private fun List<Currency>.indexOfPicked(state: AddPairUiState.Picking): Int {
     val index = indexOfFirst { currency -> state.isPicked(currency.code) }

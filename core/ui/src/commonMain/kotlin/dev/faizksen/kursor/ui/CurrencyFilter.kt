@@ -1,9 +1,9 @@
-package dev.faizksen.kursor.watchlist.addpair
+package dev.faizksen.kursor.ui
 
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 
-internal fun List<Currency>.matching(
+fun List<Currency>.matching(
     query: String,
     excluding: CurrencyCode?,
     nameOf: CurrencyNamer,

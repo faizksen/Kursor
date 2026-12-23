@@ -5,4 +5,5 @@
     <string name="cadence_monthly">раз в месяц</string>
     <string name="cadence_quarterly">раз в квартал</string>
     <string name="cadence_unknown">частота неизвестна</string>
+    <string name="search_hint">Код или название</string>
 </resources>

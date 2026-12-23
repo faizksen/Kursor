@@ -12,7 +12,9 @@ kotlin {
             api(libs.compose.lifecycle.viewmodel)
             api(libs.kotlinx.coroutines.core)
             api(project(":core:model"))
+            api(project(":core:designsystem"))
             implementation(project(":core:format"))
+            api(libs.compose.material3.adaptive)
             implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {

@@ -57,7 +57,6 @@
     <string name="add_pair_step_numbered">%1$d · %2$s</string>
     <string name="add_pair_step_change">Step %1$d, %2$s: %3$s. Change</string>
     <string name="add_pair_step_current">Step %1$d, %2$s: %3$s</string>
-    <string name="add_pair_search_hint">Code or name</string>
     <string name="add_pair_matches">Matches · %1$d</string>
     <string name="add_pair_search_note">Search runs over the code and the name. The list works without a network.</string>
     <string name="add_pair_next">Next</string>

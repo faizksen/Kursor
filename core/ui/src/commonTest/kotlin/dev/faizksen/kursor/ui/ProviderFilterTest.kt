@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist.addpair
+package dev.faizksen.kursor.ui
 
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.Provider

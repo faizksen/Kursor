@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="converter_title">Converter</string>
+    <string name="converter_given">I give</string>
+    <string name="converter_taken">I get</string>
+    <string name="converter_swap">Swap</string>
+    <string name="converter_rate">1 %1$s = %2$s %3$s</string>
+    <string name="converter_rate_source">%1$s · %2$s · rate of %3$s</string>
+    <string name="converter_rate_cross">Crossed through %1$s · %2$s · rate of %3$s</string>
+    <string name="converter_issuers_pair">%1$s and %2$s</string>
+    <string name="converter_change_issuer">Change</string>
+    <string name="converter_cross_title">No issuer publishes this pair directly</string>
+    <string name="converter_cross_note">Counted through %1$s, your base currency.</string>
+    <string name="converter_rate_missing">No rate found for this pair</string>
+    <string name="converter_rate_missing_note">No issuer has a direct rate, nor a pair of legs to cross through.</string>
+    <string name="converter_searching">Looking for a rate</string>
+    <string name="converter_track">Watch %1$s / %2$s</string>
+    <string name="converter_tracked">%1$s / %2$s is on the list</string>
+    <string name="converter_tracked_open">· open</string>
+    <string name="converter_issuer_sheet_title">Rate source</string>
+    <string name="converter_issuer_sheet_title_all">Rate source · all %1$d</string>
+    <string name="converter_issuer_sheet_note">Who publishes %1$s / %2$s. The choice holds in the converter only, until the pair goes on the list.</string>
+    <string name="converter_issuer_show_all">Show all (%1$d)</string>
+    <string name="converter_issuer_collapse">Collapse</string>
+    <string name="converter_issuer_recommended">recommended</string>
+    <string name="converter_issuer_none">No issuer publishes this pair</string>
+    <string name="converter_currency_sheet_given">What you give</string>
+    <string name="converter_currency_sheet_taken">What you get</string>
+    <string name="converter_nothing_found">Nothing matches “%1$s”</string>
+    <string name="converter_catalogue_too_old">The currency list is out of date. Go online to refresh it.</string>
+</resources>

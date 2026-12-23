@@ -55,6 +55,22 @@ object KursorDimens {
     val metaCardPaddingVertical = 4.dp
     val metaRowPaddingVertical = 10.dp
     val metaRowSpacing = 12.dp
+
+    val fieldPaddingVertical = 12.dp
+    val fieldPaddingHorizontal = 16.dp
+    val fieldLabelSpacing = 6.dp
+    val fieldValueSpacing = 12.dp
+    val fieldBorderWidth = 2.dp
+    val currencyChipMinHeight = 40.dp
+    val quickAmountPaddingHorizontal = 14.dp
+    val quickAmountPaddingVertical = 8.dp
+    val swapButtonSize = 48.dp
+    val actionButtonHeight = 48.dp
+    val actionButtonIcon = 20.dp
+    val actionMarkIcon = 16.dp
+    val sheetRowPaddingVertical = 12.dp
+    val radioSize = 20.dp
+    val radioDotSize = 10.dp
 }
 
 object KursorRadius {

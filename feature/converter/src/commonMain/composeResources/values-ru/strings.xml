@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="converter_title">Конвертер</string>
+    <string name="converter_given">Отдаю</string>
+    <string name="converter_taken">Получаю</string>
+    <string name="converter_swap">Поменять местами</string>
+    <string name="converter_rate">1 %1$s = %2$s %3$s</string>
+    <string name="converter_rate_source">%1$s · %2$s · курс на %3$s</string>
+    <string name="converter_rate_cross">Кросс через %1$s · %2$s · курс на %3$s</string>
+    <string name="converter_issuers_pair">%1$s и %2$s</string>
+    <string name="converter_change_issuer">Сменить</string>
+    <string name="converter_cross_title">Прямой пары нет ни у одного эмитента</string>
+    <string name="converter_cross_note">Курс посчитан через %1$s, вашу базовую валюту.</string>
+    <string name="converter_rate_missing">Курс для этой пары не нашёлся</string>
+    <string name="converter_rate_missing_note">Ни у одного эмитента нет ни прямого курса, ни пары плеч, чтобы посчитать кросс.</string>
+    <string name="converter_searching">Ищу курс</string>
+    <string name="converter_track">Отслеживать %1$s / %2$s</string>
+    <string name="converter_tracked">%1$s / %2$s уже в курсах</string>
+    <string name="converter_tracked_open">· открыть</string>
+    <string name="converter_issuer_sheet_title">Источник курса</string>
+    <string name="converter_issuer_sheet_title_all">Источник курса · все %1$d</string>
+    <string name="converter_issuer_sheet_note">Кто публикует %1$s / %2$s. Выбор действует только в конвертере, пока пару не добавили в курсы.</string>
+    <string name="converter_issuer_show_all">Показать все (%1$d)</string>
+    <string name="converter_issuer_collapse">Свернуть</string>
+    <string name="converter_issuer_recommended">рекомендуем</string>
+    <string name="converter_issuer_none">Эту пару не публикует ни один эмитент</string>
+    <string name="converter_currency_sheet_given">Что отдаёте</string>
+    <string name="converter_currency_sheet_taken">Что получаете</string>
+    <string name="converter_nothing_found">По запросу «%1$s» ничего не нашлось</string>
+    <string name="converter_catalogue_too_old">Список валют устарел. Подключитесь к сети, чтобы обновить его.</string>
+</resources>
