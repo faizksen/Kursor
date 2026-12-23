@@ -330,6 +330,17 @@ class RatesRepositoryImplTest {
         assertEquals(CurrencyPair(CurrencyCode(EUR), CurrencyCode(PLN)), snapshot.rates.single().pair)
     }
 
+    @Test
+    fun forgettingTheRatesLeavesTheWatchlistAlone() = runTest {
+        watchedPairsDao.insertAtEnd(EUR, PLN, NBP, 1_000L)
+        ratesDao.upsertAll(listOf(rate(date = DATE, provider = NBP, value = "4.10")))
+
+        repository(emptyMap()).forgetRates()
+
+        assertEquals(emptyList(), ratesDao.twoLatestPerPair())
+        assertEquals(1, watchedPairsDao.getAll().size)
+    }
+
     private fun rate(date: String, provider: String, value: String) = RateEntity(
         base = EUR,
         quote = PLN,

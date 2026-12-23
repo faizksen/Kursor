@@ -8,7 +8,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.ui.KursorApp
 import dev.faizksen.kursor.ui.MainViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -26,12 +25,10 @@ class MainActivity : ComponentActivity() {
         viewModel.scheduleSync()
         viewModel.refreshCatalogue()
         setContent {
-            KursorTheme {
-                KursorApp(
-                    openPairId = openPairId,
-                    onPairOpened = { openPairId = null },
-                )
-            }
+            KursorApp(
+                openPairId = openPairId,
+                onPairOpened = { openPairId = null },
+            )
         }
     }
 

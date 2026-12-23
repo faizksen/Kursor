@@ -12,6 +12,7 @@ kotlin {
         commonMain.dependencies {
             api(project(":core:model"))
             implementation(project(":core:data"))
+            implementation(project(":core:datastore"))
 
             api(libs.kotlinx.coroutines.core)
 

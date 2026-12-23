@@ -67,6 +67,8 @@ class ObserveWatchlistUseCaseTest {
             to: LocalDate,
         ): SyncReport = SyncReport(attempts = emptyList())
 
+        override suspend fun forgetRates() = error("not used")
+
         override suspend fun pruneHistoryBefore(date: LocalDate) = Unit
 
         override suspend fun peekRate(

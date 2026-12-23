@@ -6,6 +6,7 @@ import dev.faizksen.kursor.domain.PickableCurrencies
 import dev.faizksen.kursor.domain.ProviderCandidates
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
+import dev.faizksen.kursor.model.AppSettings
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.CurrencyType
 import dev.faizksen.kursor.model.Provider
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -269,6 +271,7 @@ class ConverterViewModelTest {
             added = pair to provider
             AddPairOutcome.ADDED
         },
+        observeSettings = { flowOf(AppSettings.Default) },
     )
 
     private fun rate(pair: CurrencyPair, value: String) = ConversionRate(

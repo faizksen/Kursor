@@ -2,12 +2,14 @@ package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.data.CatalogueRepository
 import dev.faizksen.kursor.data.RatesRepository
+import dev.faizksen.kursor.datastore.SettingsStore
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.model.SourceId
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 
 data class ConversionRate(
@@ -31,6 +33,7 @@ fun interface ConversionRateUseCase {
 internal class ConversionRateUseCaseImpl(
     private val ratesRepository: RatesRepository,
     private val catalogueRepository: CatalogueRepository,
+    private val settingsStore: SettingsStore,
 ): ConversionRateUseCase {
 
     override suspend fun invoke(pair: CurrencyPair, provider: ProviderKey?): ConversionRate? {
@@ -83,7 +86,7 @@ internal class ConversionRateUseCaseImpl(
     }
 
     private suspend fun pivotsFor(pair: CurrencyPair): List<CurrencyCode> = buildList {
-        add(DefaultPivot)
+        add(settingsStore.settings.first().baseCurrency)
         addAll(pivotsServing(pair.base))
         addAll(pivotsServing(pair.quote))
     }
@@ -96,5 +99,3 @@ internal class ConversionRateUseCaseImpl(
 
     private data class Leg(val value: Rate, val date: LocalDate, val issuer: Provider)
 }
-
-private val DefaultPivot = CurrencyCode("EUR")

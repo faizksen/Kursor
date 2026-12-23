@@ -18,6 +18,7 @@ import dev.faizksen.kursor.alerts.navigation.alertsScreen
 import dev.faizksen.kursor.converter.navigation.converterScreen
 import dev.faizksen.kursor.settings.navigation.SettingsRoute
 import dev.faizksen.kursor.settings.navigation.navigateToRunDetail
+import dev.faizksen.kursor.settings.navigation.settingsScreen
 import dev.faizksen.kursor.settings.navigation.navigateToSyncStatus
 import dev.faizksen.kursor.settings.navigation.runDetailScreen
 import dev.faizksen.kursor.settings.navigation.syncStatusScreen
@@ -65,7 +66,7 @@ fun KursorNavHost(
         runDetailScreen(onBackClick = appState.navController::popBackStack)
         converterScreen()
         alertsScreen()
-        composable<SettingsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_more)) }
+        settingsScreen()
     }
 }
 

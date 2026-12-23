@@ -143,4 +143,7 @@ interface RatesDao {
     """
     )
     suspend fun deleteRatesOlderThan(from: String)
+
+    @Query("DELETE FROM rate")
+    suspend fun deleteAllRates()
 }

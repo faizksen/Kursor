@@ -48,6 +48,8 @@ class SyncMissingRatesUseCaseTest {
             to: LocalDate,
         ): SyncReport = SyncReport(attempts = emptyList())
 
+        override suspend fun forgetRates() = error("not used")
+
         override suspend fun pruneHistoryBefore(date: LocalDate) = Unit
 
         override suspend fun peekRate(
@@ -60,7 +62,7 @@ class SyncMissingRatesUseCaseTest {
     }
 
     private val syncScheduler = object : SyncScheduler {
-        override fun schedulePeriodicSync() = error("not used")
+        override fun schedulePeriodicSync(plan: SyncPlan) = error("not used")
 
         override fun requestImmediateSync() {
             immediateSyncCalls++

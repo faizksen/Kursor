@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import dev.faizksen.kursor.domain.AddWatchedPairUseCase
 import dev.faizksen.kursor.domain.ConversionRate
 import dev.faizksen.kursor.domain.ConversionRateUseCase
+import dev.faizksen.kursor.domain.ObserveSettingsUseCase
 import dev.faizksen.kursor.domain.ObserveWatchlistUseCase
 import dev.faizksen.kursor.domain.PickableCurrenciesUseCase
 import dev.faizksen.kursor.domain.ProviderCandidates
@@ -30,6 +31,7 @@ class ConverterViewModel(
     private val conversionRate: ConversionRateUseCase,
     private val observeWatchlist: ObserveWatchlistUseCase,
     private val addWatchedPair: AddWatchedPairUseCase,
+    private val observeSettings: ObserveSettingsUseCase,
 ): BaseMviViewModel<ConverterUiState, ConverterUiAction, Nothing>(
     ConverterUiState.Loading
 ) {
@@ -230,9 +232,11 @@ class ConverterViewModel(
 
         if (watched != null) return watched.displayedPair()
 
-        val fallback = CurrencyPair(base = DefaultBase, quote = DefaultQuote)
+        val preferred = observeSettings().first().baseCurrency
+        val base = if (preferred == DefaultQuote) DefaultBase else preferred
+        val fallback = CurrencyPair(base = base, quote = DefaultQuote)
 
-        return if (known.containsAll(listOf(DefaultBase, DefaultQuote))) {
+        return if (known.containsAll(listOf(base, DefaultQuote))) {
             fallback
         } else {
             known.take(2)

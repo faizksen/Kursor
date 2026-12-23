@@ -3,6 +3,8 @@ package dev.faizksen.kursor.sync
 import androidx.work.Data
 import androidx.work.NetworkType
 import androidx.work.workDataOf
+import dev.faizksen.kursor.domain.SyncPlan
+import dev.faizksen.kursor.model.AppSettings
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.SyncTrigger
@@ -57,7 +59,13 @@ class PairSyncRequestTest {
     fun aSyncWithoutAPairRefreshesEverything() {
         assertNull(Data.EMPTY.syncPair())
         assertNull(immediateSyncRequest().workSpec.input.syncPair())
-        assertNull(periodicSyncRequest().workSpec.input.syncPair())
+        assertNull(periodicSyncRequest(
+            SyncPlan(
+                interval = AppSettings.Default.syncInterval,
+                wifiOnly = AppSettings.Default.wifiOnly,
+                sparesBattery = AppSettings.Default.sparesBattery,
+            )
+        ).workSpec.input.syncPair())
     }
 
     @Test

@@ -124,6 +124,8 @@ private fun Wide(snapshot: WidgetSnapshot) {
             RefreshButton()
         }
 
+        Spacer(modifier = GlanceModifier.size(HeaderGap))
+
         if (snapshot.rates.isEmpty()) {
             Spacer(modifier = GlanceModifier.size(RowSpacing))
             Text(
@@ -222,4 +224,5 @@ private val HairlineHeight = 1.dp
 private val RefreshSize = 40.dp
 private val RefreshPadding = 9.dp
 private val DeltaGap = 8.dp
+private val HeaderGap = 10.dp
 

@@ -10,6 +10,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:common"))
+            api(project(":core:model"))
 
             implementation(project.dependencies.platform(libs.koin.bom))
             api(libs.koin.core)

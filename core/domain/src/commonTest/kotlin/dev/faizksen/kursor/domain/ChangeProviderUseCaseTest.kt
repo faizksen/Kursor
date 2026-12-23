@@ -52,7 +52,7 @@ class ChangeProviderUseCaseTest {
     }
 
     private val syncScheduler = object : SyncScheduler {
-        override fun schedulePeriodicSync() = Unit
+        override fun schedulePeriodicSync(plan: SyncPlan) = Unit
 
         override fun requestImmediateSync() = Unit
 

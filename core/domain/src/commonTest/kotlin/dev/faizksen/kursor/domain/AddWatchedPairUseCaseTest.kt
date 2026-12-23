@@ -50,7 +50,7 @@ class AddWatchedPairUseCaseTest {
     }
 
     private val syncScheduler = object : SyncScheduler {
-        override fun schedulePeriodicSync() = error("not used")
+        override fun schedulePeriodicSync(plan: SyncPlan) = error("not used")
 
         override fun requestImmediateSync() {
             immediateSyncCalls++

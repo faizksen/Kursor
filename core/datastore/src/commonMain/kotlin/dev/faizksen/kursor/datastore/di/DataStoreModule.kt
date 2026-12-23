@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.Preferences
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import dev.faizksen.kursor.datastore.DataStoreSettingsStore
+import dev.faizksen.kursor.datastore.SettingsStore
 import okio.Path.Companion.toPath
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -14,6 +16,8 @@ expect val platformDataStoreModule: Module
 
 val dataStoreModule = module {
     includes(platformDataStoreModule)
+
+    single<SettingsStore> { DataStoreSettingsStore(get()) }
 }
 
 internal fun kursorPreferences(

@@ -61,4 +61,33 @@
     <string name="run_detail_answered">Ответил</string>
     <string name="run_detail_empty">Молчит</string>
     <string name="run_detail_failed">Сбой</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_section_currency">Валюта</string>
+    <string name="settings_base_currency">Базовая валюта</string>
+    <string name="settings_base_currency_hint">Для кросс-курсов в конвертере и новых пар</string>
+    <string name="settings_section_sync">Обновление</string>
+    <string name="settings_interval">Интервал обновления</string>
+    <string name="settings_interval_hint">Frankfurter публикует курсы раз в сутки, чаще спрашивать бессмысленно</string>
+    <string name="settings_interval_hours">%1$d ч</string>
+    <string name="settings_wifi_only">Только по Wi-Fi</string>
+    <string name="settings_spares_battery">Не обновлять при низком заряде</string>
+    <string name="settings_section_data">Данные и вид</string>
+    <string name="settings_history_depth">Хранить историю</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_forget">Очистить кэш</string>
+    <string name="settings_forget_hint">Курсы и история загрузятся заново</string>
+    <string name="settings_forget_action">Очистить</string>
+    <string name="settings_forget_question">Очистить кэш?</string>
+    <string name="settings_forget_explained">Все сохранённые курсы и история будут удалены, а затем загружены заново.</string>
+    <string name="settings_cancel">Отмена</string>
+    <string name="settings_nothing_found">Ничего не нашлось</string>
+    <plurals name="settings_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
 </resources>

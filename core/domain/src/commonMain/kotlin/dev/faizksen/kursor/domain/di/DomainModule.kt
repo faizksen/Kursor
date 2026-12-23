@@ -1,6 +1,7 @@
 package dev.faizksen.kursor.domain.di
 
 import dev.faizksen.kursor.data.di.dataModule
+import dev.faizksen.kursor.datastore.di.dataStoreModule
 import dev.faizksen.kursor.domain.AddWatchedPairUseCase
 import dev.faizksen.kursor.domain.CheckAlertsUseCase
 import dev.faizksen.kursor.domain.CheckAlertsUseCaseImpl
@@ -54,7 +55,23 @@ import dev.faizksen.kursor.domain.ProviderCandidatesUseCaseImpl
 import dev.faizksen.kursor.domain.PickableCurrenciesUseCase
 import dev.faizksen.kursor.domain.PickableCurrenciesUseCaseImpl
 import dev.faizksen.kursor.domain.PruneHistoryUseCase
+import dev.faizksen.kursor.domain.ForgetRatesUseCase
+import dev.faizksen.kursor.domain.ForgetRatesUseCaseImpl
+import dev.faizksen.kursor.domain.ObserveSettingsUseCase
+import dev.faizksen.kursor.domain.ObserveSettingsUseCaseImpl
 import dev.faizksen.kursor.domain.PruneHistoryUseCaseImpl
+import dev.faizksen.kursor.domain.SetBaseCurrencyUseCase
+import dev.faizksen.kursor.domain.SetBaseCurrencyUseCaseImpl
+import dev.faizksen.kursor.domain.SetHistoryDepthUseCase
+import dev.faizksen.kursor.domain.SetHistoryDepthUseCaseImpl
+import dev.faizksen.kursor.domain.SetSparesBatteryUseCase
+import dev.faizksen.kursor.domain.SetSparesBatteryUseCaseImpl
+import dev.faizksen.kursor.domain.SetSyncIntervalUseCase
+import dev.faizksen.kursor.domain.SetSyncIntervalUseCaseImpl
+import dev.faizksen.kursor.domain.SetThemeUseCase
+import dev.faizksen.kursor.domain.SetThemeUseCaseImpl
+import dev.faizksen.kursor.domain.SetWifiOnlyUseCase
+import dev.faizksen.kursor.domain.SetWifiOnlyUseCaseImpl
 import dev.faizksen.kursor.domain.PruneSyncLogUseCase
 import dev.faizksen.kursor.domain.PruneSyncLogUseCaseImpl
 import dev.faizksen.kursor.domain.RecordSyncRunUseCase
@@ -81,7 +98,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val domainModule = module {
-    includes(dataModule)
+    includes(dataModule, dataStoreModule)
 
     factoryOf(::ObserveWatchlistUseCaseImpl) bind ObserveWatchlistUseCase::class
     factoryOf(::ObserveSyncStateUseCaseImpl) bind ObserveSyncStateUseCase::class
@@ -109,6 +126,15 @@ val domainModule = module {
     factoryOf(::PruneSyncLogUseCaseImpl) bind PruneSyncLogUseCase::class
 
     factoryOf(::PruneHistoryUseCaseImpl) bind PruneHistoryUseCase::class
+
+    factoryOf(::ObserveSettingsUseCaseImpl) bind ObserveSettingsUseCase::class
+    factoryOf(::SetBaseCurrencyUseCaseImpl) bind SetBaseCurrencyUseCase::class
+    factoryOf(::SetSyncIntervalUseCaseImpl) bind SetSyncIntervalUseCase::class
+    factoryOf(::SetWifiOnlyUseCaseImpl) bind SetWifiOnlyUseCase::class
+    factoryOf(::SetSparesBatteryUseCaseImpl) bind SetSparesBatteryUseCase::class
+    factoryOf(::SetHistoryDepthUseCaseImpl) bind SetHistoryDepthUseCase::class
+    factoryOf(::SetThemeUseCaseImpl) bind SetThemeUseCase::class
+    factoryOf(::ForgetRatesUseCaseImpl) bind ForgetRatesUseCase::class
     factoryOf(::ProviderCandidatesUseCaseImpl) bind ProviderCandidatesUseCase::class
     factoryOf(::ConversionRateUseCaseImpl) bind ConversionRateUseCase::class
     factoryOf(::PickableCurrenciesUseCaseImpl) bind PickableCurrenciesUseCase::class

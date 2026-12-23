@@ -59,4 +59,31 @@
     <string name="run_detail_answered">Answered</string>
     <string name="run_detail_empty">Silent</string>
     <string name="run_detail_failed">Failed</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_currency">Currency</string>
+    <string name="settings_base_currency">Base currency</string>
+    <string name="settings_base_currency_hint">For cross rates in the converter and for new pairs</string>
+    <string name="settings_section_sync">Updates</string>
+    <string name="settings_interval">Update interval</string>
+    <string name="settings_interval_hint">Frankfurter publishes rates once a day, asking more often buys nothing</string>
+    <string name="settings_interval_hours">%1$d h</string>
+    <string name="settings_wifi_only">Wi-Fi only</string>
+    <string name="settings_spares_battery">Hold off on low battery</string>
+    <string name="settings_section_data">Data and looks</string>
+    <string name="settings_history_depth">Keep history</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_forget">Clear the cache</string>
+    <string name="settings_forget_hint">Rates and history will load again</string>
+    <string name="settings_forget_action">Clear</string>
+    <string name="settings_forget_question">Clear the cache?</string>
+    <string name="settings_forget_explained">Every stored rate and the history will be removed, then loaded again.</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_nothing_found">Nothing found</string>
+    <plurals name="settings_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>

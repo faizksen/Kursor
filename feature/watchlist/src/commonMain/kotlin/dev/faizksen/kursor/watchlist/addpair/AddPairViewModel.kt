@@ -3,20 +3,24 @@ package dev.faizksen.kursor.watchlist.addpair
 import androidx.lifecycle.viewModelScope
 import dev.faizksen.kursor.domain.AddPairOutcome
 import dev.faizksen.kursor.domain.AddWatchedPairUseCase
+import dev.faizksen.kursor.domain.ObserveSettingsUseCase
 import dev.faizksen.kursor.domain.PickableCurrenciesUseCase
 import dev.faizksen.kursor.domain.ProviderCandidates
 import dev.faizksen.kursor.domain.ProviderCandidatesUseCase
+import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.ui.BaseMviViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class AddPairViewModel(
     private val pickableCurrencies: PickableCurrenciesUseCase,
     private val providerCandidates: ProviderCandidatesUseCase,
     private val addWatchedPair: AddWatchedPairUseCase,
+    private val observeSettings: ObserveSettingsUseCase,
 ): BaseMviViewModel<AddPairUiState, AddPairUiAction, AddPairUiEffect>(AddPairUiState.Loading) {
 
     private var candidates: ProviderCandidates = ProviderCandidates(emptyList(), emptyList())
@@ -24,6 +28,7 @@ class AddPairViewModel(
     init {
         viewModelScope.launch {
             val pickable = pickableCurrencies()
+            val preferred = observeSettings().first().baseCurrency
 
             updateState {
                 if (pickable.tooOldToPick) {
@@ -32,7 +37,7 @@ class AddPairViewModel(
                     AddPairUiState.Picking(
                         step = AddPairStep.BASE,
                         query = "",
-                        currencies = pickable.currencies,
+                        currencies = pickable.currencies.preferring(preferred),
                         base = null,
                         quote = null,
                         providers = emptyList(),
@@ -222,4 +227,10 @@ class AddPairViewModel(
 
         return toMutableList().apply { add(0, removeAt(index)) }
     }
+}
+
+private fun List<Currency>.preferring(code: CurrencyCode): List<Currency> {
+    val preferred = firstOrNull { currency -> currency.code == code } ?: return this
+
+    return listOf(preferred) + (this - preferred)
 }

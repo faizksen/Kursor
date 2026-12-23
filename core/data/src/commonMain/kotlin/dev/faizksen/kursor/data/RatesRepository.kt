@@ -53,6 +53,8 @@ interface RatesRepository {
         to: LocalDate,
     ): SyncReport
     suspend fun pruneHistoryBefore(date: LocalDate)
+
+    suspend fun forgetRates()
     suspend fun peekRate(
         sourceId: SourceId,
         pair: CurrencyPair,
@@ -203,6 +205,10 @@ internal class RatesRepositoryImpl(
         } catch (e: Throwable) {
             null
         }
+    }
+
+    override suspend fun forgetRates() {
+        ratesDao.deleteAllRates()
     }
 
     override suspend fun pruneHistoryBefore(date: LocalDate) {

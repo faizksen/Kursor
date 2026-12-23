@@ -67,6 +67,8 @@ class ConversionRateUseCaseTest {
             to: LocalDate,
         ): SyncReport = error("not used")
 
+        override suspend fun forgetRates() = error("not used")
+
         override suspend fun pruneHistoryBefore(date: LocalDate) = error("not used")
 
         override suspend fun peekRate(
@@ -81,9 +83,12 @@ class ConversionRateUseCaseTest {
         override suspend fun widgetSnapshot(limit: Int): WidgetSnapshot = error("not used")
     }
 
+    private val settingsStore = FakeSettingsStore()
+
     private val conversionRate: ConversionRateUseCase = ConversionRateUseCaseImpl(
         ratesRepository = ratesRepository,
         catalogueRepository = catalogueRepository,
+        settingsStore = settingsStore,
     )
 
     @Test

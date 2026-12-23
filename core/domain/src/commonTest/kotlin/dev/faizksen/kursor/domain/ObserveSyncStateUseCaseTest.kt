@@ -20,7 +20,7 @@ class ObserveSyncStateUseCaseTest {
     private var requestedTrigger: SyncTrigger? = null
 
     private val syncScheduler = object : SyncScheduler {
-        override fun schedulePeriodicSync() = error("not used")
+        override fun schedulePeriodicSync(plan: SyncPlan) = error("not used")
 
         override fun requestImmediateSync() = error("not used")
 

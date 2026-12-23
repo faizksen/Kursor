@@ -71,6 +71,8 @@ class ObservePairDetailUseCaseTest {
             to: LocalDate,
         ): SyncReport = error("not used")
 
+        override suspend fun forgetRates() = error("not used")
+
         override suspend fun pruneHistoryBefore(date: LocalDate) = error("not used")
 
         override suspend fun peekRate(

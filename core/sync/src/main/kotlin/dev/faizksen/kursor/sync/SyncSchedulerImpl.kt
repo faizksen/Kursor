@@ -12,6 +12,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import dev.faizksen.kursor.domain.SyncPlan
 import dev.faizksen.kursor.domain.SyncScheduler
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.ProviderKey
@@ -34,11 +35,11 @@ class SyncSchedulerImpl(
         private const val ALERT_CHECK_NAME = "alert_check"
     }
 
-    override fun schedulePeriodicSync() {
+    override fun schedulePeriodicSync(plan: SyncPlan) {
         workManager.enqueueUniquePeriodicWork(
             FIAT_PERIODIC_SYNC_NAME,
             ExistingPeriodicWorkPolicy.UPDATE,
-            periodicSyncRequest(),
+            periodicSyncRequest(plan),
         )
     }
 
@@ -85,15 +86,18 @@ class SyncSchedulerImpl(
     }
 }
 
-internal fun periodicSyncRequest(): PeriodicWorkRequest =
+internal fun periodicSyncRequest(plan: SyncPlan): PeriodicWorkRequest =
     PeriodicWorkRequestBuilder<FiatRatesSyncWorker>(
-        repeatInterval = SYNC_INTERVAL_HOURS, repeatIntervalTimeUnit = TimeUnit.HOURS,
+        repeatInterval = plan.interval.hours.toLong(), repeatIntervalTimeUnit = TimeUnit.HOURS,
         flexTimeInterval = SYNC_FLEX_HOURS, flexTimeIntervalUnit = TimeUnit.HOURS,
     ).setInputData(
         triggerData(SyncTrigger.Periodic)
     ).setConstraints(
         Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.NOT_ROAMING)
+            .setRequiredNetworkType(
+                if (plan.wifiOnly) NetworkType.UNMETERED else NetworkType.NOT_ROAMING
+            )
+            .setRequiresBatteryNotLow(plan.sparesBattery)
             .build()
     ).setBackoffCriteria(
         backoffPolicy = BackoffPolicy.EXPONENTIAL,
@@ -165,7 +169,6 @@ internal const val FIAT_PAIR_SYNC_PREFIX = "fiat_rates_pair_sync_"
 private fun triggerData(trigger: SyncTrigger) =
     workDataOf(FiatRatesSyncWorker.KEY_TRIGGER to trigger.name)
 
-internal const val SYNC_INTERVAL_HOURS = 6L
 internal const val SYNC_FLEX_HOURS = 1L
 internal const val SYNC_BACKOFF_SECONDS = 30L
 

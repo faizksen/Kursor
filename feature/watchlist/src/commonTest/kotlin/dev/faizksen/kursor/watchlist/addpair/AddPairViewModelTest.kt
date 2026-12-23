@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import dev.faizksen.kursor.domain.AddPairOutcome
 import dev.faizksen.kursor.domain.PickableCurrencies
 import dev.faizksen.kursor.domain.ProviderCandidates
+import dev.faizksen.kursor.model.AppSettings
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
@@ -13,6 +14,7 @@ import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.PublishCadence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -37,6 +39,7 @@ class AddPairViewModelTest {
     private var addedPair: CurrencyPair? = null
     private var addedProvider: ProviderKey? = null
     private var askedFor: CurrencyPair? = null
+    private var settings = AppSettings.Default
 
     @BeforeTest
     fun setUp() {
@@ -59,6 +62,7 @@ class AddPairViewModelTest {
             addedProvider = provider
             outcome
         },
+        observeSettings = { flowOf(settings) },
     )
 
     @Test
