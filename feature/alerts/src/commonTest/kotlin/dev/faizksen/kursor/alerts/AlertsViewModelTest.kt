@@ -83,7 +83,13 @@ class AlertsViewModelTest {
     private fun AlertsViewModel.state(): AlertsUiState.Listing =
         screenState.value as AlertsUiState.Listing
 
-    private fun watched(id: Long, pair: CurrencyPair, provider: ProviderKey, rate: String?) =
+    private fun watched(
+        id: Long,
+        pair: CurrencyPair,
+        provider: ProviderKey,
+        rate: String?,
+        inverted: Boolean = false,
+    ) =
         WatchedPairWithRate(
             watchedPair = WatchedPair(
                 id = id,
@@ -91,6 +97,7 @@ class AlertsViewModelTest {
                 provider = provider,
                 position = 0,
                 addedAt = Noon,
+                inverted = inverted,
             ),
             rate = rate?.let { text ->
                 RatePoint(
@@ -260,5 +267,61 @@ class AlertsViewModelTest {
             checkNotNull(Rate.parse("4.3001")),
             checkNotNull(viewModel.state().draft).currentRate,
         )
+    }
+
+    @Test
+    fun `a flipped pair is shown the way the watchlist shows it`() = runTest {
+        watchlist.value = listOf(
+            watched(1, CurrencyPair(EUR, PLN), NBP, "4.0", inverted = true),
+        )
+        rules.value = listOf(rule(id = 5, threshold = "4.0"))
+
+        val viewModel = listing()
+        val row = viewModel.state().rules.single()
+
+        assertEquals(CurrencyPair(PLN, EUR), row.pair)
+        assertEquals(AlertDirection.BELOW, row.direction)
+        assertEquals(checkNotNull(Rate.parse("0.25")), row.threshold)
+    }
+
+    @Test
+    fun `a threshold typed on a flipped pair is stored the stored way`() = runTest {
+        watchlist.value = listOf(
+            watched(1, CurrencyPair(EUR, PLN), NBP, "4.0", inverted = true),
+        )
+
+        val viewModel = listing()
+        viewModel.obtainAction(AlertsUiAction.NewRuleClicked)
+
+        val draft = checkNotNull(viewModel.state().draft)
+
+        assertEquals(CurrencyPair(PLN, EUR), draft.pair)
+        assertEquals("0.25", draft.threshold)
+
+        viewModel.obtainAction(AlertsUiAction.ThresholdTyped("0.2"))
+        viewModel.obtainAction(AlertsUiAction.SaveClicked)
+        runCurrent()
+
+        val saved = saved.single()
+
+        assertEquals(AlertDirection.BELOW, saved.direction)
+        assertEquals(checkNotNull(Rate.parse("5.0")), saved.threshold)
+    }
+
+    @Test
+    fun `a flipped rule opens with what it shows`() = runTest {
+        watchlist.value = listOf(
+            watched(1, CurrencyPair(EUR, PLN), NBP, "4.0", inverted = true),
+        )
+        rules.value = listOf(rule(id = 5, threshold = "5.0", direction = AlertDirection.BELOW))
+
+        val viewModel = listing()
+        viewModel.obtainAction(AlertsUiAction.RuleClicked(5))
+
+        val draft = checkNotNull(viewModel.state().draft)
+
+        assertEquals("0.2", draft.threshold)
+        assertEquals(AlertDirection.ABOVE, draft.direction)
+        assertEquals(checkNotNull(Rate.parse("0.25")), draft.currentRate)
     }
 }

@@ -1,19 +1,39 @@
 package dev.faizksen.kursor.alerts
 
 import dev.faizksen.kursor.model.AlertDirection
-import dev.faizksen.kursor.model.AlertFire
-import dev.faizksen.kursor.model.AlertRule
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.ui.UiAction
 import dev.faizksen.kursor.ui.UiState
+import kotlin.time.Instant
 
 data class WatchedChoice(
     val id: Long,
     val pair: CurrencyPair,
     val provider: ProviderKey?,
     val rate: Rate?,
+    val inverted: Boolean,
+)
+
+data class AlertRow(
+    val id: Long,
+    val watchedPairId: Long,
+    val pair: CurrencyPair,
+    val provider: ProviderKey,
+    val direction: AlertDirection,
+    val threshold: Rate,
+    val enabled: Boolean,
+    val pauseAfterFire: Boolean,
+)
+
+data class FireRow(
+    val id: Long,
+    val pair: CurrencyPair,
+    val direction: AlertDirection,
+    val threshold: Rate,
+    val value: Rate,
+    val firedAt: Instant,
 )
 
 data class AlertDraft(
@@ -21,6 +41,7 @@ data class AlertDraft(
     val watchedPairId: Long,
     val pair: CurrencyPair,
     val provider: ProviderKey?,
+    val inverted: Boolean,
     val currentRate: Rate?,
     val direction: AlertDirection,
     val threshold: String,
@@ -37,8 +58,8 @@ sealed interface AlertsUiState : UiState {
     data object NothingWatched : AlertsUiState
 
     data class Listing(
-        val rules: List<AlertRule>,
-        val fires: List<AlertFire>,
+        val rules: List<AlertRow>,
+        val fires: List<FireRow>,
         val choices: List<WatchedChoice>,
         val draft: AlertDraft?,
     ) : AlertsUiState
@@ -56,4 +77,9 @@ sealed interface AlertsUiAction : UiAction {
     data class ThresholdTyped(val text: String) : AlertsUiAction
     data class PauseToggled(val pause: Boolean) : AlertsUiAction
     data object SaveClicked : AlertsUiAction
+}
+
+internal fun AlertDirection.flipped(): AlertDirection = when (this) {
+    AlertDirection.ABOVE -> AlertDirection.BELOW
+    AlertDirection.BELOW -> AlertDirection.ABOVE
 }

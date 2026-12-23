@@ -10,9 +10,12 @@ import dev.faizksen.kursor.domain.SetAlertEnabledUseCase
 import dev.faizksen.kursor.model.AlertDirection
 import dev.faizksen.kursor.model.AlertFire
 import dev.faizksen.kursor.model.AlertRule
+import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.model.canonicalDecimal
 import dev.faizksen.kursor.ui.BaseMviViewModel
+import dev.faizksen.kursor.ui.displayedPair
+import dev.faizksen.kursor.ui.displayedValue
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -36,9 +39,10 @@ class AlertsViewModel(
             val choices = watchlist.map { watched ->
                 WatchedChoice(
                     id = watched.watchedPair.id,
-                    pair = watched.watchedPair.pair,
+                    pair = watched.watchedPair.displayedPair(),
                     provider = watched.watchedPair.provider,
-                    rate = watched.rate?.value,
+                    rate = watched.displayedValue(),
+                    inverted = watched.watchedPair.inverted,
                 )
             }
 
@@ -58,10 +62,15 @@ class AlertsViewModel(
             return
         }
 
+        val flipped = rules
+            .filter { rule -> choices.flips(rule.watchedPairId) }
+            .map { rule -> rule.id }
+            .toSet()
+
         updateState {
             AlertsUiState.Listing(
-                rules = rules,
-                fires = fires,
+                rules = rules.map { rule -> rule.toRow(choices.flips(rule.watchedPairId)) },
+                fires = fires.map { fire -> fire.toRow(fire.ruleId in flipped) },
                 choices = choices,
                 draft = (this as? AlertsUiState.Listing)?.draft?.refreshed(choices),
             )
@@ -73,9 +82,10 @@ class AlertsViewModel(
             AlertsUiAction.NewRuleClicked -> listing { copy(draft = newDraft()) }
 
             is AlertsUiAction.RuleClicked -> listing {
-                val rule = rules.firstOrNull { rule -> rule.id == action.id } ?: return@listing this
+                val row = rules.firstOrNull { row -> row.id == action.id } ?: return@listing this
+                val choice = choices.firstOrNull { choice -> choice.id == row.watchedPairId }
 
-                copy(draft = rule.toDraft())
+                copy(draft = row.toDraft(choice))
             }
 
             is AlertsUiAction.RuleToggled -> viewModelScope.launch {
@@ -93,6 +103,7 @@ class AlertsViewModel(
                     watchedPairId = choice.id,
                     pair = choice.pair,
                     provider = choice.provider,
+                    inverted = choice.inverted,
                     currentRate = choice.rate,
                     pickingPair = false,
                 )
@@ -118,9 +129,12 @@ class AlertsViewModel(
 
     private fun save() {
         val draft = draftValue() ?: return
-        val threshold = Rate.parse(canonicalDecimal(draft.threshold)) ?: return
+        val typed = Rate.parse(canonicalDecimal(draft.threshold)) ?: return
 
-        if (threshold.units <= 0) return
+        if (typed.units <= 0) return
+
+        val threshold = if (draft.inverted) typed.inverted() ?: return else typed
+        val direction = if (draft.inverted) draft.direction.flipped() else draft.direction
 
         listing { copy(draft = null) }
 
@@ -128,7 +142,7 @@ class AlertsViewModel(
             saveAlertRule(
                 id = draft.ruleId,
                 watchedPairId = draft.watchedPairId,
-                direction = draft.direction,
+                direction = direction,
                 threshold = threshold,
                 pauseAfterFire = draft.pauseAfterFire,
             )
@@ -143,6 +157,7 @@ class AlertsViewModel(
             watchedPairId = choice.id,
             pair = choice.pair,
             provider = choice.provider,
+            inverted = choice.inverted,
             currentRate = choice.rate,
             direction = AlertDirection.ABOVE,
             threshold = choice.rate?.toPlainString().orEmpty(),
@@ -151,17 +166,41 @@ class AlertsViewModel(
         )
     }
 
-    private fun AlertRule.toDraft(): AlertDraft = AlertDraft(
+    private fun AlertRule.toRow(flips: Boolean): AlertRow = AlertRow(
+        id = id,
+        watchedPairId = watchedPairId,
+        pair = if (flips) pair.flipped() else pair,
+        provider = provider,
+        direction = if (flips) direction.flipped() else direction,
+        threshold = (if (flips) threshold.inverted() else threshold) ?: threshold,
+        enabled = enabled,
+        pauseAfterFire = pauseAfterFire,
+    )
+
+    private fun AlertFire.toRow(flips: Boolean): FireRow = FireRow(
+        id = id,
+        pair = if (flips) pair.flipped() else pair,
+        direction = if (flips) direction.flipped() else direction,
+        threshold = (if (flips) threshold.inverted() else threshold) ?: threshold,
+        value = (if (flips) value.inverted() else value) ?: value,
+        firedAt = firedAt,
+    )
+
+    private fun AlertRow.toDraft(choice: WatchedChoice?): AlertDraft = AlertDraft(
         ruleId = id,
         watchedPairId = watchedPairId,
         pair = pair,
         provider = provider,
-        currentRate = choiceOf(watchedPairId)?.rate,
+        inverted = choice?.inverted == true,
+        currentRate = choice?.rate,
         direction = direction,
         threshold = threshold.toPlainString(),
         pauseAfterFire = pauseAfterFire,
         pickingPair = false,
     )
+
+    private fun List<WatchedChoice>.flips(watchedPairId: Long): Boolean =
+        firstOrNull { choice -> choice.id == watchedPairId }?.inverted == true
 
     private fun choiceOf(watchedPairId: Long): WatchedChoice? =
         (stateValue as? AlertsUiState.Listing)
@@ -173,7 +212,12 @@ class AlertsViewModel(
     private fun AlertDraft.refreshed(choices: List<WatchedChoice>): AlertDraft {
         val choice = choices.firstOrNull { choice -> choice.id == watchedPairId } ?: return this
 
-        return copy(pair = choice.pair, provider = choice.provider, currentRate = choice.rate)
+        return copy(
+            pair = choice.pair,
+            provider = choice.provider,
+            inverted = choice.inverted,
+            currentRate = choice.rate,
+        )
     }
 
     private fun listing(reducer: AlertsUiState.Listing.() -> AlertsUiState.Listing) {
@@ -184,3 +228,5 @@ class AlertsViewModel(
         listing { copy(draft = draft?.reducer()) }
     }
 }
+
+private fun CurrencyPair.flipped(): CurrencyPair = CurrencyPair(base = quote, quote = base)

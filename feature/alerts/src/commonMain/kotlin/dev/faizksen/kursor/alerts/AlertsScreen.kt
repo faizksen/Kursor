@@ -50,8 +50,6 @@ import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.designsystem.components.RootTopBar
 import dev.faizksen.kursor.model.AlertDirection
-import dev.faizksen.kursor.model.AlertFire
-import dev.faizksen.kursor.model.AlertRule
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.ui.rememberRateValueText
 import dev.faizksen.kursor.ui.rememberShortDateTimeText
@@ -153,7 +151,7 @@ private fun Listing(state: AlertsUiState.Listing, onAction: (AlertsUiAction) -> 
                         if (fire != state.fires.first()) {
                             HorizontalDivider(color = KursorTheme.colorScheme.outlineVariant)
                         }
-                        FireRow(fire = fire)
+                        FiredRow(fire = fire)
                     }
                 }
             }
@@ -181,7 +179,7 @@ private fun Card(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun RuleRow(rule: AlertRule, onAction: (AlertsUiAction) -> Unit) {
+private fun RuleRow(rule: AlertRow, onAction: (AlertsUiAction) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(KursorDimens.metaRowSpacing),
@@ -222,7 +220,7 @@ private fun RuleRow(rule: AlertRule, onAction: (AlertsUiAction) -> Unit) {
 }
 
 @Composable
-private fun FireRow(fire: AlertFire) {
+private fun FiredRow(fire: FireRow) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(KursorDimens.metaRowSpacing),
@@ -306,7 +304,7 @@ internal fun CurrencyPair.label(): String =
     stringResource(Res.string.alerts_pair_label, base.code, quote.code)
 
 @Composable
-private fun AlertRule.standing(): String = stringResource(
+private fun AlertRow.standing(): String = stringResource(
     when (direction) {
         AlertDirection.ABOVE -> Res.string.alerts_rule_above
         AlertDirection.BELOW -> Res.string.alerts_rule_below
