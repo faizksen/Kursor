@@ -42,11 +42,13 @@ import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_since
 import dev.faizksen.kursor.watchlist.resources.pair_detail_period_month
 import dev.faizksen.kursor.watchlist.resources.pair_detail_period_quarter
 import dev.faizksen.kursor.watchlist.resources.pair_detail_period_year
+import kotlinx.coroutines.delay
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,6 +66,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -162,7 +165,7 @@ internal fun PairDetailContent(
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
             when (state) {
-                PairDetailUiState.Loading -> Centred { CircularProgressIndicator() }
+                PairDetailUiState.Loading -> Centred { PatientSpinner() }
 
                 PairDetailUiState.Gone -> Centred {
                     Message(text = stringResource(Res.string.pair_detail_gone))
@@ -444,23 +447,21 @@ private fun HistorySection(
                 height = chartHeightFor(windowAdaptiveInfo),
             )
 
-            else -> {
-                RateChart(
-                    history = history,
-                    cadence = state.provider?.cadence ?: PublishCadence.UNKNOWN,
-                    quiet = state.watched.quiet,
-                    today = today(),
-                    height = chartHeightFor(windowAdaptiveInfo),
-                    description = chartDescription(state = state, history = history),
-                    scrubbed = scrubbed,
-                    onScrubChange = onSelectedChange,
-                )
-
-                TimeAxis(history = history, today = today())
-
-                MinMaxCards(history = history)
-            }
+            else -> RateChart(
+                history = history,
+                cadence = state.provider?.cadence ?: PublishCadence.UNKNOWN,
+                quiet = state.watched.quiet,
+                today = today(),
+                height = chartHeightFor(windowAdaptiveInfo),
+                description = chartDescription(state = state, history = history),
+                scrubbed = scrubbed,
+                onScrubChange = onSelectedChange,
+            )
         }
+
+        TimeAxis(history = history, period = state.period, today = today())
+
+        MinMaxCards(history = history)
     }
 }
 
@@ -533,7 +534,10 @@ private fun ChartStatusRow(history: PairHistory?, scrubbed: RatePoint?) {
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing),
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .height(KursorDimens.chartStatusRowHeight)
+            .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Text(
             text = left,
@@ -552,12 +556,10 @@ private fun ChartStatusRow(history: PairHistory?, scrubbed: RatePoint?) {
 }
 
 @Composable
-private fun TimeAxis(history: PairHistory, today: LocalDate) {
-    val left = if (history.shortened) {
-        history.points.first().date
-    } else {
-        today.minus(DatePeriod(days = history.period.days))
-    }
+private fun TimeAxis(history: PairHistory?, period: HistoryPeriod, today: LocalDate) {
+    val left = history?.points?.firstOrNull()?.date
+        ?.takeIf { first -> history.shortened }
+        ?: today.minus(DatePeriod(days = period.days))
     val middle = LocalDate.fromEpochDays((left.toEpochDays() + today.toEpochDays()) / 2)
 
     Row(
@@ -575,34 +577,37 @@ private fun TimeAxis(history: PairHistory, today: LocalDate) {
 }
 
 @Composable
-private fun MinMaxCards(history: PairHistory) {
+private fun MinMaxCards(history: PairHistory?) {
+    val minimum = history?.minimum?.takeIf { history.hasLine }
+    val maximum = history?.maximum?.takeIf { history.hasLine }
+
     Row(horizontalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing)) {
-        history.minimum?.let { point ->
-            ExtremeCard(
-                label = stringResource(
+        ExtremeCard(
+            label = minimum?.let { point ->
+                stringResource(
                     Res.string.pair_detail_chart_minimum,
                     rememberShortDateText(point.date),
-                ),
-                value = rememberRateValueText(point.value),
-                modifier = Modifier.weight(1f),
-            )
-        }
+                )
+            },
+            value = minimum?.let { point -> rememberRateValueText(point.value) },
+            modifier = Modifier.weight(1f),
+        )
 
-        history.maximum?.let { point ->
-            ExtremeCard(
-                label = stringResource(
+        ExtremeCard(
+            label = maximum?.let { point ->
+                stringResource(
                     Res.string.pair_detail_chart_maximum,
                     rememberShortDateText(point.date),
-                ),
-                value = rememberRateValueText(point.value),
-                modifier = Modifier.weight(1f),
-            )
-        }
+                )
+            },
+            value = maximum?.let { point -> rememberRateValueText(point.value) },
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
 @Composable
-private fun ExtremeCard(label: String, value: String, modifier: Modifier = Modifier) {
+private fun ExtremeCard(label: String?, value: String?, modifier: Modifier = Modifier) {
     Surface(
         color = KursorTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(KursorRadius.cardCompact),
@@ -616,15 +621,17 @@ private fun ExtremeCard(label: String, value: String, modifier: Modifier = Modif
             ),
         ) {
             Text(
-                text = label,
+                text = label.orEmpty(),
                 style = KursorTheme.typography.labelMedium,
                 color = KursorTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
             )
 
             Text(
-                text = value,
+                text = value.orEmpty(),
                 style = KursorTheme.typography.titleMedium,
                 color = KursorTheme.colorScheme.onSurface,
+                maxLines = 1,
             )
         }
     }
@@ -791,6 +798,20 @@ private const val PercentFractionDigits = 2
 private const val PlusSign = "+"
 
 @Composable
+private fun PatientSpinner() {
+    var shown by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        delay(SpinnerDelay)
+        shown = true
+    }
+
+    if (shown) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
 private fun Centred(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
@@ -892,3 +913,5 @@ private fun previewHistory(): PairHistory {
         maximum = points[2],
     )
 }
+
+private val SpinnerDelay = 400.milliseconds

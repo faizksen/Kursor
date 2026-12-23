@@ -46,6 +46,7 @@ object KursorDimens {
     val chartScrubWidth = 1.dp
     val chartLabelGutterPadding = 6.dp
     val chartGridLineWidth = 1.dp
+    val chartStatusRowHeight = 20.dp
     val chartPlaceholderStroke = 2.dp
     val chartPlaceholderIcon = 28.dp
     val chipPaddingVertical = 6.dp
