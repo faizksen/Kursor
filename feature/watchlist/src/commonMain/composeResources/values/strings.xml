@@ -112,9 +112,9 @@
     <string name="pair_detail_chart_no_data">no data</string>
     <string name="pair_detail_chart_over">over %1$s</string>
     <string name="pair_detail_chart_since">since %1$s</string>
-    <string name="pair_detail_chart_change">%1$s (%2$s %%)</string>
+    <string name="pair_detail_chart_change">%1$s (%2$s %)</string>
     <string name="pair_detail_chart_minimum">Minimum · %1$s</string>
     <string name="pair_detail_chart_maximum">Maximum · %1$s</string>
-    <string name="pair_detail_chart_description">Chart %1$s over %2$s: from %3$s to %4$s, change %5$s %%. Minimum %6$s on %7$s, maximum %8$s on %9$s.</string>
+    <string name="pair_detail_chart_description">Chart %1$s over %2$s: from %3$s to %4$s, change %5$s %. Minimum %6$s on %7$s, maximum %8$s on %9$s.</string>
     <string name="pair_detail_chart_one_publication">One publication</string>
 </resources>
