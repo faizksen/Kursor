@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.ui
+package dev.faizksen.kursor.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

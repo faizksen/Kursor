@@ -11,6 +11,7 @@ import dev.faizksen.kursor.domain.ProviderCandidatesUseCase
 import dev.faizksen.kursor.domain.RefreshCatalogueUseCase
 import dev.faizksen.kursor.model.Amount
 import dev.faizksen.kursor.model.CurrencyCode
+import dev.faizksen.kursor.model.canonicalDecimal
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.WatchedPairWithRate
@@ -268,7 +269,7 @@ class ConverterViewModel(
 internal fun ConverterUiState.Converting.recounted(
     typed: String = this.typed,
 ): ConverterUiState.Converting {
-    val amount = Amount.parse(typed)
+    val amount = Amount.parse(canonicalDecimal(typed))
     val value = rate?.value
 
     val counterpart = when {

@@ -17,6 +17,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -30,6 +33,8 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,7 +75,7 @@ import dev.faizksen.kursor.designsystem.components.RootTopBar
 import dev.faizksen.kursor.domain.ConversionRate
 import dev.faizksen.kursor.model.Amount
 import dev.faizksen.kursor.model.CurrencyCode
-import dev.faizksen.kursor.ui.canonicalDecimal
+import kotlinx.coroutines.flow.drop
 import dev.faizksen.kursor.ui.isShortOnHeight
 import dev.faizksen.kursor.ui.rememberAmountText
 import dev.faizksen.kursor.ui.rememberLongDateText
@@ -262,10 +267,23 @@ private fun AmountField(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(KursorDimens.fieldValueSpacing),
             ) {
+                val fieldState = rememberTextFieldState(text)
+
+                LaunchedEffect(fieldState) {
+                    snapshotFlow { fieldState.text.toString() }
+                        .drop(1)
+                        .collect { typed -> onTyped(typed) }
+                }
+
+                LaunchedEffect(text) {
+                    if (text != fieldState.text.toString()) {
+                        fieldState.setTextAndPlaceCursorAtEnd(text)
+                    }
+                }
+
                 BasicTextField(
-                    value = text,
-                    onValueChange = { typed -> onTyped(canonicalDecimal(typed)) },
-                    singleLine = true,
+                    state = fieldState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = KursorTextStyles.amountField.copy(
                         color = KursorTheme.colorScheme.onSurface,
                     ),

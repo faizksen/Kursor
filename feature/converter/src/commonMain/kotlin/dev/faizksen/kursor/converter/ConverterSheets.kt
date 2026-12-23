@@ -18,7 +18,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -44,7 +45,6 @@ import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.Provider
-import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.ui.SearchField
 import dev.faizksen.kursor.ui.matching
 import dev.faizksen.kursor.ui.rememberCurrencyNamer
@@ -58,7 +58,10 @@ internal fun ConverterSheets(
 ) {
     val converting = state as? ConverterUiState.Converting ?: return
     val sheet = converting.sheet ?: return
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
 
     ModalBottomSheet(
         onDismissRequest = { onAction(ConverterUiAction.SheetDismissed) },
@@ -406,5 +409,3 @@ private fun SheetLink(text: String, onClick: () -> Unit) {
             .padding(vertical = KursorDimens.sheetRowPaddingVertical),
     )
 }
-
-private fun ProviderKey.sheetKey(): String = key
