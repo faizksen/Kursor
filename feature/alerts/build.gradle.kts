@@ -7,6 +7,13 @@ kotlin {
     android {
         namespace = "dev.faizksen.kursor.alerts"
     }
+
+    sourceSets {
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
+        }
+    }
 }
 
 compose.resources {

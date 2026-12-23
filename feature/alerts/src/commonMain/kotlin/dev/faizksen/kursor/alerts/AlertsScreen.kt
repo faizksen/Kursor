@@ -62,6 +62,10 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AlertsScreen(viewModel: AlertsViewModel = koinViewModel()) {
     val state by viewModel.screenState.collectAsStateWithLifecycle()
 
+    val listing = state as? AlertsUiState.Listing
+
+    AskToNotify(needed = listing?.rules?.any { rule -> rule.enabled } == true)
+
     AlertsContent(state = state, onAction = viewModel::obtainAction)
 }
 

@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.koin.workmanager)
 
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.core.ktx)
 
     testImplementation(libs.junit)
 }

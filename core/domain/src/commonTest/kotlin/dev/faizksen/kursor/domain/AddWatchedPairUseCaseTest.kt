@@ -62,6 +62,8 @@ class AddWatchedPairUseCaseTest {
 
         override fun requestHistoryBackfill(pair: CurrencyPair, provider: ProviderKey) = Unit
 
+        override fun requestAlertCheck() = Unit
+
         override fun observeSyncQueue(trigger: SyncTrigger): Flow<SyncQueue> = error("not used")
     }
 

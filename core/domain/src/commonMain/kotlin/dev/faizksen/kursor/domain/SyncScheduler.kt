@@ -11,5 +11,6 @@ interface SyncScheduler {
     fun requestImmediateSync()
     fun requestPairSync(pair: CurrencyPair)
     fun requestHistoryBackfill(pair: CurrencyPair, provider: ProviderKey)
+    fun requestAlertCheck()
     fun observeSyncQueue(trigger: SyncTrigger): Flow<SyncQueue>
 }

@@ -31,6 +31,7 @@ class SyncSchedulerImpl(
     companion object {
         private const val FIAT_PERIODIC_SYNC_NAME = "fiat_rates_periodic_sync"
         private const val FIAT_IMMEDIATE_SYNC_NAME = "fiat_rates_immediate_sync"
+        private const val ALERT_CHECK_NAME = "alert_check"
     }
 
     override fun schedulePeriodicSync() {
@@ -62,6 +63,14 @@ class SyncSchedulerImpl(
             uniqueWorkName = pair.historyWorkName(provider),
             existingWorkPolicy = ExistingWorkPolicy.KEEP,
             request = historyBackfillRequest(pair, provider),
+        )
+    }
+
+    override fun requestAlertCheck() {
+        workManager.enqueueUniqueWork(
+            uniqueWorkName = ALERT_CHECK_NAME,
+            existingWorkPolicy = ExistingWorkPolicy.REPLACE,
+            request = alertCheckRequest(),
         )
     }
 
@@ -110,6 +119,15 @@ internal fun pairSyncRequest(pair: CurrencyPair): OneTimeWorkRequest =
             Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
+        )
+        .build()
+
+internal fun alertCheckRequest(): OneTimeWorkRequest =
+    OneTimeWorkRequestBuilder<AlertCheckWorker>()
+        .setBackoffCriteria(
+            backoffPolicy = BackoffPolicy.EXPONENTIAL,
+            backoffDelay = SYNC_BACKOFF_SECONDS,
+            timeUnit = TimeUnit.SECONDS,
         )
         .build()
 

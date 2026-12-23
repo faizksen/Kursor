@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_channel_name">Оповещения о курсах</string>
+    <string name="alert_channel_description">Приходят, когда курс доходит до вашего порога</string>
+    <string name="alert_above">%1$s / %2$s выше %3$s</string>
+    <string name="alert_below">%1$s / %2$s ниже %3$s</string>
+    <string name="alert_now">сейчас %1$s</string>
+    <string name="alert_group_summary">Оповещения о курсах</string>
+</resources>

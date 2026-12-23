@@ -3,6 +3,8 @@ package dev.faizksen.kursor.sync.di
 import android.content.Context
 import androidx.work.WorkManager
 import dev.faizksen.kursor.domain.SyncScheduler
+import dev.faizksen.kursor.sync.AlertCheckWorker
+import dev.faizksen.kursor.sync.AlertNotifier
 import dev.faizksen.kursor.sync.FiatRatesSyncWorker
 import dev.faizksen.kursor.sync.HistoryBackfillWorker
 import dev.faizksen.kursor.sync.SyncSchedulerImpl
@@ -19,4 +21,8 @@ val syncModule = module {
     workerOf(::FiatRatesSyncWorker)
 
     workerOf(::HistoryBackfillWorker)
+
+    singleOf(::AlertNotifier)
+
+    workerOf(::AlertCheckWorker)
 }
