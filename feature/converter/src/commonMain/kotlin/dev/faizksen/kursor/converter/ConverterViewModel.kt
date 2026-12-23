@@ -30,7 +30,7 @@ class ConverterViewModel(
     private val conversionRate: ConversionRateUseCase,
     private val observeWatchlist: ObserveWatchlistUseCase,
     private val addWatchedPair: AddWatchedPairUseCase,
-): BaseMviViewModel<ConverterUiState, ConverterUiAction, ConverterUiEffect>(
+): BaseMviViewModel<ConverterUiState, ConverterUiAction, Nothing>(
     ConverterUiState.Loading
 ) {
     private var candidates: ProviderCandidates = ProviderCandidates(emptyList(), emptyList())
@@ -150,12 +150,6 @@ class ConverterViewModel(
             ConverterUiAction.SheetDismissed -> converting { copy(sheet = null) }
 
             ConverterUiAction.TrackClicked -> track()
-
-            ConverterUiAction.OpenTrackedClicked -> {
-                val id = (stateValue as? ConverterUiState.Converting)?.trackedId
-
-                if (id != null) sendEffect(ConverterUiEffect.OpenPair(id))
-            }
         }
     }
 

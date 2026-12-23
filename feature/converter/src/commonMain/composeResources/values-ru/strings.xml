@@ -15,8 +15,6 @@
     <string name="converter_rate_missing">Курс для этой пары не нашёлся</string>
     <string name="converter_rate_missing_note">Ни у одного эмитента нет ни прямого курса, ни пары плеч, чтобы посчитать кросс.</string>
     <string name="converter_track">Отслеживать %1$s / %2$s</string>
-    <string name="converter_tracked">%1$s / %2$s уже в курсах</string>
-    <string name="converter_tracked_open">· открыть</string>
     <string name="converter_issuer_sheet_title">Источник курса</string>
     <string name="converter_issuer_sheet_title_all">Источник курса · все %1$d</string>
     <string name="converter_issuer_sheet_note">Кто публикует %1$s / %2$s. Выбор действует только в конвертере, пока пару не добавили в курсы.</string>

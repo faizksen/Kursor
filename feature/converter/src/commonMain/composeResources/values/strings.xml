@@ -15,8 +15,6 @@
     <string name="converter_rate_missing">No rate found for this pair</string>
     <string name="converter_rate_missing_note">No issuer has a direct rate, nor a pair of legs to cross through.</string>
     <string name="converter_track">Watch %1$s / %2$s</string>
-    <string name="converter_tracked">%1$s / %2$s is on the list</string>
-    <string name="converter_tracked_open">· open</string>
     <string name="converter_issuer_sheet_title">Rate source</string>
     <string name="converter_issuer_sheet_title_all">Rate source · all %1$d</string>
     <string name="converter_issuer_sheet_note">Who publishes %1$s / %2$s. The choice holds in the converter only, until the pair goes on the list.</string>

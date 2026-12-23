@@ -65,7 +65,7 @@ fun KursorNavHost(
             onRunClick = appState.navController::navigateToRunDetail,
         )
         runDetailScreen(onBackClick = appState.navController::popBackStack)
-        converterScreen(onPairClick = appState.navController::navigateToPairDetail)
+        converterScreen()
         composable<AlertsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_alerts)) }
         composable<SettingsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_more)) }
     }

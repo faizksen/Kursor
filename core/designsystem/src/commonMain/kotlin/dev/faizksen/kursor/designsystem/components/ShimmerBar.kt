@@ -6,7 +6,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,7 +14,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.Dp
 import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTheme
 
@@ -23,7 +21,6 @@ private const val SweepMillis = 1200
 
 @Composable
 fun ShimmerBar(
-    height: Dp,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(KursorRadius.deltaBadge),
 ) {
@@ -37,7 +34,7 @@ fun ShimmerBar(
     val base = KursorTheme.colorScheme.surfaceVariant
     val highlight = KursorTheme.colorScheme.outlineVariant
 
-    Canvas(modifier = modifier.height(height).clip(shape)) {
+    Canvas(modifier = modifier.clip(shape)) {
         val width = size.width
         val start = -width + progress * width * SweepSpan
 

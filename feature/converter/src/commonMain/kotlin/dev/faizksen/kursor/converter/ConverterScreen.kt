@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -25,7 +26,6 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -50,11 +50,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.isSpecified
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -76,8 +73,6 @@ import dev.faizksen.kursor.converter.resources.converter_swap
 import dev.faizksen.kursor.converter.resources.converter_taken
 import dev.faizksen.kursor.converter.resources.converter_title
 import dev.faizksen.kursor.converter.resources.converter_track
-import dev.faizksen.kursor.converter.resources.converter_tracked
-import dev.faizksen.kursor.converter.resources.converter_tracked_open
 import dev.faizksen.kursor.designsystem.KursorDimens
 import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTextStyles
@@ -96,12 +91,10 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ConverterScreen(
-    onPairClick: (Long) -> Unit,
     viewModel: ConverterViewModel = koinViewModel(),
 ) {
     val state by viewModel.screenState.collectAsStateWithLifecycle()
 
-    ConverterEffects(effects = viewModel.effect, onPairClick = onPairClick)
 
     ConverterContent(state = state, onAction = viewModel::obtainAction)
 }
@@ -287,16 +280,6 @@ private fun AmountField(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(KursorDimens.fieldValueSpacing),
             ) {
-                if (waiting) {
-                    ShimmerBar(
-                        height = KursorTextStyles.amountField.lineAsDp(),
-                        modifier = Modifier.weight(ShimmerWidthShare),
-                    )
-                    Spacer(modifier = Modifier.weight(1f - ShimmerWidthShare))
-                    CurrencyChip(code = code, onClick = onCurrencyClick)
-                    return@Row
-                }
-
                 val fieldState = rememberTextFieldState(text)
                 val shown by rememberUpdatedState(text)
 
@@ -311,17 +294,33 @@ private fun AmountField(
                     }
                 }
 
-                BasicTextField(
-                    state = fieldState,
-                    readOnly = !active,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    textStyle = KursorTextStyles.amountField.copy(
-                        color = KursorTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(KursorTheme.colorScheme.primary),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f).clickable(onClick = onFocused),
-                )
+                Box(modifier = Modifier.weight(1f)) {
+                    BasicTextField(
+                        state = fieldState,
+                        readOnly = !active,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        textStyle = KursorTextStyles.amountField.copy(
+                            color = if (waiting) {
+                                Color.Transparent
+                            } else {
+                                KursorTheme.colorScheme.onSurface
+                            },
+                        ),
+                        cursorBrush = SolidColor(KursorTheme.colorScheme.primary),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().clickable(onClick = onFocused),
+                    )
+                    if (waiting) {
+                        Row(modifier = Modifier.matchParentSize()) {
+                            ShimmerBar(
+                                modifier = Modifier
+                                    .weight(ShimmerWidthShare)
+                                    .fillMaxHeight(),
+                            )
+                            Spacer(modifier = Modifier.weight(1f - ShimmerWidthShare))
+                        }
+                    }
+                }
                 CurrencyChip(code = code, onClick = onCurrencyClick)
             }
         }
@@ -458,24 +457,22 @@ private fun TextStyle.lineAsDp(): Dp = with(LocalDensity.current) {
 
 @Composable
 private fun RateLine(text: String, waiting: Boolean, style: TextStyle, color: Color, share: Float) {
-    val line = style.lineAsDp()
-
-    if (waiting) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            ShimmerBar(height = line, modifier = Modifier.weight(share))
-            Spacer(modifier = Modifier.weight(1f - share))
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = if (waiting) HiddenLine else text,
+            style = style,
+            color = if (waiting) Color.Transparent else color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.heightIn(min = style.lineAsDp()),
+        )
+        if (waiting) {
+            Row(modifier = Modifier.matchParentSize()) {
+                ShimmerBar(modifier = Modifier.weight(share).fillMaxHeight())
+                Spacer(modifier = Modifier.weight(1f - share))
+            }
         }
-        return
     }
-
-    Text(
-        text = text,
-        style = style,
-        color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.heightIn(min = line),
-    )
 }
 
 @Composable
@@ -592,29 +589,16 @@ private fun TrackAction(
     state: ConverterUiState.Converting,
     onAction: (ConverterUiAction) -> Unit,
 ) {
-    val tracked = state.trackedId != null
+    if (state.trackedId != null) return
 
     Surface(
-        color = if (tracked) {
-            KursorTheme.colorScheme.surface
-        } else {
-            KursorTheme.colorScheme.primaryContainer
-        },
+        color = KursorTheme.colorScheme.primaryContainer,
         shape = RoundedCornerShape(KursorRadius.button),
-        border = if (tracked) {
-            BorderStroke(KursorDimens.hairline, KursorTheme.colorScheme.outlineVariant)
-        } else {
-            null
-        },
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = KursorDimens.actionButtonHeight)
-            .clickable(enabled = tracked || state.rate != null) {
-                if (tracked) {
-                    onAction(ConverterUiAction.OpenTrackedClicked)
-                } else {
-                    onAction(ConverterUiAction.TrackClicked)
-                }
+            .clickable(enabled = state.rate != null) {
+                onAction(ConverterUiAction.TrackClicked)
             },
     ) {
         Row(
@@ -628,51 +612,23 @@ private fun TrackAction(
                 vertical = KursorDimens.fieldLabelSpacing,
             ),
         ) {
-            if (tracked) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = KursorTheme.colorScheme.primary,
-                    modifier = Modifier.size(KursorDimens.actionMarkIcon),
-                )
-                Text(
-                    text = buildAnnotatedString {
-                        append(
-                            stringResource(
-                                Res.string.converter_tracked,
-                                state.given.code,
-                                state.taken.code,
-                            ),
-                        )
-                        append(" ")
-                        withStyle(SpanStyle(color = KursorTheme.colorScheme.primary)) {
-                            append(stringResource(Res.string.converter_tracked_open))
-                        }
-                    },
-                    style = KursorTextStyles.button,
-                    color = KursorTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(weight = 1f, fill = false),
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null,
-                    tint = KursorTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(KursorDimens.actionButtonIcon),
-                )
-                Text(
-                    text = stringResource(
-                        Res.string.converter_track,
-                        state.given.code,
-                        state.taken.code,
-                    ),
-                    style = KursorTextStyles.button,
-                    color = KursorTheme.colorScheme.onPrimaryContainer,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(weight = 1f, fill = false),
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                tint = KursorTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(KursorDimens.actionButtonIcon),
+            )
+            Text(
+                text = stringResource(
+                    Res.string.converter_track,
+                    state.given.code,
+                    state.taken.code,
+                ),
+                style = KursorTextStyles.button,
+                color = KursorTheme.colorScheme.onPrimaryContainer,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(weight = 1f, fill = false),
+            )
         }
     }
 }
@@ -762,6 +718,8 @@ private fun ConverterUiState.Converting.textOf(field: ConverterField): String =
 private fun String.dropCents(): String = substringBeforeLast(',').substringBeforeLast('.')
 
 private val QuickAmounts = listOf(100L, 500L, 1_000L, 5_000L)
+
+private const val HiddenLine = "0"
 
 private const val LineHeightShare = 1.4f
 

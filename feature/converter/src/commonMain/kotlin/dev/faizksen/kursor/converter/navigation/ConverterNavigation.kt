@@ -8,8 +8,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object ConverterRoute
 
-fun NavGraphBuilder.converterScreen(onPairClick: (Long) -> Unit) {
+fun NavGraphBuilder.converterScreen() {
     composable<ConverterRoute> {
-        ConverterScreen(onPairClick = onPairClick)
+        ConverterScreen()
     }
 }

@@ -9,7 +9,6 @@ import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.ProviderMerit
 import dev.faizksen.kursor.ui.UiAction
-import dev.faizksen.kursor.ui.UiEffect
 import dev.faizksen.kursor.ui.UiState
 
 enum class ConverterField {
@@ -70,9 +69,5 @@ sealed interface ConverterUiAction : UiAction {
     data object ShowEveryIssuerClicked : ConverterUiAction
     data object SheetDismissed : ConverterUiAction
     data object TrackClicked : ConverterUiAction
-    data object OpenTrackedClicked : ConverterUiAction
 }
 
-sealed interface ConverterUiEffect : UiEffect {
-    data class OpenPair(val id: Long) : ConverterUiEffect
-}
