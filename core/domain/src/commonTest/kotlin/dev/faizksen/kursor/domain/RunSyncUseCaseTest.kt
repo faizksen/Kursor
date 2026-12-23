@@ -51,6 +51,9 @@ class RunSyncUseCaseTest {
     private val ratesRepository = object : RatesRepository {
         override fun observeWatchlist(): Flow<List<WatchedPairWithRate>> = emptyFlow()
 
+        override fun observeWatchedPair(id: Long): Flow<WatchedPairWithRate?> =
+            error("not used")
+
         override suspend fun refresh(sourceId: SourceId, only: CurrencyPair?): SyncReport {
             refreshedSource = sourceId
             refreshedPair = only

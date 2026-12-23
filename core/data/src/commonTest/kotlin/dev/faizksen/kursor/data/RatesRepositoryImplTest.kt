@@ -235,6 +235,41 @@ class RatesRepositoryImplTest {
         result = Result.success(remoteRates),
     )
 
+    @Test
+    fun `one pair comes back with its latest rate alone`() = runTest {
+        val id = watchedPairsDao.insertAtEnd(EUR, PLN, NBP, 1_000L)
+
+        ratesDao.upsertAll(
+            listOf(
+                rate(date = "2026-09-07", provider = NBP, value = "4.30"),
+                rate(date = DATE, provider = NBP, value = "4.33"),
+                rate(date = DATE, provider = "ECB", value = "4.40"),
+            )
+        )
+
+        val watched = repository(emptyMap()).observeWatchedPair(id).first()
+
+        assertEquals("4.33", watched?.rate?.value?.toPlainString())
+        assertEquals(LocalDate.parse(DATE), watched?.rate?.date)
+    }
+
+    @Test
+    fun `a pair that is not on the list comes back empty`() = runTest {
+        putWatchedPairsIntoDatabase()
+
+        assertNull(repository(emptyMap()).observeWatchedPair(404).first())
+    }
+
+    private fun rate(date: String, provider: String, value: String) = RateEntity(
+        base = EUR,
+        quote = PLN,
+        date = date,
+        sourceId = SourceIdColumn.Frankfurter,
+        provider = provider,
+        value = value,
+        fetchedAt = clock.now().toEpochMilliseconds(),
+    )
+
     private fun repository(sources: Map<SourceId, RatesRemoteSource>) = RatesRepositoryImpl(
         ratesDao = ratesDao,
         watchedPairsDao = watchedPairsDao,
@@ -249,6 +284,7 @@ class RatesRepositoryImplTest {
 
     private companion object {
         const val NO_PROVIDER = ""
+        const val NBP = "NBP"
         const val EUR = "EUR"
         const val USD = "USD"
         const val PLN = "PLN"

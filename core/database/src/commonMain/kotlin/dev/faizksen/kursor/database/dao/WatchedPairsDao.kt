@@ -20,6 +20,11 @@ interface WatchedPairsDao {
     fun observeAll(): Flow<List<WatchedPairEntity>>
 
     @Query("""
+        SELECT * FROM watched_pair WHERE id = :id
+    """)
+    fun observeById(id: Long): Flow<WatchedPairEntity?>
+
+    @Query("""
         INSERT OR IGNORE INTO watched_pair (base, quote, provider, position, addedAt)
         VALUES(
             :base, :quote, :provider,

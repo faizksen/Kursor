@@ -1,6 +1,7 @@
 package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.data.CatalogueRepository
+import dev.faizksen.kursor.data.RatesRepository
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
@@ -10,8 +11,10 @@ import dev.faizksen.kursor.model.PublishCadence
 import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.model.SourceId
+import dev.faizksen.kursor.model.SyncReport
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -20,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 class ObservePairDetailUseCaseTest {
@@ -42,9 +46,39 @@ class ObservePairDetailUseCaseTest {
         }
     }
 
+    private val ratesRepository = object : RatesRepository {
+        override fun observeWatchlist(): Flow<List<WatchedPairWithRate>> = error("not used")
+
+        override fun observeWatchedPair(id: Long): Flow<WatchedPairWithRate?> = flowOf(
+            watchlist.firstOrNull { watched -> watched.watchedPair.id == id }
+        )
+
+        override suspend fun refresh(sourceId: SourceId, only: CurrencyPair?): SyncReport =
+            error("not used")
+
+        override fun observeHistory(
+            pair: CurrencyPair,
+            provider: ProviderKey,
+            from: LocalDate,
+        ): Flow<List<RatePoint>> = error("not used")
+
+        override suspend fun ensureHistoryLoaded(
+            sourceId: SourceId,
+            pair: CurrencyPair,
+            provider: ProviderKey,
+            from: LocalDate,
+            to: LocalDate,
+        ): SyncReport = error("not used")
+
+        override suspend fun pruneHistoryBefore(date: LocalDate) = error("not used")
+    }
+
     private val observePairDetail = ObservePairDetailUseCaseImpl(
-        observeWatchlist = { flowOf(watchlist) },
+        ratesRepository = ratesRepository,
         catalogueRepository = catalogueRepository,
+        clock = object : Clock {
+            override fun now(): Instant = TODAY
+        },
     )
 
     @Test
@@ -80,10 +114,17 @@ class ObservePairDetailUseCaseTest {
     }
 
     @Test
-    fun theQuietFlagIsCarriedThroughRatherThanRecomputed() = runTest {
-        watchlist = listOf(watched(id = 1).copy(quiet = true))
+    fun anIssuerThatHasNotPublishedForDaysReadsAsQuiet() = runTest {
+        watchlist = listOf(watched(id = 1, observedOn = "2026-12-14"))
 
         assertEquals(true, observePairDetail(1).first()?.watched?.quiet)
+    }
+
+    @Test
+    fun aFreshRateReadsAsSpeaking() = runTest {
+        watchlist = listOf(watched(id = 1, observedOn = "2026-12-22"))
+
+        assertEquals(false, observePairDetail(1).first()?.watched?.quiet)
     }
 
     private companion object {
@@ -97,10 +138,13 @@ class ObservePairDetailUseCaseTest {
             dataUrl = null,
         )
 
+        val TODAY = Instant.parse("2026-12-23T09:00:00Z")
+
         fun watched(
             id: Long,
             quote: String = "PLN",
             provider: ProviderKey? = ProviderKey("NBP"),
+            observedOn: String = "2026-12-22",
         ) = WatchedPairWithRate(
             watchedPair = WatchedPair(
                 id = id,
@@ -110,7 +154,7 @@ class ObservePairDetailUseCaseTest {
                 addedAt = Instant.parse("2026-11-01T00:00:00Z"),
             ),
             rate = RatePoint(
-                date = LocalDate.parse("2026-11-17"),
+                date = LocalDate.parse(observedOn),
                 value = Rate.parse("4.4032")!!,
                 sourceId = SourceId.FRANKFURTER,
                 provider = provider,

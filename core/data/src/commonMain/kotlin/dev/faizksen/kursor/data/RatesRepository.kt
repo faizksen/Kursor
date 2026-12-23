@@ -23,8 +23,11 @@ import dev.faizksen.kursor.model.WatchedPairWithRate
 import dev.faizksen.kursor.network.RatesRemoteSource
 import dev.faizksen.kursor.network.model.RemoteRate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -33,6 +36,7 @@ import kotlin.time.Instant
 
 interface RatesRepository {
     fun observeWatchlist(): Flow<List<WatchedPairWithRate>>
+    fun observeWatchedPair(id: Long): Flow<WatchedPairWithRate?>
     suspend fun refresh(sourceId: SourceId, only: CurrencyPair? = null): SyncReport
     fun observeHistory(
         pair: CurrencyPair,
@@ -68,6 +72,28 @@ internal class RatesRepositoryImpl(
                         .filter { rate -> rate.describes(pair) }
                         .firstNotNullOfOrNull { rate -> rate.toRatePoint() }
                 )
+            }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeWatchedPair(id: Long): Flow<WatchedPairWithRate?> = watchedPairsDao
+        .observeById(id)
+        .flatMapLatest { pair ->
+            if (pair == null) {
+                flowOf(null)
+            } else {
+                ratesDao
+                    .observeLatestRateOf(
+                        base = pair.base,
+                        quote = pair.quote,
+                        provider = pair.provider,
+                    )
+                    .map { rate ->
+                        WatchedPairWithRate(
+                            watchedPair = pair.toWatchedPair(),
+                            rate = rate?.toRatePoint(),
+                        )
+                    }
             }
         }
 
