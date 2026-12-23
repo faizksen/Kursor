@@ -14,6 +14,7 @@ import kotlin.time.Instant
 
 const val ShortDateSkeleton = "d MMM"
 const val LongDateSkeleton = "d MMMM y"
+const val DayMonthSkeleton = "d MMMM"
 
 @Composable
 fun rememberShortDateText(date: LocalDate): String {
@@ -30,6 +31,15 @@ fun rememberLongDateText(date: LocalDate): String {
 
     return remember(date, languageTag) {
         dateTimeFormats.date(date, LongDateSkeleton, languageTag)
+    }
+}
+
+@Composable
+fun rememberDayMonthText(date: LocalDate): String {
+    val languageTag = LocalLocale.current.toLanguageTag()
+
+    return remember(date, languageTag) {
+        dateTimeFormats.date(date, DayMonthSkeleton, languageTag)
     }
 }
 

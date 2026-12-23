@@ -34,6 +34,7 @@ import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -75,10 +76,9 @@ import dev.faizksen.kursor.designsystem.components.RootTopBar
 import dev.faizksen.kursor.domain.ConversionRate
 import dev.faizksen.kursor.model.Amount
 import dev.faizksen.kursor.model.CurrencyCode
-import kotlinx.coroutines.flow.drop
 import dev.faizksen.kursor.ui.isShortOnHeight
 import dev.faizksen.kursor.ui.rememberAmountText
-import dev.faizksen.kursor.ui.rememberLongDateText
+import dev.faizksen.kursor.ui.rememberDayMonthText
 import dev.faizksen.kursor.ui.rememberRateValueText
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -184,7 +184,9 @@ private fun Fields(
             text = state.textOf(ConverterField.GIVEN),
             active = state.editing == ConverterField.GIVEN,
             onFocused = { onAction(ConverterUiAction.FieldFocused(ConverterField.GIVEN)) },
-            onTyped = { typed -> onAction(ConverterUiAction.AmountTyped(typed)) },
+            onTyped = { typed ->
+                onAction(ConverterUiAction.AmountTyped(ConverterField.GIVEN, typed))
+            },
             onCurrencyClick = {
                 onAction(ConverterUiAction.CurrencyFieldClicked(ConverterField.GIVEN))
             },
@@ -197,7 +199,9 @@ private fun Fields(
             text = state.textOf(ConverterField.TAKEN),
             active = state.editing == ConverterField.TAKEN,
             onFocused = { onAction(ConverterUiAction.FieldFocused(ConverterField.TAKEN)) },
-            onTyped = { typed -> onAction(ConverterUiAction.AmountTyped(typed)) },
+            onTyped = { typed ->
+                onAction(ConverterUiAction.AmountTyped(ConverterField.TAKEN, typed))
+            },
             onCurrencyClick = {
                 onAction(ConverterUiAction.CurrencyFieldClicked(ConverterField.TAKEN))
             },
@@ -268,11 +272,11 @@ private fun AmountField(
                 horizontalArrangement = Arrangement.spacedBy(KursorDimens.fieldValueSpacing),
             ) {
                 val fieldState = rememberTextFieldState(text)
+                val shown by rememberUpdatedState(text)
 
                 LaunchedEffect(fieldState) {
                     snapshotFlow { fieldState.text.toString() }
-                        .drop(1)
-                        .collect { typed -> onTyped(typed) }
+                        .collect { typed -> if (typed != shown) onTyped(typed) }
                 }
 
                 LaunchedEffect(text) {
@@ -283,6 +287,7 @@ private fun AmountField(
 
                 BasicTextField(
                     state = fieldState,
+                    readOnly = !active,
                     lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = KursorTextStyles.amountField.copy(
                         color = KursorTheme.colorScheme.onSurface,
@@ -638,7 +643,7 @@ private fun ConverterUiState.Converting.headline(): String {
 @Composable
 private fun ConverterUiState.Converting.standing(): String {
     val found = rate ?: return ""
-    val date = rememberLongDateText(found.date)
+    val date = rememberDayMonthText(found.date)
     val names = found.issuerNames()
 
     val pivot = found.pivot

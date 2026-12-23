@@ -57,7 +57,7 @@ sealed interface ConverterUiState : UiState {
 }
 
 sealed interface ConverterUiAction : UiAction {
-    data class AmountTyped(val text: String) : ConverterUiAction
+    data class AmountTyped(val field: ConverterField, val text: String) : ConverterUiAction
     data class FieldFocused(val field: ConverterField) : ConverterUiAction
     data class QuickAmountPicked(val whole: Long) : ConverterUiAction
     data object SwapClicked : ConverterUiAction

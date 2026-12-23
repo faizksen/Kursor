@@ -96,13 +96,43 @@ class ConverterViewModelTest {
         converting(viewModel)
 
         viewModel.obtainAction(ConverterUiAction.FieldFocused(ConverterField.TAKEN))
-        viewModel.obtainAction(ConverterUiAction.AmountTyped("1082.5"))
+        viewModel.obtainAction(ConverterUiAction.AmountTyped(ConverterField.TAKEN, "1082.5"))
         runCurrent()
 
         val state = viewModel.state()
 
         assertEquals(ConverterField.TAKEN, state.editing)
         assertEquals("1000.00000123", state.counterpart?.toPlainString())
+    }
+
+    @Test
+    fun `what the idle field shows is not taken as typing`() = runTest {
+        rates = mapOf((CurrencyPair(EUR, USD) to null) to rate(CurrencyPair(EUR, USD), "1.0825"))
+
+        val viewModel = viewModel()
+        converting(viewModel)
+
+        viewModel.obtainAction(ConverterUiAction.AmountTyped(ConverterField.TAKEN, "1 082,50"))
+        runCurrent()
+
+        val state = viewModel.state()
+
+        assertEquals("1000", state.typed)
+        assertEquals("1082.5", state.counterpart?.toPlainString())
+    }
+
+    @Test
+    fun `the issuer of a watched pair is the one the converter asks`() = runTest {
+        watchlist.value = listOf(watched(CurrencyPair(EUR, PLN), provider = ECB.key))
+        rates = mapOf(
+            (CurrencyPair(EUR, PLN) to null) to rate(CurrencyPair(EUR, PLN), "4.2718"),
+            (CurrencyPair(EUR, PLN) to ECB.key) to rate(CurrencyPair(EUR, PLN), "4.27"),
+        )
+
+        val state = converting(viewModel())
+
+        assertEquals(CurrencyPair(EUR, PLN) to ECB.key, askedFor.last())
+        assertEquals("4.27", state.rate?.value?.toPlainString())
     }
 
     @Test
@@ -237,11 +267,15 @@ class ConverterViewModelTest {
         pivot = null,
     )
 
-    private fun watched(pair: CurrencyPair, id: Long = 1) = WatchedPairWithRate(
+    private fun watched(
+        pair: CurrencyPair,
+        id: Long = 1,
+        provider: ProviderKey = NBP.key,
+    ) = WatchedPairWithRate(
         watchedPair = WatchedPair(
             id = id,
             pair = pair,
-            provider = NBP.key,
+            provider = provider,
             position = 0,
             addedAt = Instant.parse("2026-11-18T09:00:00Z"),
             inverted = false,

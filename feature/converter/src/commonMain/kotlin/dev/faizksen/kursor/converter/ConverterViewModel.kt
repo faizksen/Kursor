@@ -86,7 +86,7 @@ class ConverterViewModel(
     override fun handleActions(action: ConverterUiAction) {
         when (action) {
             is ConverterUiAction.AmountTyped -> converting {
-                recounted(typed = action.text)
+                if (action.field == editing) recounted(typed = action.text) else this
             }
 
             is ConverterUiAction.FieldFocused -> converting {
@@ -202,6 +202,7 @@ class ConverterViewModel(
         search?.cancel()
         search = viewModelScope.launch {
             candidates = providerCandidates(pair)
+            val issuer = chosen ?: watchedIssuerOf(pair)
 
             converting {
                 copy(
@@ -212,7 +213,7 @@ class ConverterViewModel(
                 )
             }
 
-            val found = conversionRate(pair, chosen)
+            val found = conversionRate(pair, issuer)
 
             converting {
                 if (this.pair != pair) {
@@ -220,7 +221,7 @@ class ConverterViewModel(
                 } else {
                     copy(
                         rate = found,
-                        chosen = found.chosenKey() ?: chosen,
+                        chosen = found.chosenKey() ?: issuer,
                         searching = false,
                     ).recounted()
                 }
@@ -244,6 +245,11 @@ class ConverterViewModel(
                 ?: fallback
         }
     }
+
+    private fun watchedIssuerOf(pair: CurrencyPair): ProviderKey? = watchlist
+        .firstOrNull { watched -> watched.watchedPair.displayedPair() == pair }
+        ?.watchedPair
+        ?.provider
 
     private fun trackedIdOf(pair: CurrencyPair): Long? = watchlist
         .firstOrNull { watched -> watched.watchedPair.displayedPair() == pair }
