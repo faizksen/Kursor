@@ -13,12 +13,18 @@ import dev.faizksen.kursor.model.WatchedPairDetail
 import dev.faizksen.kursor.ui.BaseMviViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 
 class PairDetailViewModel(
@@ -32,33 +38,47 @@ class PairDetailViewModel(
     PairDetailUiState.Loading
 ) {
     private val period = MutableStateFlow(DefaultPeriod)
+    private val history = MutableStateFlow<PairHistory?>(null)
     private var askedFor: ProviderKey? = null
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val detailWithHistory = combine(
-        observePairDetail(pairId),
-        period,
-    ) { detail, period -> detail to period }
-        .flatMapLatest { (detail, period) ->
-            val provider = detail?.watched?.watchedPair?.provider
+    private val detail = observePairDetail(pairId)
+        .onEach { detail -> detail?.askForHistory() }
+        .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
 
-            if (detail == null || provider == null) {
-                flowOf(Triple(detail, period, null))
-            } else {
-                observePairHistory(
-                    pair = detail.watched.watchedPair.pair,
-                    provider = provider,
-                    period = period,
-                    inverted = detail.watched.watchedPair.inverted,
-                ).map { history -> Triple(detail, period, history) }
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val watchedHistory = detail
+        .filterNotNull()
+        .map { detail -> detail.watched.watchedPair }
+        .distinctUntilChanged { older, newer ->
+            older.pair == newer.pair &&
+                older.provider == newer.provider &&
+                older.inverted == newer.inverted
+        }
+        .combine(period) { watchedPair, period -> watchedPair to period }
+        .flatMapLatest { (watchedPair, period) ->
+            val provider = watchedPair.provider
+
+            flow {
+                emit(null)
+
+                if (provider != null) {
+                    emitAll(
+                        observePairHistory(
+                            pair = watchedPair.pair,
+                            provider = provider,
+                            period = period,
+                            inverted = watchedPair.inverted,
+                        )
+                    )
+                }
             }
         }
 
     init {
-        detailWithHistory
+        combine(detail, period, history) { detail, period, history ->
+            Triple(detail, period, history)
+        }
             .onEach { (detail, period, history) ->
-                detail?.askForHistory()
-
                 updateState {
                     if (detail == null) {
                         PairDetailUiState.Gone
@@ -72,6 +92,10 @@ class PairDetailViewModel(
                     }
                 }
             }
+            .launchIn(viewModelScope)
+
+        watchedHistory
+            .onEach { loaded -> history.value = loaded }
             .launchIn(viewModelScope)
     }
 

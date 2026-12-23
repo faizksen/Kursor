@@ -15,7 +15,9 @@ import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairDetail
 import dev.faizksen.kursor.model.WatchedPairWithRate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -173,16 +175,31 @@ class PairDetailViewModelTest {
 
         val viewModel = viewModel()
 
-        viewModel.screenState.test {
-            skipItems(2)
+        runCurrent()
+        viewModel.obtainAction(PairDetailUiAction.PeriodPicked(HistoryPeriod.YEAR))
+        runCurrent()
 
-            viewModel.obtainAction(PairDetailUiAction.PeriodPicked(HistoryPeriod.YEAR))
-
-            assertEquals(HistoryPeriod.YEAR, (awaitItem() as PairDetailUiState.Watching).period)
-        }
-
+        assertEquals(
+            HistoryPeriod.YEAR,
+            (viewModel.screenState.value as PairDetailUiState.Watching).period,
+        )
         assertEquals(listOf(HistoryPeriod.MONTH, HistoryPeriod.YEAR), askedPeriods)
         assertEquals(1, backfilled.size)
+    }
+
+    @Test
+    fun `the pair is shown before its history has arrived`() = runTest {
+        historyFlow = emptyFlow()
+        detail.value = WatchedPairDetail(watched = watched(), provider = NBP)
+
+        val viewModel = viewModel()
+
+        runCurrent()
+
+        val state = viewModel.screenState.value as PairDetailUiState.Watching
+
+        assertEquals(null, state.history)
+        assertEquals("4.4032", state.watched.rate?.value?.toPlainString())
     }
 
     @Test
@@ -227,7 +244,7 @@ class PairDetailViewModelTest {
         observePairHistory = { _, _, period, inverted ->
             askedPeriods += period
             askedInverted += inverted
-            history
+            historyFlow
         },
         requestHistoryBackfill = { pair, provider -> backfilled += pair to provider },
         deletePair = { id ->
@@ -249,6 +266,8 @@ class PairDetailViewModelTest {
             maximum = null,
         )
     )
+
+    private var historyFlow: Flow<PairHistory> = history
 
     private val askedPeriods = mutableListOf<HistoryPeriod>()
 
