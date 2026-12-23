@@ -60,9 +60,9 @@ internal fun UpdatedAt(updatedAt: Instant?) {
 }
 
 @Composable
-internal fun Delta(percent: Double?) {
+internal fun Delta(percent: Double) {
     val context = LocalContext.current
-    val shown = percent ?: 0.0
+    val shown = percent
     val flat = abs(shown) < FlatBelow
     val palette = palette()
 

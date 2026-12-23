@@ -15,6 +15,8 @@ import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
@@ -96,16 +98,13 @@ private fun Compact(snapshot: WidgetSnapshot) {
                 )
                 UpdatedAt(updatedAt = snapshot.updatedAt)
             }
-            Delta(percent = rate.deltaPercent)
+            rate.deltaPercent?.let { percent -> Delta(percent = percent) }
         }
     }
 }
 
 @Composable
 private fun Wide(snapshot: WidgetSnapshot) {
-    val room = LocalSize.current.height - CardPaddingVertical * 2 - HeaderHeight
-    val fit = (room / RowHeight).toInt().coerceAtLeast(1)
-
     Card {
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
@@ -133,14 +132,18 @@ private fun Wide(snapshot: WidgetSnapshot) {
             )
         }
 
-        snapshot.rates.take(fit).forEach { rate ->
-            Spacer(
-                modifier = GlanceModifier
-                    .fillMaxWidth()
-                    .height(HairlineHeight)
-                    .background(GlanceTheme.colors.outline),
-            )
-            PairRow(rate = rate)
+        LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
+            items(snapshot.rates, itemId = { rate -> rate.watchedPairId }) { rate ->
+                Column {
+                    Spacer(
+                        modifier = GlanceModifier
+                            .fillMaxWidth()
+                            .height(HairlineHeight)
+                            .background(GlanceTheme.colors.outline),
+                    )
+                    PairRow(rate = rate)
+                }
+            }
         }
     }
 }
@@ -172,7 +175,7 @@ private fun PairRow(rate: WidgetRate) {
             ),
         )
         Spacer(modifier = GlanceModifier.size(DeltaGap))
-        Delta(percent = rate.deltaPercent)
+        rate.deltaPercent?.let { percent -> Delta(percent = percent) }
     }
 }
 
@@ -219,5 +222,4 @@ private val HairlineHeight = 1.dp
 private val RefreshSize = 40.dp
 private val RefreshPadding = 9.dp
 private val DeltaGap = 8.dp
-private val HeaderHeight = 46.dp
-private val RowHeight = 43.dp
+
