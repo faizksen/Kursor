@@ -1,5 +1,6 @@
 package dev.faizksen.kursor.watchlist.pairdetail
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Row
@@ -57,6 +58,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -69,6 +71,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -88,16 +91,18 @@ import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
 import dev.faizksen.kursor.watchlist.resources.Res
-import dev.faizksen.kursor.watchlist.resources.pair_detail_added
-import dev.faizksen.kursor.watchlist.resources.pair_detail_cadence
 import dev.faizksen.kursor.watchlist.resources.pair_detail_change_provider
 import dev.faizksen.kursor.watchlist.resources.pair_detail_delete
 import dev.faizksen.kursor.watchlist.resources.pair_detail_flip
 import dev.faizksen.kursor.watchlist.resources.pair_detail_gone
 import dev.faizksen.kursor.watchlist.resources.pair_detail_menu
+import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_added
+import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_cadence
+import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_issuer
+import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_issuer_value
+import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_observed
 import dev.faizksen.kursor.watchlist.resources.pair_detail_no_rate
 import dev.faizksen.kursor.watchlist.resources.pair_detail_quiet
-import dev.faizksen.kursor.watchlist.resources.pair_detail_source
 import dev.faizksen.kursor.watchlist.resources.pair_detail_source_unknown
 import dev.faizksen.kursor.watchlist.resources.watchlist_pair
 import dev.faizksen.kursor.watchlist.addpair.cadenceText
@@ -231,27 +236,7 @@ private fun Watching(
             )
         }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(KursorDimens.sectionHeaderPaddingBottom),
-        ) {
-            Meta(text = sourceText(issuer = issuer, rate = rate))
-
-            state.provider?.let { provider ->
-                Meta(
-                    text = stringResource(
-                        Res.string.pair_detail_cadence,
-                        cadenceText(provider.cadence),
-                    ),
-                )
-            }
-
-            Meta(
-                text = stringResource(
-                    Res.string.pair_detail_added,
-                    rememberLongDateText(state.watched.watchedPair.addedOn()),
-                ),
-            )
-        }
+        MetaCard(state = state, issuer = issuer, rate = rate)
     }
 }
 
@@ -324,26 +309,6 @@ private fun PairMenu(
 }
 
 @Composable
-private fun sourceText(issuer: String?, rate: RatePoint?): String = when {
-    issuer == null -> stringResource(Res.string.pair_detail_source_unknown)
-    rate == null -> issuer
-    else -> stringResource(
-        Res.string.pair_detail_source,
-        issuer,
-        rememberLongDateText(rate.date),
-    )
-}
-
-@Composable
-private fun Meta(text: String) {
-    Text(
-        text = text,
-        style = KursorTheme.typography.labelMedium,
-        color = KursorTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
 private fun Message(text: String) {
     Text(
         text = text,
@@ -351,6 +316,101 @@ private fun Message(text: String) {
         color = KursorTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(horizontal = KursorDimens.screenHorizontalPadding),
+    )
+}
+
+@Composable
+private fun MetaCard(
+    state: PairDetailUiState.Watching,
+    issuer: String?,
+    rate: RatePoint?,
+) {
+    Surface(
+        color = KursorTheme.colorScheme.surface,
+        shape = RoundedCornerShape(KursorRadius.card),
+        border = BorderStroke(
+            width = KursorDimens.hairline,
+            color = KursorTheme.colorScheme.outlineVariant,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(
+                horizontal = KursorDimens.cardPaddingHorizontal,
+                vertical = KursorDimens.metaCardPaddingVertical,
+            ),
+        ) {
+            MetaRow(
+                label = stringResource(Res.string.pair_detail_meta_issuer),
+                value = issuerText(state = state, issuer = issuer),
+                first = true,
+            )
+
+            rate?.let { point ->
+                MetaRow(
+                    label = stringResource(Res.string.pair_detail_meta_observed),
+                    value = rememberLongDateText(point.date),
+                )
+            }
+
+            state.provider?.let { provider ->
+                MetaRow(
+                    label = stringResource(Res.string.pair_detail_meta_cadence),
+                    value = cadenceText(provider.cadence),
+                )
+            }
+
+            MetaRow(
+                label = stringResource(Res.string.pair_detail_meta_added),
+                value = rememberLongDateText(state.watched.watchedPair.addedOn()),
+            )
+        }
+    }
+}
+
+@Composable
+private fun MetaRow(label: String, value: String, first: Boolean = false) {
+    Column {
+        if (!first) {
+            HorizontalDivider(
+                thickness = KursorDimens.hairline,
+                color = KursorTheme.colorScheme.outlineVariant,
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(KursorDimens.metaRowSpacing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = KursorDimens.metaRowPaddingVertical),
+        ) {
+            Text(
+                text = label,
+                style = KursorTheme.typography.bodyMedium,
+                color = KursorTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text(
+                text = value,
+                style = KursorTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = KursorTheme.colorScheme.onSurface,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun issuerText(state: PairDetailUiState.Watching, issuer: String?): String = when {
+    issuer == null -> stringResource(Res.string.pair_detail_source_unknown)
+
+    state.provider == null -> issuer
+
+    else -> stringResource(
+        Res.string.pair_detail_meta_issuer_value,
+        state.provider.key.key,
+        issuer,
     )
 }
 

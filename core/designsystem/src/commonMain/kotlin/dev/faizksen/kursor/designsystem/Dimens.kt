@@ -50,6 +50,10 @@ object KursorDimens {
     val chartPlaceholderIcon = 28.dp
     val chipPaddingVertical = 6.dp
     val extremeCardSpacing = 2.dp
+    val hairline = 1.dp
+    val metaCardPaddingVertical = 4.dp
+    val metaRowPaddingVertical = 10.dp
+    val metaRowSpacing = 12.dp
 }
 
 object KursorRadius {
