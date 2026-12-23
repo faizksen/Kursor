@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist.pairdetail
+package dev.faizksen.kursor.pairdetail
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -29,19 +29,19 @@ import dev.faizksen.kursor.format.numberFormats
 import dev.faizksen.kursor.model.HistoryPeriod
 import dev.faizksen.kursor.model.PairHistory
 import dev.faizksen.kursor.model.RateChange
-import dev.faizksen.kursor.watchlist.rememberShortDateText
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_change
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_description
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_loading
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_maximum
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_minimum
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_one_point
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_one_publication
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_over
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_since
-import dev.faizksen.kursor.watchlist.resources.pair_detail_period_month
-import dev.faizksen.kursor.watchlist.resources.pair_detail_period_quarter
-import dev.faizksen.kursor.watchlist.resources.pair_detail_period_year
+import dev.faizksen.kursor.ui.rememberShortDateText
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_change
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_description
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_loading
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_maximum
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_minimum
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_one_point
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_one_publication
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_over
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_since
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_period_month
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_period_quarter
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_period_year
 import kotlinx.coroutines.delay
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.minus
@@ -93,26 +93,26 @@ import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
-import dev.faizksen.kursor.watchlist.resources.Res
-import dev.faizksen.kursor.watchlist.resources.pair_detail_change_provider
-import dev.faizksen.kursor.watchlist.resources.pair_detail_delete
-import dev.faizksen.kursor.watchlist.resources.pair_detail_flip
-import dev.faizksen.kursor.watchlist.resources.pair_detail_gone
-import dev.faizksen.kursor.watchlist.resources.pair_detail_menu
-import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_added
-import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_cadence
-import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_issuer
-import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_issuer_value
-import dev.faizksen.kursor.watchlist.resources.pair_detail_meta_observed
-import dev.faizksen.kursor.watchlist.resources.pair_detail_no_rate
-import dev.faizksen.kursor.watchlist.resources.pair_detail_quiet
-import dev.faizksen.kursor.watchlist.resources.pair_detail_source_unknown
-import dev.faizksen.kursor.watchlist.resources.watchlist_pair
-import dev.faizksen.kursor.watchlist.addpair.cadenceText
-import dev.faizksen.kursor.watchlist.displayedPair
-import dev.faizksen.kursor.watchlist.displayedValue
-import dev.faizksen.kursor.watchlist.rememberLongDateText
-import dev.faizksen.kursor.watchlist.rememberRateValueText
+import dev.faizksen.kursor.pairdetail.resources.Res
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_change_provider
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_delete
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_flip
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_gone
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_menu
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_meta_added
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_meta_cadence
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_meta_issuer
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_meta_issuer_value
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_meta_observed
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_no_rate
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_quiet
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_source_unknown
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_pair
+import dev.faizksen.kursor.ui.cadenceText
+import dev.faizksen.kursor.ui.displayedPair
+import dev.faizksen.kursor.ui.displayedValue
+import dev.faizksen.kursor.ui.rememberLongDateText
+import dev.faizksen.kursor.ui.rememberRateValueText
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -768,7 +768,7 @@ private fun chartDescription(
     return stringResource(
         Res.string.pair_detail_chart_description,
         state.watched.watchedPair.displayedPair().let { shown ->
-            stringResource(Res.string.watchlist_pair, shown.base.code, shown.quote.code)
+            stringResource(Res.string.pair_detail_pair, shown.base.code, shown.quote.code)
         },
         periodText(history.period),
         rememberRateValueText(history.points.first().value),
@@ -819,7 +819,7 @@ private fun Centred(content: @Composable () -> Unit) {
 @Composable
 private fun PairDetailUiState.titleText(): String = if (this is PairDetailUiState.Watching) {
     watched.watchedPair.displayedPair().let { shown ->
-        stringResource(Res.string.watchlist_pair, shown.base.code, shown.quote.code)
+        stringResource(Res.string.pair_detail_pair, shown.base.code, shown.quote.code)
     }
 } else {
     ""

@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist
+package dev.faizksen.kursor.ui
 
 import dev.faizksen.kursor.format.ShortTimeSkeleton
 import dev.faizksen.kursor.format.dateTimeFormatsUsing

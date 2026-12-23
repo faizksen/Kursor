@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cadence_daily">daily</string>
+    <string name="cadence_weekly">weekly</string>
+    <string name="cadence_monthly">monthly</string>
+    <string name="cadence_quarterly">quarterly</string>
+    <string name="cadence_unknown">cadence unknown</string>
+</resources>

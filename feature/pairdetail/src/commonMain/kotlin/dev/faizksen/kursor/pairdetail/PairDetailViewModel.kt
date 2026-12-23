@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist.pairdetail
+package dev.faizksen.kursor.pairdetail
 
 import androidx.lifecycle.viewModelScope
 import dev.faizksen.kursor.domain.DeletePairUseCase

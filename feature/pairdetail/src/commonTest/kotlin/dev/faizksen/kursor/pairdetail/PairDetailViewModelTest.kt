@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist.pairdetail
+package dev.faizksen.kursor.pairdetail
 
 import app.cash.turbine.test
 import dev.faizksen.kursor.model.CurrencyCode

@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist
+package dev.faizksen.kursor.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -10,7 +10,7 @@ private const val MinimumFractionDigits = 2
 private const val MaximumFractionDigits = 5
 
 @Composable
-internal fun rememberRateValueText(value: Rate): String {
+fun rememberRateValueText(value: Rate): String {
     val languageTag = LocalLocale.current.toLanguageTag()
 
     return remember(value, languageTag) {

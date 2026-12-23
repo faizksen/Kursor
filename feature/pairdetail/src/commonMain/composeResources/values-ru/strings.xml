@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pair_detail_pair">%1$s → %2$s</string>
+    <string name="pair_detail_menu">Ещё</string>
+    <string name="pair_detail_change_provider">Сменить источник</string>
+    <string name="pair_detail_source_unknown">Источник ещё не выбран</string>
+    <string name="pair_detail_no_rate">Курса пока нет</string>
+    <string name="pair_detail_quiet">%1$s ничего не публикует с %2$s — выберите для этой пары другой источник.</string>
+    <string name="pair_detail_gone">Этой пары больше нет в списке</string>
+    <string name="pair_detail_delete">Удалить пару</string>
+    <string name="pair_detail_flip">Перевернуть</string>
+    <string name="pair_detail_period_month">30 дней</string>
+    <string name="pair_detail_period_quarter">90 дней</string>
+    <string name="pair_detail_period_year">год</string>
+    <string name="pair_detail_chart_loading">Загружаю историю за год. Обычно это меньше минуты.</string>
+    <string name="pair_detail_chart_one_point">Пока одна публикация. Линия появится со следующей.</string>
+    <string name="pair_detail_chart_no_data">нет данных</string>
+    <string name="pair_detail_chart_over">за %1$s</string>
+    <string name="pair_detail_chart_since">с %1$s</string>
+    <string name="pair_detail_chart_change">%1$s (%2$s %)</string>
+    <string name="pair_detail_chart_minimum">Минимум · %1$s</string>
+    <string name="pair_detail_chart_maximum">Максимум · %1$s</string>
+    <string name="pair_detail_chart_description">График %1$s за %2$s: с %3$s до %4$s, изменение %5$s %. Минимум %6$s %7$s, максимум %8$s %9$s.</string>
+    <string name="pair_detail_chart_one_publication">Одна публикация</string>
+    <string name="pair_detail_meta_issuer">Чей курс</string>
+    <string name="pair_detail_meta_observed">Курс на</string>
+    <string name="pair_detail_meta_cadence">Публикует</string>
+    <string name="pair_detail_meta_added">В списке с</string>
+    <string name="pair_detail_meta_issuer_value">%1$s · %2$s</string>
+</resources>

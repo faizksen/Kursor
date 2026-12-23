@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist.pairdetail
+package dev.faizksen.kursor.pairdetail
 
 import dev.faizksen.kursor.model.HistoryPeriod
 import dev.faizksen.kursor.model.PairHistory

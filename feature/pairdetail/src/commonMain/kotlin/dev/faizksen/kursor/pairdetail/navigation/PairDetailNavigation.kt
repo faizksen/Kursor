@@ -1,10 +1,10 @@
-package dev.faizksen.kursor.watchlist.navigation
+package dev.faizksen.kursor.pairdetail.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import dev.faizksen.kursor.watchlist.pairdetail.PairDetailScreen
+import dev.faizksen.kursor.pairdetail.PairDetailScreen
 import kotlinx.serialization.Serializable
 
 @Serializable

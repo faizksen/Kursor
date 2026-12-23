@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist.pairdetail
+package dev.faizksen.kursor.pairdetail
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

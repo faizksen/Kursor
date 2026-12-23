@@ -29,8 +29,8 @@ import dev.faizksen.kursor.watchlist.navigation.addPairScreen
 import dev.faizksen.kursor.watchlist.navigation.changeProviderScreen
 import dev.faizksen.kursor.watchlist.navigation.navigateToChangeProvider
 import dev.faizksen.kursor.watchlist.navigation.navigateToAddPair
-import dev.faizksen.kursor.watchlist.navigation.navigateToPairDetail
-import dev.faizksen.kursor.watchlist.navigation.pairDetailScreen
+import dev.faizksen.kursor.pairdetail.navigation.navigateToPairDetail
+import dev.faizksen.kursor.pairdetail.navigation.pairDetailScreen
 import dev.faizksen.kursor.watchlist.navigation.watchlistScreen
 
 @Composable

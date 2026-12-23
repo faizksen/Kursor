@@ -1,6 +1,7 @@
 package dev.faizksen.kursor.di
 
 import dev.faizksen.kursor.domain.di.domainModule
+import dev.faizksen.kursor.pairdetail.di.pairDetailModule
 import dev.faizksen.kursor.settings.di.settingsModule
 import dev.faizksen.kursor.ui.MainViewModel
 import dev.faizksen.kursor.watchlist.di.watchlistModule
@@ -11,6 +12,7 @@ val appModule = module {
     includes(
         domainModule,
         watchlistModule,
+        pairDetailModule,
         settingsModule,
     )
 

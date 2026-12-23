@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist.pairdetail
+package dev.faizksen.kursor.pairdetail
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -41,8 +41,8 @@ import dev.faizksen.kursor.format.numberFormats
 import dev.faizksen.kursor.model.PairHistory
 import dev.faizksen.kursor.model.PublishCadence
 import dev.faizksen.kursor.model.RatePoint
-import dev.faizksen.kursor.watchlist.resources.Res
-import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_no_data
+import dev.faizksen.kursor.pairdetail.resources.Res
+import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_no_data
 import kotlinx.datetime.LocalDate
 import kotlin.math.abs
 import kotlin.math.roundToInt

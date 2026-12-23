@@ -13,6 +13,7 @@ kotlin {
             api(project(":core:designsystem"))
             api(project(":core:domain"))
             api(project(":feature:watchlist"))
+            api(project(":feature:pairdetail"))
             api(project(":feature:settings"))
             api(project(":feature:converter"))
             api(project(":feature:alerts"))

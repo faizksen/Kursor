@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.kursor.kmp.library)
+    alias(libs.plugins.kursor.kmp.compose)
 }
 
 kotlin {
@@ -11,9 +11,17 @@ kotlin {
         commonMain.dependencies {
             api(libs.compose.lifecycle.viewmodel)
             api(libs.kotlinx.coroutines.core)
+            api(project(":core:model"))
+            implementation(project(":core:format"))
+            implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
     }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "dev.faizksen.kursor.ui.resources"
 }

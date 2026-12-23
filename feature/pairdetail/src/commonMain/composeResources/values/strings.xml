@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pair_detail_pair">%1$s → %2$s</string>
+    <string name="pair_detail_menu">More</string>
+    <string name="pair_detail_change_provider">Change source</string>
+    <string name="pair_detail_source_unknown">No source yet</string>
+    <string name="pair_detail_no_rate">No rate yet</string>
+    <string name="pair_detail_quiet">%1$s has published nothing since %2$s — pick another source for this pair.</string>
+    <string name="pair_detail_gone">This pair is no longer on the list</string>
+    <string name="pair_detail_delete">Delete pair</string>
+    <string name="pair_detail_flip">Flip</string>
+    <string name="pair_detail_period_month">30 days</string>
+    <string name="pair_detail_period_quarter">90 days</string>
+    <string name="pair_detail_period_year">year</string>
+    <string name="pair_detail_chart_loading">Loading a year of history. Usually under a minute.</string>
+    <string name="pair_detail_chart_one_point">Only one publication so far. The line appears with the next one.</string>
+    <string name="pair_detail_chart_no_data">no data</string>
+    <string name="pair_detail_chart_over">over %1$s</string>
+    <string name="pair_detail_chart_since">since %1$s</string>
+    <string name="pair_detail_chart_change">%1$s (%2$s %)</string>
+    <string name="pair_detail_chart_minimum">Minimum · %1$s</string>
+    <string name="pair_detail_chart_maximum">Maximum · %1$s</string>
+    <string name="pair_detail_chart_description">Chart %1$s over %2$s: from %3$s to %4$s, change %5$s %. Minimum %6$s on %7$s, maximum %8$s on %9$s.</string>
+    <string name="pair_detail_chart_one_publication">One publication</string>
+    <string name="pair_detail_meta_issuer">Whose rate</string>
+    <string name="pair_detail_meta_observed">Rate for</string>
+    <string name="pair_detail_meta_cadence">Publishes</string>
+    <string name="pair_detail_meta_added">On the list since</string>
+    <string name="pair_detail_meta_issuer_value">%1$s · %2$s</string>
+</resources>

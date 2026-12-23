@@ -1,4 +1,4 @@
-package dev.faizksen.kursor.watchlist.pairdetail
+package dev.faizksen.kursor.pairdetail
 
 import dev.faizksen.kursor.domain.breaksTheLine
 import dev.faizksen.kursor.model.PairHistory

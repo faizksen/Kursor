@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cadence_daily">ежедневно</string>
+    <string name="cadence_weekly">раз в неделю</string>
+    <string name="cadence_monthly">раз в месяц</string>
+    <string name="cadence_quarterly">раз в квартал</string>
+    <string name="cadence_unknown">частота неизвестна</string>
+</resources>
