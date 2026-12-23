@@ -39,8 +39,6 @@
     <string name="alerts_badge_fired">сработало %1$s</string>
     <string name="alerts_badge_fired_once">сработало %1$s · снято</string>
     <string name="alerts_badge_fired_pause">сработало %1$s · пауза 24 ч</string>
-    <string name="alerts_blocked">Уведомления выключены — оповещения не придут</string>
-    <string name="alerts_blocked_action">Включить</string>
     <string name="alerts_ask_title">Уведомления выключены</string>
     <string name="alerts_ask_text">Оповещение не придёт, пока уведомления Kursor выключены. Их можно включить в системных настройках.</string>
     <string name="alerts_ask_settings">Открыть настройки</string>

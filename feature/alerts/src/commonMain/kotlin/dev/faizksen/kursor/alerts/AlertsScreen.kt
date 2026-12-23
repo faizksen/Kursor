@@ -47,8 +47,6 @@ import dev.faizksen.kursor.alerts.resources.alerts_badge_fired_once
 import dev.faizksen.kursor.alerts.resources.alerts_badge_fired_pause
 import dev.faizksen.kursor.alerts.resources.alerts_badge_off
 import dev.faizksen.kursor.alerts.resources.alerts_badge_waiting
-import dev.faizksen.kursor.alerts.resources.alerts_blocked
-import dev.faizksen.kursor.alerts.resources.alerts_blocked_action
 import dev.faizksen.kursor.alerts.resources.alerts_fire_above
 import dev.faizksen.kursor.alerts.resources.alerts_fire_below
 import dev.faizksen.kursor.alerts.resources.alerts_history_header
@@ -85,8 +83,6 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AlertsScreen(viewModel: AlertsViewModel = koinViewModel()) {
     val state by viewModel.screenState.collectAsStateWithLifecycle()
 
-    val listing = state as? AlertsUiState.Listing
-
     var armed by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
@@ -95,12 +91,9 @@ fun AlertsScreen(viewModel: AlertsViewModel = koinViewModel()) {
         }
     }
 
-    val access = rememberNotifyAccess(
-        needed = listing?.rules?.any { rule -> rule.enabled } == true,
-        ask = armed,
-    )
+    val access = rememberNotifyAccess(ask = armed)
 
-    AlertsContent(state = state, access = access, onAction = viewModel::obtainAction)
+    AlertsContent(state = state, onAction = viewModel::obtainAction)
 
     if (access.asking) {
         NotifyDialog(onSettings = access.openSettings, onDismiss = access.dismissAsk)
@@ -108,11 +101,7 @@ fun AlertsScreen(viewModel: AlertsViewModel = koinViewModel()) {
 }
 
 @Composable
-internal fun AlertsContent(
-    state: AlertsUiState,
-    access: NotifyAccess,
-    onAction: (AlertsUiAction) -> Unit,
-) {
+internal fun AlertsContent(state: AlertsUiState, onAction: (AlertsUiAction) -> Unit) {
     Scaffold(
         containerColor = KursorTheme.colorScheme.background,
         topBar = { RootTopBar(title = stringResource(Res.string.alerts_title)) },
@@ -145,11 +134,7 @@ internal fun AlertsContent(
                     text = stringResource(Res.string.alerts_nothing_watched),
                 )
 
-                is AlertsUiState.Listing -> Listing(
-                    state = state,
-                    access = access,
-                    onAction = onAction,
-                )
+                is AlertsUiState.Listing -> Listing(state = state, onAction = onAction)
             }
         }
     }
@@ -158,11 +143,7 @@ internal fun AlertsContent(
 }
 
 @Composable
-private fun Listing(
-    state: AlertsUiState.Listing,
-    access: NotifyAccess,
-    onAction: (AlertsUiAction) -> Unit,
-) {
+private fun Listing(state: AlertsUiState.Listing, onAction: (AlertsUiAction) -> Unit) {
     LazyColumn(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             start = KursorDimens.screenHorizontalPadding,
@@ -171,10 +152,6 @@ private fun Listing(
         ),
         modifier = Modifier.fillMaxSize(),
     ) {
-        if (access.blocked) {
-            item { BlockedNote(onClick = access.openSettings) }
-        }
-
         item { SectionHeader(text = stringResource(Res.string.alerts_rules_header)) }
 
         item {
@@ -262,44 +239,6 @@ private fun NotifyDialog(onSettings: () -> Unit, onDismiss: () -> Unit) {
             )
         },
     )
-}
-
-@Composable
-private fun BlockedNote(onClick: () -> Unit) {
-    Surface(
-        color = KursorTheme.colors.staleContainer,
-        shape = RoundedCornerShape(KursorRadius.card),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = KursorDimens.sectionHeaderPaddingTop),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(KursorDimens.metaRowSpacing),
-            modifier = Modifier.padding(
-                horizontal = KursorDimens.cardPaddingHorizontal,
-                vertical = KursorDimens.cardPaddingVertical,
-            ),
-        ) {
-            Text(
-                text = stringResource(Res.string.alerts_blocked),
-                style = KursorTheme.typography.bodyMedium,
-                color = KursorTheme.colors.stale,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(Res.string.alerts_blocked_action),
-                style = KursorTextStyles.buttonSmall,
-                color = KursorTheme.colors.stale,
-                modifier = Modifier
-                    .clickable(onClick = onClick)
-                    .padding(
-                        horizontal = KursorDimens.quickAmountPaddingHorizontal,
-                        vertical = KursorDimens.quickAmountPaddingVertical,
-                    ),
-            )
-        }
-    }
 }
 
 @Composable

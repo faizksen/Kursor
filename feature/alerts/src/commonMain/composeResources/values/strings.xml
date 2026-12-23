@@ -39,8 +39,6 @@
     <string name="alerts_badge_fired">fired %1$s</string>
     <string name="alerts_badge_fired_once">fired %1$s · switched off</string>
     <string name="alerts_badge_fired_pause">fired %1$s · paused 24 h</string>
-    <string name="alerts_blocked">Notifications are off — alerts will not arrive</string>
-    <string name="alerts_blocked_action">Turn on</string>
     <string name="alerts_ask_title">Notifications are off</string>
     <string name="alerts_ask_text">No alert will arrive while Kursor notifications are off. You can turn them on in the system settings.</string>
     <string name="alerts_ask_settings">Open settings</string>

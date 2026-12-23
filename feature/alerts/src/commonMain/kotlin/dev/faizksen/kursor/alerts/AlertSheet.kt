@@ -29,7 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -84,7 +84,7 @@ internal fun AlertSheet(state: AlertsUiState, onAction: (AlertsUiAction) -> Unit
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    val wide = currentWindowAdaptiveInfo().isShortOnHeight()
+    val wide = currentWindowAdaptiveInfoV2().isShortOnHeight()
 
     ModalBottomSheet(
         onDismissRequest = { onAction(AlertsUiAction.SheetDismissed) },

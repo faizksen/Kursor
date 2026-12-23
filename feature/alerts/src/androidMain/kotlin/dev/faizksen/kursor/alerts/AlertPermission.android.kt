@@ -21,7 +21,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 @Composable
-actual fun rememberNotifyAccess(needed: Boolean, ask: Boolean): NotifyAccess {
+actual fun rememberNotifyAccess(ask: Boolean): NotifyAccess {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(context.notificationsEnabled()) }
     var asked by remember { mutableStateOf(false) }
@@ -55,7 +55,6 @@ actual fun rememberNotifyAccess(needed: Boolean, ask: Boolean): NotifyAccess {
     }
 
     return NotifyAccess(
-        blocked = needed && !enabled && !context.canAskAgain(),
         asking = asking && !enabled,
         dismissAsk = { asking = false },
         openSettings = {
