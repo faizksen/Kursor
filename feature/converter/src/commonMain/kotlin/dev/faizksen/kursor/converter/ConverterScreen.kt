@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -73,6 +74,7 @@ import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTextStyles
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.designsystem.components.RootTopBar
+import dev.faizksen.kursor.designsystem.components.ShimmerBar
 import dev.faizksen.kursor.domain.ConversionRate
 import dev.faizksen.kursor.model.Amount
 import dev.faizksen.kursor.model.CurrencyCode
@@ -183,6 +185,7 @@ private fun Fields(
             code = state.given,
             text = state.textOf(ConverterField.GIVEN),
             active = state.editing == ConverterField.GIVEN,
+            waiting = state.waitingIn(ConverterField.GIVEN),
             onFocused = { onAction(ConverterUiAction.FieldFocused(ConverterField.GIVEN)) },
             onTyped = { typed ->
                 onAction(ConverterUiAction.AmountTyped(ConverterField.GIVEN, typed))
@@ -198,6 +201,7 @@ private fun Fields(
             code = state.taken,
             text = state.textOf(ConverterField.TAKEN),
             active = state.editing == ConverterField.TAKEN,
+            waiting = state.waitingIn(ConverterField.TAKEN),
             onFocused = { onAction(ConverterUiAction.FieldFocused(ConverterField.TAKEN)) },
             onTyped = { typed ->
                 onAction(ConverterUiAction.AmountTyped(ConverterField.TAKEN, typed))
@@ -234,6 +238,7 @@ private fun AmountField(
     code: CurrencyCode,
     text: String,
     active: Boolean,
+    waiting: Boolean,
     onFocused: () -> Unit,
     onTyped: (String) -> Unit,
     onCurrencyClick: () -> Unit,
@@ -271,6 +276,16 @@ private fun AmountField(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(KursorDimens.fieldValueSpacing),
             ) {
+                if (waiting) {
+                    ShimmerBar(
+                        height = KursorDimens.amountLineHeight,
+                        modifier = Modifier.weight(ShimmerWidthShare),
+                    )
+                    Spacer(modifier = Modifier.weight(1f - ShimmerWidthShare))
+                    CurrencyChip(code = code, onClick = onCurrencyClick)
+                    return@Row
+                }
+
                 val fieldState = rememberTextFieldState(text)
                 val shown by rememberUpdatedState(text)
 
@@ -671,6 +686,9 @@ private fun ConversionRate.issuerNames(): String = when (issuers.size) {
     )
 }
 
+private fun ConverterUiState.Converting.waitingIn(field: ConverterField): Boolean =
+    searching && field != editing
+
 @Composable
 private fun ConverterUiState.Converting.textOf(field: ConverterField): String =
     if (field == editing) {
@@ -682,6 +700,8 @@ private fun ConverterUiState.Converting.textOf(field: ConverterField): String =
 private fun String.dropCents(): String = substringBeforeLast(',').substringBeforeLast('.')
 
 private val QuickAmounts = listOf(100L, 500L, 1_000L, 5_000L)
+
+private const val ShimmerWidthShare = 0.55f
 
 private const val GlyphGrid = 24f
 private const val GlyphStroke = 2f

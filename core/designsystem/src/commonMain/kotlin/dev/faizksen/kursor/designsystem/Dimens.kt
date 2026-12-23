@@ -71,6 +71,7 @@ object KursorDimens {
     val sheetRowPaddingVertical = 12.dp
     val radioSize = 20.dp
     val radioDotSize = 10.dp
+    val amountLineHeight = 36.dp
 }
 
 object KursorRadius {
