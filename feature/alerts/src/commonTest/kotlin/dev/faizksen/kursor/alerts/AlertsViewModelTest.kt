@@ -1,6 +1,7 @@
 package dev.faizksen.kursor.alerts
 
 import dev.faizksen.kursor.model.AlertDirection
+import dev.faizksen.kursor.model.AlertMode
 import dev.faizksen.kursor.model.AlertFire
 import dev.faizksen.kursor.model.AlertRule
 import dev.faizksen.kursor.model.CurrencyCode
@@ -49,7 +50,8 @@ class AlertsViewModelTest {
         val watchedPairId: Long,
         val direction: AlertDirection,
         val threshold: Rate,
-        val pauseAfterFire: Boolean,
+        val mode: AlertMode,
+        val enabled: Boolean,
     )
 
     @BeforeTest
@@ -66,8 +68,8 @@ class AlertsViewModelTest {
         observeAlertRules = { rules },
         observeAlertFires = { fires },
         observeWatchlist = { watchlist },
-        saveAlertRule = { id, watchedPairId, direction, threshold, pauseAfterFire ->
-            saved = saved + Saved(id, watchedPairId, direction, threshold, pauseAfterFire)
+        saveAlertRule = { id, watchedPairId, direction, threshold, mode, enabled ->
+            saved = saved + Saved(id, watchedPairId, direction, threshold, mode, enabled)
             id ?: 7L
         },
         setAlertEnabled = { id, enabled -> toggled = toggled + (id to enabled) },
@@ -115,7 +117,7 @@ class AlertsViewModelTest {
         direction: AlertDirection = AlertDirection.ABOVE,
         threshold: String = "4.3",
         enabled: Boolean = true,
-        pauseAfterFire: Boolean = false,
+        mode: AlertMode = AlertMode.REPEAT,
     ) = AlertRule(
         id = id,
         watchedPairId = watchedPairId,
@@ -124,7 +126,7 @@ class AlertsViewModelTest {
         direction = direction,
         threshold = checkNotNull(Rate.parse(threshold)),
         enabled = enabled,
-        pauseAfterFire = pauseAfterFire,
+        mode = mode,
         lastFiredAt = null,
     )
 
@@ -162,7 +164,7 @@ class AlertsViewModelTest {
         viewModel.obtainAction(AlertsUiAction.PairPicked(2))
         viewModel.obtainAction(AlertsUiAction.DirectionPicked(AlertDirection.BELOW))
         viewModel.obtainAction(AlertsUiAction.ThresholdTyped("1,05"))
-        viewModel.obtainAction(AlertsUiAction.PauseToggled(true))
+        viewModel.obtainAction(AlertsUiAction.ModePicked(AlertMode.ONCE))
         viewModel.obtainAction(AlertsUiAction.SaveClicked)
         runCurrent()
 
@@ -173,7 +175,8 @@ class AlertsViewModelTest {
                     watchedPairId = 2,
                     direction = AlertDirection.BELOW,
                     threshold = checkNotNull(Rate.parse("1.05")),
-                    pauseAfterFire = true,
+                    mode = AlertMode.ONCE,
+                    enabled = true,
                 )
             ),
             saved,
@@ -200,7 +203,7 @@ class AlertsViewModelTest {
     @Test
     fun `tapping a rule opens it for editing`() = runTest {
         watchlist.value = listOf(watched(1, CurrencyPair(EUR, PLN), NBP, "4.2718"))
-        rules.value = listOf(rule(id = 5, threshold = "4.5", pauseAfterFire = true))
+        rules.value = listOf(rule(id = 5, threshold = "4.5", mode = AlertMode.ONCE))
 
         val viewModel = listing()
         viewModel.obtainAction(AlertsUiAction.RuleClicked(5))
@@ -209,7 +212,7 @@ class AlertsViewModelTest {
 
         assertEquals(5L, draft.ruleId)
         assertEquals("4.5", draft.threshold)
-        assertTrue(draft.pauseAfterFire)
+        assertEquals(AlertMode.ONCE, draft.mode)
         assertEquals(checkNotNull(Rate.parse("4.2718")), draft.currentRate)
     }
 

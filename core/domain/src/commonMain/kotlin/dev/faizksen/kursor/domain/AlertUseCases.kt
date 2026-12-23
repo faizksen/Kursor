@@ -4,6 +4,7 @@ import dev.faizksen.kursor.data.AlertsRepository
 import dev.faizksen.kursor.data.RatesRepository
 import dev.faizksen.kursor.model.AlertDirection
 import dev.faizksen.kursor.model.AlertFire
+import dev.faizksen.kursor.model.AlertMode
 import dev.faizksen.kursor.model.AlertRule
 import dev.faizksen.kursor.model.Rate
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +26,8 @@ fun interface SaveAlertRuleUseCase {
         watchedPairId: Long,
         direction: AlertDirection,
         threshold: Rate,
-        pauseAfterFire: Boolean,
+        mode: AlertMode,
+        enabled: Boolean,
     ): Long
 }
 
@@ -37,8 +39,13 @@ fun interface DeleteAlertRuleUseCase {
     suspend operator fun invoke(id: Long)
 }
 
+data class FiredAlert(
+    val fire: AlertFire,
+    val switchedOff: Boolean,
+)
+
 fun interface CheckAlertsUseCase {
-    suspend operator fun invoke(): List<AlertFire>
+    suspend operator fun invoke(): List<FiredAlert>
 }
 
 internal class ObserveAlertRulesUseCaseImpl(
@@ -61,13 +68,15 @@ internal class SaveAlertRuleUseCaseImpl(
         watchedPairId: Long,
         direction: AlertDirection,
         threshold: Rate,
-        pauseAfterFire: Boolean,
+        mode: AlertMode,
+        enabled: Boolean,
     ): Long = alertsRepository.save(
         id = id,
         watchedPairId = watchedPairId,
         direction = direction,
         threshold = threshold,
-        pauseAfterFire = pauseAfterFire,
+        mode = mode,
+        enabled = enabled,
     )
 }
 
@@ -85,6 +94,10 @@ internal class DeleteAlertRuleUseCaseImpl(
 }
 
 internal val AlertSilence = 1.hours
+internal val AlertPause = 24.hours
+
+internal fun AlertRule.silence(): kotlin.time.Duration =
+    if (mode == AlertMode.PAUSE) AlertPause else AlertSilence
 
 internal class CheckAlertsUseCaseImpl(
     private val alertsRepository: AlertsRepository,
@@ -92,7 +105,7 @@ internal class CheckAlertsUseCaseImpl(
     private val clock: Clock,
 ) : CheckAlertsUseCase {
 
-    override suspend fun invoke(): List<AlertFire> {
+    override suspend fun invoke(): List<FiredAlert> {
         val rules = alertsRepository.enabledRules()
 
         if (rules.isEmpty()) return emptyList()
@@ -106,20 +119,23 @@ internal class CheckAlertsUseCaseImpl(
 
         return rules.mapNotNull { rule ->
             val point = rates[rule.watchedPairId] ?: return@mapNotNull null
-            val silent = rule.lastFiredAt?.let { fired -> now - fired < AlertSilence } == true
+            val silent = rule.lastFiredAt?.let { fired -> now - fired < rule.silence() } == true
 
             if (silent || !rule.matches(point.value)) return@mapNotNull null
 
             alertsRepository.recordFire(rule = rule, value = point.value, firedAt = now)
 
-            AlertFire(
-                id = 0,
-                ruleId = rule.id,
-                pair = rule.pair,
-                direction = rule.direction,
-                threshold = rule.threshold,
-                value = point.value,
-                firedAt = now,
+            FiredAlert(
+                fire = AlertFire(
+                    id = 0,
+                    ruleId = rule.id,
+                    pair = rule.pair,
+                    direction = rule.direction,
+                    threshold = rule.threshold,
+                    value = point.value,
+                    firedAt = now,
+                ),
+                switchedOff = rule.mode == AlertMode.ONCE,
             )
         }
     }

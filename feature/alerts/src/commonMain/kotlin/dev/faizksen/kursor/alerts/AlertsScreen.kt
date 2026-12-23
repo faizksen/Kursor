@@ -29,9 +29,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.faizksen.kursor.alerts.resources.Res
+import dev.faizksen.kursor.alerts.resources.alerts_badge_fired
+import dev.faizksen.kursor.alerts.resources.alerts_badge_fired_once
+import dev.faizksen.kursor.alerts.resources.alerts_badge_fired_pause
+import dev.faizksen.kursor.alerts.resources.alerts_badge_off
+import dev.faizksen.kursor.alerts.resources.alerts_badge_waiting
 import dev.faizksen.kursor.alerts.resources.alerts_fire_above
 import dev.faizksen.kursor.alerts.resources.alerts_fire_below
 import dev.faizksen.kursor.alerts.resources.alerts_history_header
@@ -41,6 +47,9 @@ import dev.faizksen.kursor.alerts.resources.alerts_no_issuer
 import dev.faizksen.kursor.alerts.resources.alerts_no_rules
 import dev.faizksen.kursor.alerts.resources.alerts_nothing_watched
 import dev.faizksen.kursor.alerts.resources.alerts_pair_label
+import dev.faizksen.kursor.alerts.resources.alerts_row_once
+import dev.faizksen.kursor.alerts.resources.alerts_row_pause
+import dev.faizksen.kursor.alerts.resources.alerts_row_repeat
 import dev.faizksen.kursor.alerts.resources.alerts_rule_above
 import dev.faizksen.kursor.alerts.resources.alerts_rule_below
 import dev.faizksen.kursor.alerts.resources.alerts_rules_header
@@ -50,9 +59,13 @@ import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.designsystem.components.RootTopBar
 import dev.faizksen.kursor.model.AlertDirection
+import dev.faizksen.kursor.model.AlertMode
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.ui.rememberRateValueText
+import dev.faizksen.kursor.ui.rememberShortDateText
 import dev.faizksen.kursor.ui.rememberShortDateTimeText
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -180,6 +193,8 @@ private fun Card(content: @Composable () -> Unit) {
 
 @Composable
 private fun RuleRow(rule: AlertRow, onAction: (AlertsUiAction) -> Unit) {
+    val faded = if (rule.enabled) 1f else DimmedAlpha
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(KursorDimens.metaRowSpacing),
@@ -194,17 +209,28 @@ private fun RuleRow(rule: AlertRow, onAction: (AlertsUiAction) -> Unit) {
             Text(
                 text = rule.pair.label(),
                 style = KursorTheme.typography.titleMedium,
-                color = if (rule.enabled) {
-                    KursorTheme.colorScheme.onSurface
-                } else {
-                    KursorTheme.colorScheme.onSurfaceVariant
-                },
+                color = KursorTheme.colorScheme.onSurface.copy(alpha = faded),
             )
             Text(
                 text = rule.standing(),
                 style = KursorTheme.typography.bodyMedium,
-                color = KursorTheme.colorScheme.onSurfaceVariant,
+                color = KursorTheme.colorScheme.onSurfaceVariant.copy(alpha = faded),
             )
+            Text(
+                text = rule.cadence(),
+                style = KursorTheme.typography.labelSmall,
+                color = KursorTheme.colorScheme.onSurfaceVariant.copy(alpha = faded),
+            )
+
+            val badge = rule.badge()
+
+            if (badge != null) {
+                Badge(
+                    text = badge,
+                    waiting = rule.waiting && rule.enabled && rule.lastFiredAt == null,
+                    modifier = Modifier.padding(top = KursorDimens.extremeCardSpacing),
+                )
+            }
         }
         Switch(
             checked = rule.enabled,
@@ -214,6 +240,33 @@ private fun RuleRow(rule: AlertRow, onAction: (AlertsUiAction) -> Unit) {
             colors = SwitchDefaults.colors(
                 checkedThumbColor = KursorTheme.colorScheme.onPrimary,
                 checkedTrackColor = KursorTheme.colorScheme.primary,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun Badge(text: String, waiting: Boolean, modifier: Modifier = Modifier) {
+    Surface(
+        color = if (waiting) {
+            KursorTheme.colors.staleContainer
+        } else {
+            KursorTheme.colorScheme.surfaceVariant
+        },
+        shape = RoundedCornerShape(KursorRadius.deltaBadge),
+        modifier = modifier,
+    ) {
+        Text(
+            text = text,
+            style = KursorTheme.typography.labelMedium,
+            color = if (waiting) {
+                KursorTheme.colors.stale
+            } else {
+                KursorTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.padding(
+                horizontal = BadgePaddingHorizontal,
+                vertical = BadgePaddingVertical,
             ),
         )
     }
@@ -313,4 +366,42 @@ private fun AlertRow.standing(): String = stringResource(
     provider.key.ifEmpty { stringResource(Res.string.alerts_no_issuer) },
 )
 
+@Composable
+private fun AlertRow.cadence(): String = stringResource(
+    when (mode) {
+        AlertMode.ONCE -> Res.string.alerts_row_once
+        AlertMode.PAUSE -> Res.string.alerts_row_pause
+        AlertMode.REPEAT -> Res.string.alerts_row_repeat
+    }
+)
+
+@Composable
+private fun AlertRow.badge(): String? {
+    val fired = lastFiredAt
+
+    if (fired != null) {
+        val day = rememberShortDateText(
+            fired.toLocalDateTime(TimeZone.currentSystemDefault()).date,
+        )
+
+        return stringResource(
+            when (mode) {
+                AlertMode.ONCE -> Res.string.alerts_badge_fired_once
+                AlertMode.PAUSE -> Res.string.alerts_badge_fired_pause
+                AlertMode.REPEAT -> Res.string.alerts_badge_fired
+            },
+            day,
+        )
+    }
+
+    if (!enabled) return stringResource(Res.string.alerts_badge_off)
+
+    if (waiting) return stringResource(Res.string.alerts_badge_waiting)
+
+    return null
+}
+
 private val SectionLetterSpacing = 0.08.sp
+private val BadgePaddingHorizontal = 8.dp
+private val BadgePaddingVertical = 3.dp
+private const val DimmedAlpha = 0.6f

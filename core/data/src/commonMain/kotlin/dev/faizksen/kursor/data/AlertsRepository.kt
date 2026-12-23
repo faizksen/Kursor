@@ -6,6 +6,7 @@ import dev.faizksen.kursor.database.entities.AlertFireEntity
 import dev.faizksen.kursor.database.entities.AlertRuleEntity
 import dev.faizksen.kursor.model.AlertDirection
 import dev.faizksen.kursor.model.AlertFire
+import dev.faizksen.kursor.model.AlertMode
 import dev.faizksen.kursor.model.AlertRule
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
@@ -24,7 +25,8 @@ interface AlertsRepository {
         watchedPairId: Long,
         direction: AlertDirection,
         threshold: Rate,
-        pauseAfterFire: Boolean,
+        mode: AlertMode,
+        enabled: Boolean,
     ): Long
     suspend fun setEnabled(id: Long, enabled: Boolean)
     suspend fun delete(id: Long)
@@ -54,15 +56,16 @@ internal class AlertsRepositoryImpl(
         watchedPairId: Long,
         direction: AlertDirection,
         threshold: Rate,
-        pauseAfterFire: Boolean,
+        mode: AlertMode,
+        enabled: Boolean,
     ): Long {
         val entity = AlertRuleEntity(
             id = id ?: 0,
             watchedPairId = watchedPairId,
             direction = direction.name,
             threshold = threshold.toPlainString(),
-            enabled = true,
-            pauseAfterFire = pauseAfterFire,
+            enabled = enabled,
+            mode = mode.name,
             lastFiredAt = null,
         )
 
@@ -92,7 +95,7 @@ internal class AlertsRepositoryImpl(
         )
         alertsDao.markFired(id = rule.id, firedAt = firedAt.toEpochMilliseconds())
 
-        if (rule.pauseAfterFire) alertsDao.setEnabled(id = rule.id, enabled = false)
+        if (rule.mode == AlertMode.ONCE) alertsDao.setEnabled(id = rule.id, enabled = false)
     }
 }
 
@@ -107,7 +110,7 @@ private fun AlertRuleWithPair.toAlertRule(): AlertRule = AlertRule(
     direction = AlertDirection.valueOf(rule.direction),
     threshold = Rate.parse(rule.threshold) ?: Rate(0),
     enabled = rule.enabled,
-    pauseAfterFire = rule.pauseAfterFire,
+    mode = runCatching { AlertMode.valueOf(rule.mode) }.getOrDefault(AlertMode.REPEAT),
     lastFiredAt = rule.lastFiredAt?.let(Instant::fromEpochMilliseconds),
 )
 

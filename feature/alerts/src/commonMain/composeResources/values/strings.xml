@@ -14,8 +14,6 @@
     <string name="alerts_below">Below</string>
     <string name="alerts_threshold">Threshold</string>
     <string name="alerts_now">now %1$s</string>
-    <string name="alerts_pause">Pause after it fires</string>
-    <string name="alerts_pause_note">The alert arrives once and the rule pauses itself</string>
     <string name="alerts_save">Save the rule</string>
     <string name="alerts_delete">Delete the rule</string>
     <string name="alerts_rule_above">above %1$s · %2$s</string>
@@ -24,4 +22,21 @@
     <string name="alerts_fire_below">%1$s below %2$s</string>
     <string name="alerts_pair_label">%1$s / %2$s</string>
     <string name="alerts_no_issuer">no issuer picked</string>
+    <string name="alerts_enabled">On</string>
+    <string name="alerts_save_short">Save</string>
+    <string name="alerts_mode">After it fires</string>
+    <string name="alerts_mode_once">Switch off</string>
+    <string name="alerts_mode_pause">Pause 24 h</string>
+    <string name="alerts_mode_repeat">Repeat</string>
+    <string name="alerts_mode_once_note">The rule switches off after the first alert. You can switch it back on in the list.</string>
+    <string name="alerts_mode_pause_note">The rule stays quiet for a day, then watches the rate again.</string>
+    <string name="alerts_mode_repeat_note">The rule speaks up once an hour at most while the rate stays past the mark.</string>
+    <string name="alerts_row_once">fires once</string>
+    <string name="alerts_row_pause">pauses for 24 h after it fires</string>
+    <string name="alerts_row_repeat">repeats</string>
+    <string name="alerts_badge_off">off</string>
+    <string name="alerts_badge_waiting">queued · waiting for a rate</string>
+    <string name="alerts_badge_fired">fired %1$s</string>
+    <string name="alerts_badge_fired_once">fired %1$s · switched off</string>
+    <string name="alerts_badge_fired_pause">fired %1$s · paused 24 h</string>
 </resources>

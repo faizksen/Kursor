@@ -4,8 +4,7 @@ import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import dev.faizksen.kursor.common.di.dispatchersModule
 import dev.faizksen.kursor.database.KursorDatabase
-import dev.faizksen.kursor.database.MigrateSeedingOutOfTheDatabase
-import dev.faizksen.kursor.database.MigrateToProviderPerPair
+import dev.faizksen.kursor.database.KursorMigrations
 import dev.faizksen.kursor.database.dao.AlertsDao
 import dev.faizksen.kursor.database.dao.AppStateDao
 import dev.faizksen.kursor.database.dao.CatalogueDao
@@ -38,7 +37,7 @@ internal fun kursorDatabase(
     clock: Clock,
     queryContext: CoroutineContext,
 ): KursorDatabase = builder
-    .addMigrations(MigrateToProviderPerPair, MigrateSeedingOutOfTheDatabase)
+    .addMigrations(*KursorMigrations)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(queryContext)
     .build()

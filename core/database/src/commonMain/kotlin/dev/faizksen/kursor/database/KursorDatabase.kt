@@ -59,7 +59,7 @@ import dev.faizksen.kursor.database.entities.WatchedPairEntity
 @ConstructedBy(KursorDatabaseConstructor::class)
 abstract class KursorDatabase: RoomDatabase() {
     companion object {
-        const val VERSION = 10
+        const val VERSION = 11
     }
 
     abstract val watchedPairsDao: WatchedPairsDao

@@ -24,6 +24,6 @@ data class AlertRuleEntity(
     val direction: String,
     val threshold: String,
     val enabled: Boolean,
-    val pauseAfterFire: Boolean,
+    val mode: String,
     val lastFiredAt: Long?,
 )

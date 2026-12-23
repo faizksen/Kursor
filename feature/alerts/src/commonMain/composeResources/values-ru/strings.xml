@@ -14,8 +14,6 @@
     <string name="alerts_below">Ниже</string>
     <string name="alerts_threshold">Порог</string>
     <string name="alerts_now">сейчас %1$s</string>
-    <string name="alerts_pause">Снять после срабатывания</string>
-    <string name="alerts_pause_note">Оповещение придёт один раз, и правило уйдёт в паузу</string>
     <string name="alerts_save">Сохранить правило</string>
     <string name="alerts_delete">Удалить правило</string>
     <string name="alerts_rule_above">выше %1$s · %2$s</string>
@@ -24,4 +22,21 @@
     <string name="alerts_fire_below">%1$s ниже %2$s</string>
     <string name="alerts_pair_label">%1$s / %2$s</string>
     <string name="alerts_no_issuer">эмитент не выбран</string>
+    <string name="alerts_enabled">Включено</string>
+    <string name="alerts_save_short">Сохранить</string>
+    <string name="alerts_mode">После срабатывания</string>
+    <string name="alerts_mode_once">Снять</string>
+    <string name="alerts_mode_pause">Пауза 24 ч</string>
+    <string name="alerts_mode_repeat">Повторять</string>
+    <string name="alerts_mode_once_note">Правило выключится после первого срабатывания. Его можно включить снова в списке.</string>
+    <string name="alerts_mode_pause_note">После срабатывания правило замолчит на сутки, потом снова будет следить за курсом.</string>
+    <string name="alerts_mode_repeat_note">Правило будет напоминать о себе не чаще раза в час, пока курс держится за порогом.</string>
+    <string name="alerts_row_once">сработает один раз</string>
+    <string name="alerts_row_pause">после срабатывания пауза 24 ч</string>
+    <string name="alerts_row_repeat">повторяется</string>
+    <string name="alerts_badge_off">выключено</string>
+    <string name="alerts_badge_waiting">в очереди · ждёт курс</string>
+    <string name="alerts_badge_fired">сработало %1$s</string>
+    <string name="alerts_badge_fired_once">сработало %1$s · снято</string>
+    <string name="alerts_badge_fired_pause">сработало %1$s · пауза 24 ч</string>
 </resources>

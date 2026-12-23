@@ -97,6 +97,7 @@ class MigrateToHistoryIndexTest {
 
     private suspend fun migrated(assertions: suspend (KursorDatabase) -> Unit) {
         val database = fileBuilder(path)
+            .addMigrations(*KursorMigrations)
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.Default)
             .build()

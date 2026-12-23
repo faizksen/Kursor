@@ -4,6 +4,7 @@ import dev.faizksen.kursor.data.AlertsRepository
 import dev.faizksen.kursor.data.RatesRepository
 import dev.faizksen.kursor.model.AlertDirection
 import dev.faizksen.kursor.model.AlertFire
+import dev.faizksen.kursor.model.AlertMode
 import dev.faizksen.kursor.model.AlertRule
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
@@ -22,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -48,7 +50,8 @@ class CheckAlertsUseCaseTest {
             watchedPairId: Long,
             direction: AlertDirection,
             threshold: Rate,
-            pauseAfterFire: Boolean,
+            mode: AlertMode,
+            enabled: Boolean,
         ): Long = error("not used")
 
         override suspend fun setEnabled(id: Long, enabled: Boolean) = error("not used")
@@ -103,7 +106,7 @@ class CheckAlertsUseCaseTest {
         id: Long = 1,
         direction: AlertDirection = AlertDirection.ABOVE,
         threshold: String = "4.3",
-        pauseAfterFire: Boolean = false,
+        mode: AlertMode = AlertMode.REPEAT,
         lastFiredAt: Instant? = null,
     ) = AlertRule(
         id = id,
@@ -113,7 +116,7 @@ class CheckAlertsUseCaseTest {
         direction = direction,
         threshold = checkNotNull(Rate.parse(threshold)),
         enabled = true,
-        pauseAfterFire = pauseAfterFire,
+        mode = mode,
         lastFiredAt = lastFiredAt,
     )
 
@@ -143,7 +146,7 @@ class CheckAlertsUseCaseTest {
         val fires = useCase().invoke()
 
         assertEquals(1, fires.size)
-        assertEquals(checkNotNull(Rate.parse("4.3125")), fires.single().value)
+        assertEquals(checkNotNull(Rate.parse("4.3125")), fires.single().fire.value)
         assertEquals(listOf(1L to checkNotNull(Rate.parse("4.3125"))), recorded)
     }
 
@@ -203,5 +206,33 @@ class CheckAlertsUseCaseTest {
         watchlist = listOf(watched(value = "4.5"))
 
         assertTrue(useCase().invoke().isEmpty())
+    }
+
+    @Test
+    fun `a paused rule stays quiet for a day`() = runTest {
+        rules = listOf(
+            rule(mode = AlertMode.PAUSE, lastFiredAt = Now - 3.hours),
+        )
+        watchlist = listOf(watched(value = "4.3125"))
+
+        assertTrue(useCase().invoke().isEmpty())
+    }
+
+    @Test
+    fun `a paused rule speaks up after a day`() = runTest {
+        rules = listOf(
+            rule(mode = AlertMode.PAUSE, lastFiredAt = Now - 25.hours),
+        )
+        watchlist = listOf(watched(value = "4.3125"))
+
+        assertEquals(1, useCase().invoke().size)
+    }
+
+    @Test
+    fun `a rule that fires once says it was switched off`() = runTest {
+        rules = listOf(rule(mode = AlertMode.ONCE))
+        watchlist = listOf(watched(value = "4.3125"))
+
+        assertTrue(useCase().invoke().single().switchedOff)
     }
 }

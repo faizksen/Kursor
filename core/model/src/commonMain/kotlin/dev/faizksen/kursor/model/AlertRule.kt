@@ -7,6 +7,12 @@ enum class AlertDirection {
     BELOW,
 }
 
+enum class AlertMode {
+    ONCE,
+    PAUSE,
+    REPEAT,
+}
+
 data class AlertRule(
     val id: Long,
     val watchedPairId: Long,
@@ -15,7 +21,7 @@ data class AlertRule(
     val direction: AlertDirection,
     val threshold: Rate,
     val enabled: Boolean,
-    val pauseAfterFire: Boolean,
+    val mode: AlertMode,
     val lastFiredAt: Instant?,
 ) {
     fun matches(value: Rate): Boolean = when (direction) {

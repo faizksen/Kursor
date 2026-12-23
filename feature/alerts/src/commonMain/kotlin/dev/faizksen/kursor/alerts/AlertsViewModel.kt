@@ -9,6 +9,7 @@ import dev.faizksen.kursor.domain.SaveAlertRuleUseCase
 import dev.faizksen.kursor.domain.SetAlertEnabledUseCase
 import dev.faizksen.kursor.model.AlertDirection
 import dev.faizksen.kursor.model.AlertFire
+import dev.faizksen.kursor.model.AlertMode
 import dev.faizksen.kursor.model.AlertRule
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.Rate
@@ -69,7 +70,12 @@ class AlertsViewModel(
 
         updateState {
             AlertsUiState.Listing(
-                rules = rules.map { rule -> rule.toRow(choices.flips(rule.watchedPairId)) },
+                rules = rules.map { rule ->
+                    rule.toRow(
+                        flips = choices.flips(rule.watchedPairId),
+                        waiting = choices.waiting(rule.watchedPairId),
+                    )
+                },
                 fires = fires.map { fire -> fire.toRow(fire.ruleId in flipped) },
                 choices = choices,
                 draft = (this as? AlertsUiState.Listing)?.draft?.refreshed(choices),
@@ -113,7 +119,9 @@ class AlertsViewModel(
 
             is AlertsUiAction.ThresholdTyped -> drafting { copy(threshold = action.text) }
 
-            is AlertsUiAction.PauseToggled -> drafting { copy(pauseAfterFire = action.pause) }
+            is AlertsUiAction.ModePicked -> drafting { copy(mode = action.mode) }
+
+            is AlertsUiAction.EnabledToggled -> drafting { copy(enabled = action.enabled) }
 
             AlertsUiAction.DeleteClicked -> {
                 val id = draftValue()?.ruleId
@@ -144,7 +152,8 @@ class AlertsViewModel(
                 watchedPairId = draft.watchedPairId,
                 direction = direction,
                 threshold = threshold,
-                pauseAfterFire = draft.pauseAfterFire,
+                mode = draft.mode,
+                enabled = draft.enabled,
             )
         }
     }
@@ -161,12 +170,13 @@ class AlertsViewModel(
             currentRate = choice.rate,
             direction = AlertDirection.ABOVE,
             threshold = choice.rate?.toPlainString().orEmpty(),
-            pauseAfterFire = false,
+            mode = AlertMode.ONCE,
+            enabled = true,
             pickingPair = false,
         )
     }
 
-    private fun AlertRule.toRow(flips: Boolean): AlertRow = AlertRow(
+    private fun AlertRule.toRow(flips: Boolean, waiting: Boolean): AlertRow = AlertRow(
         id = id,
         watchedPairId = watchedPairId,
         pair = if (flips) pair.flipped() else pair,
@@ -174,7 +184,9 @@ class AlertsViewModel(
         direction = if (flips) direction.flipped() else direction,
         threshold = (if (flips) threshold.inverted() else threshold) ?: threshold,
         enabled = enabled,
-        pauseAfterFire = pauseAfterFire,
+        mode = mode,
+        lastFiredAt = lastFiredAt,
+        waiting = waiting,
     )
 
     private fun AlertFire.toRow(flips: Boolean): FireRow = FireRow(
@@ -195,12 +207,16 @@ class AlertsViewModel(
         currentRate = choice?.rate,
         direction = direction,
         threshold = threshold.toPlainString(),
-        pauseAfterFire = pauseAfterFire,
+        mode = mode,
+        enabled = enabled,
         pickingPair = false,
     )
 
     private fun List<WatchedChoice>.flips(watchedPairId: Long): Boolean =
         firstOrNull { choice -> choice.id == watchedPairId }?.inverted == true
+
+    private fun List<WatchedChoice>.waiting(watchedPairId: Long): Boolean =
+        firstOrNull { choice -> choice.id == watchedPairId }?.rate == null
 
     private fun choiceOf(watchedPairId: Long): WatchedChoice? =
         (stateValue as? AlertsUiState.Listing)

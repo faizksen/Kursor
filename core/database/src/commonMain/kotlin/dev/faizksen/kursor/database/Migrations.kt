@@ -4,6 +4,41 @@ import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
+internal val KursorMigrations = arrayOf(
+    MigrateToProviderPerPair,
+    MigrateSeedingOutOfTheDatabase,
+    MigrateToAlertModes,
+)
+
+internal object MigrateToAlertModes : Migration(10, 11) {
+
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("DROP TABLE IF EXISTS `alert_rule_new`")
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `alert_rule_new` " +
+                "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`watchedPairId` INTEGER NOT NULL, `direction` TEXT NOT NULL, " +
+                "`threshold` TEXT NOT NULL, `enabled` INTEGER NOT NULL, " +
+                "`mode` TEXT NOT NULL, `lastFiredAt` INTEGER, " +
+                "FOREIGN KEY(`watchedPairId`) REFERENCES `watched_pair`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        connection.execSQL(
+            "INSERT INTO `alert_rule_new` " +
+                "(`id`, `watchedPairId`, `direction`, `threshold`, `enabled`, `mode`, `lastFiredAt`) " +
+                "SELECT `id`, `watchedPairId`, `direction`, `threshold`, `enabled`, " +
+                "CASE WHEN `pauseAfterFire` = 1 THEN 'ONCE' ELSE 'REPEAT' END, `lastFiredAt` " +
+                "FROM `alert_rule`"
+        )
+        connection.execSQL("DROP TABLE `alert_rule`")
+        connection.execSQL("ALTER TABLE `alert_rule_new` RENAME TO `alert_rule`")
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_alert_rule_watchedPairId` " +
+                "ON `alert_rule` (`watchedPairId`)"
+        )
+    }
+}
+
 internal object MigrateSeedingOutOfTheDatabase : Migration(5, 6) {
 
     override suspend fun migrate(connection: SQLiteConnection) {

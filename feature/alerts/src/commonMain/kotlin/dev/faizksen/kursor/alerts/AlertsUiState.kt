@@ -1,6 +1,7 @@
 package dev.faizksen.kursor.alerts
 
 import dev.faizksen.kursor.model.AlertDirection
+import dev.faizksen.kursor.model.AlertMode
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.Rate
@@ -24,7 +25,9 @@ data class AlertRow(
     val direction: AlertDirection,
     val threshold: Rate,
     val enabled: Boolean,
-    val pauseAfterFire: Boolean,
+    val mode: AlertMode,
+    val lastFiredAt: Instant?,
+    val waiting: Boolean,
 )
 
 data class FireRow(
@@ -45,7 +48,8 @@ data class AlertDraft(
     val currentRate: Rate?,
     val direction: AlertDirection,
     val threshold: String,
-    val pauseAfterFire: Boolean,
+    val mode: AlertMode,
+    val enabled: Boolean,
     val pickingPair: Boolean,
 ) {
     val savable: Boolean
@@ -75,7 +79,8 @@ sealed interface AlertsUiAction : UiAction {
     data class PairPicked(val watchedPairId: Long) : AlertsUiAction
     data class DirectionPicked(val direction: AlertDirection) : AlertsUiAction
     data class ThresholdTyped(val text: String) : AlertsUiAction
-    data class PauseToggled(val pause: Boolean) : AlertsUiAction
+    data class ModePicked(val mode: AlertMode) : AlertsUiAction
+    data class EnabledToggled(val enabled: Boolean) : AlertsUiAction
     data object SaveClicked : AlertsUiAction
 }
 
