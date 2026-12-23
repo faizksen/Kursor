@@ -39,7 +39,8 @@ import dev.faizksen.kursor.database.entities.WatchedPairEntity
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 6, to = 7),
-        AutoMigration(from = 7, to = 8)
+        AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9)
     ],
     version = KursorDatabase.VERSION,
     exportSchema = true
@@ -52,7 +53,7 @@ import dev.faizksen.kursor.database.entities.WatchedPairEntity
 @ConstructedBy(KursorDatabaseConstructor::class)
 abstract class KursorDatabase: RoomDatabase() {
     companion object {
-        const val VERSION = 8
+        const val VERSION = 9
     }
 
     abstract val watchedPairsDao: WatchedPairsDao

@@ -9,8 +9,13 @@ import dev.faizksen.kursor.database.consts.SourceIdColumn
     primaryKeys = [ "base", "quote", "date", "sourceId", "provider" ],
     indices = [
         Index(
-            value = ["base", "quote", "date"],
-            orders = [Index.Order.ASC, Index.Order.ASC, Index.Order.DESC],
+            value = ["base", "quote", "provider", "date"],
+            orders = [
+                Index.Order.ASC,
+                Index.Order.ASC,
+                Index.Order.ASC,
+                Index.Order.ASC,
+            ],
         )
     ]
 )
