@@ -1,14 +1,11 @@
 package dev.faizksen.kursor.sync
 
-import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import android.content.Intent
 import dev.faizksen.kursor.domain.FiredAlert
 import dev.faizksen.kursor.model.AlertDirection
@@ -42,10 +39,8 @@ class AlertNotifier(private val context: Context) {
         if (fired.size > 1) manager.notify(SummaryId, summary(fired.size))
     }
 
-    private fun allowed(): Boolean = ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.POST_NOTIFICATIONS,
-    ) == PackageManager.PERMISSION_GRANTED
+    private fun allowed(): Boolean =
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     private fun createChannel() {
         val channel = NotificationChannel(

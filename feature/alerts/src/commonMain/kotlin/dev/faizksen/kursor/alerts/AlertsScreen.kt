@@ -38,6 +38,8 @@ import dev.faizksen.kursor.alerts.resources.alerts_badge_fired_once
 import dev.faizksen.kursor.alerts.resources.alerts_badge_fired_pause
 import dev.faizksen.kursor.alerts.resources.alerts_badge_off
 import dev.faizksen.kursor.alerts.resources.alerts_badge_waiting
+import dev.faizksen.kursor.alerts.resources.alerts_blocked
+import dev.faizksen.kursor.alerts.resources.alerts_blocked_action
 import dev.faizksen.kursor.alerts.resources.alerts_fire_above
 import dev.faizksen.kursor.alerts.resources.alerts_fire_below
 import dev.faizksen.kursor.alerts.resources.alerts_history_header
@@ -56,6 +58,7 @@ import dev.faizksen.kursor.alerts.resources.alerts_rules_header
 import dev.faizksen.kursor.alerts.resources.alerts_title
 import dev.faizksen.kursor.designsystem.KursorDimens
 import dev.faizksen.kursor.designsystem.KursorRadius
+import dev.faizksen.kursor.designsystem.KursorTextStyles
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.designsystem.components.RootTopBar
 import dev.faizksen.kursor.model.AlertDirection
@@ -75,13 +78,19 @@ fun AlertsScreen(viewModel: AlertsViewModel = koinViewModel()) {
 
     val listing = state as? AlertsUiState.Listing
 
-    AskToNotify(needed = listing?.rules?.any { rule -> rule.enabled } == true)
+    val access = rememberNotifyAccess(
+        needed = listing?.rules?.any { rule -> rule.enabled } == true,
+    )
 
-    AlertsContent(state = state, onAction = viewModel::obtainAction)
+    AlertsContent(state = state, access = access, onAction = viewModel::obtainAction)
 }
 
 @Composable
-internal fun AlertsContent(state: AlertsUiState, onAction: (AlertsUiAction) -> Unit) {
+internal fun AlertsContent(
+    state: AlertsUiState,
+    access: NotifyAccess,
+    onAction: (AlertsUiAction) -> Unit,
+) {
     Scaffold(
         containerColor = KursorTheme.colorScheme.background,
         topBar = { RootTopBar(title = stringResource(Res.string.alerts_title)) },
@@ -114,7 +123,11 @@ internal fun AlertsContent(state: AlertsUiState, onAction: (AlertsUiAction) -> U
                     text = stringResource(Res.string.alerts_nothing_watched),
                 )
 
-                is AlertsUiState.Listing -> Listing(state = state, onAction = onAction)
+                is AlertsUiState.Listing -> Listing(
+                    state = state,
+                    access = access,
+                    onAction = onAction,
+                )
             }
         }
     }
@@ -123,7 +136,11 @@ internal fun AlertsContent(state: AlertsUiState, onAction: (AlertsUiAction) -> U
 }
 
 @Composable
-private fun Listing(state: AlertsUiState.Listing, onAction: (AlertsUiAction) -> Unit) {
+private fun Listing(
+    state: AlertsUiState.Listing,
+    access: NotifyAccess,
+    onAction: (AlertsUiAction) -> Unit,
+) {
     LazyColumn(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             start = KursorDimens.screenHorizontalPadding,
@@ -132,6 +149,10 @@ private fun Listing(state: AlertsUiState.Listing, onAction: (AlertsUiAction) -> 
         ),
         modifier = Modifier.fillMaxSize(),
     ) {
+        if (access.blocked) {
+            item { BlockedNote(onClick = access.openSettings) }
+        }
+
         item { SectionHeader(text = stringResource(Res.string.alerts_rules_header)) }
 
         item {
@@ -168,6 +189,44 @@ private fun Listing(state: AlertsUiState.Listing, onAction: (AlertsUiAction) -> 
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BlockedNote(onClick: () -> Unit) {
+    Surface(
+        color = KursorTheme.colors.staleContainer,
+        shape = RoundedCornerShape(KursorRadius.card),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = KursorDimens.sectionHeaderPaddingTop),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(KursorDimens.metaRowSpacing),
+            modifier = Modifier.padding(
+                horizontal = KursorDimens.cardPaddingHorizontal,
+                vertical = KursorDimens.cardPaddingVertical,
+            ),
+        ) {
+            Text(
+                text = stringResource(Res.string.alerts_blocked),
+                style = KursorTheme.typography.bodyMedium,
+                color = KursorTheme.colors.stale,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(Res.string.alerts_blocked_action),
+                style = KursorTextStyles.buttonSmall,
+                color = KursorTheme.colors.stale,
+                modifier = Modifier
+                    .clickable(onClick = onClick)
+                    .padding(
+                        horizontal = KursorDimens.quickAmountPaddingHorizontal,
+                        vertical = KursorDimens.quickAmountPaddingVertical,
+                    ),
+            )
         }
     }
 }

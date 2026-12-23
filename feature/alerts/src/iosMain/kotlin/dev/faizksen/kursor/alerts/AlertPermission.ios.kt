@@ -3,4 +3,5 @@ package dev.faizksen.kursor.alerts
 import androidx.compose.runtime.Composable
 
 @Composable
-actual fun AskToNotify(needed: Boolean) = Unit
+actual fun rememberNotifyAccess(needed: Boolean): NotifyAccess =
+    NotifyAccess(blocked = false, openSettings = { })

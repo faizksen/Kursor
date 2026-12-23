@@ -2,5 +2,10 @@ package dev.faizksen.kursor.alerts
 
 import androidx.compose.runtime.Composable
 
+data class NotifyAccess(
+    val blocked: Boolean,
+    val openSettings: () -> Unit,
+)
+
 @Composable
-expect fun AskToNotify(needed: Boolean)
+expect fun rememberNotifyAccess(needed: Boolean): NotifyAccess
