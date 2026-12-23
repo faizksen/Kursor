@@ -99,8 +99,6 @@ internal fun RateChart(
 
                             pressed = event.changes.any { change -> change.pressed }
                         }
-
-                        onScrubChange(null)
                     }
                 },
         ) {

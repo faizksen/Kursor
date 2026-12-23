@@ -1,6 +1,7 @@
 package dev.faizksen.kursor.watchlist.pairdetail
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -15,6 +16,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -180,11 +182,17 @@ private fun Watching(
     val rate = state.watched.rate
     val value = state.watched.displayedValue()
     val issuer = state.issuerName()
+    var selected by remember(state.watched.watchedPair.id, state.period) {
+        mutableStateOf<RatePoint?>(null)
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .pointerInput(Unit) {
+                detectTapGestures { selected = null }
+            }
             .padding(
                 start = KursorDimens.screenHorizontalPadding,
                 end = KursorDimens.screenHorizontalPadding,
@@ -215,7 +223,12 @@ private fun Watching(
         }
 
         if (state.watched.watchedPair.provider != null) {
-            HistorySection(state = state, onAction = onAction)
+            HistorySection(
+                state = state,
+                selected = selected,
+                onSelectedChange = { point -> selected = point },
+                onAction = onAction,
+            )
         }
 
         Column(
@@ -344,11 +357,13 @@ private fun Message(text: String) {
 @Composable
 private fun HistorySection(
     state: PairDetailUiState.Watching,
+    selected: RatePoint?,
+    onSelectedChange: (RatePoint?) -> Unit,
     onAction: (PairDetailUiAction) -> Unit,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfoV2(),
 ) {
     val history = state.history
-    var scrubbed by remember(history) { mutableStateOf<RatePoint?>(null) }
+    val scrubbed = selected?.takeIf { point -> history != null && point in history.points }
 
     Column(verticalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing)) {
         PeriodChips(
@@ -378,7 +393,7 @@ private fun HistorySection(
                     height = chartHeightFor(windowAdaptiveInfo),
                     description = chartDescription(state = state, history = history),
                     scrubbed = scrubbed,
-                    onScrubChange = { point -> scrubbed = point },
+                    onScrubChange = onSelectedChange,
                 )
 
                 TimeAxis(history = history, today = today())
