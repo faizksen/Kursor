@@ -3,6 +3,7 @@ package dev.faizksen.kursor.alerts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -244,17 +245,23 @@ private fun DirectionOption(
             .heightIn(min = KursorDimens.currencyChipMinHeight)
             .clickable(onClick = onClick),
     ) {
-        Text(
-            text = text,
-            style = KursorTextStyles.buttonSmall,
-            color = if (picked) {
-                KursorTheme.colorScheme.onPrimary
-            } else {
-                KursorTheme.colorScheme.onSurface
-            },
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(vertical = KursorDimens.quickAmountPaddingVertical),
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = KursorDimens.quickAmountPaddingVertical),
+        ) {
+            Text(
+                text = text,
+                style = KursorTextStyles.buttonSmall,
+                color = if (picked) {
+                    KursorTheme.colorScheme.onPrimary
+                } else {
+                    KursorTheme.colorScheme.onSurface
+                },
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
