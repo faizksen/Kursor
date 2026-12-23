@@ -7,7 +7,7 @@ import dev.faizksen.kursor.format.numberFormats
 import dev.faizksen.kursor.model.Rate
 
 private const val MinimumFractionDigits = 2
-private const val MaximumFractionDigits = 4
+private const val MaximumFractionDigits = 5
 
 @Composable
 internal fun rememberRateValueText(value: Rate): String {
