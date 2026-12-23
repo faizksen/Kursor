@@ -1,8 +1,8 @@
 package dev.faizksen.kursor.pairdetail
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -77,28 +77,17 @@ internal fun RateChart(
                 .height(height)
                 .semantics { contentDescription = description }
                 .pointerInput(shape) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-
-                        onScrubChange(shape.pointNearest(down.position.x, size.width))
-                        down.consume()
-
-                        var pressed = true
-
-                        while (pressed) {
-                            val event = awaitPointerEvent()
-
-                            event.changes.forEach { change ->
-                                if (change.pressed) {
-                                    onScrubChange(
-                                        shape.pointNearest(change.position.x, size.width),
-                                    )
-                                    change.consume()
-                                }
-                            }
-
-                            pressed = event.changes.any { change -> change.pressed }
-                        }
+                    detectTapGestures { tap ->
+                        onScrubChange(shape.pointNearest(tap.x, size.width))
+                    }
+                }
+                .pointerInput(shape) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { start ->
+                            onScrubChange(shape.pointNearest(start.x, size.width))
+                        },
+                    ) { change, _ ->
+                        onScrubChange(shape.pointNearest(change.position.x, size.width))
                     }
                 },
         ) {
