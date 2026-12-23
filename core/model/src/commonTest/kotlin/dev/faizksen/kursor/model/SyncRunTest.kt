@@ -3,8 +3,8 @@ package dev.faizksen.kursor.model
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.time.Instant
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class SyncRunTest {
 

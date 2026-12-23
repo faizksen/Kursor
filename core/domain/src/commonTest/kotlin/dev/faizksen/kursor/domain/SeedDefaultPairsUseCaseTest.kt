@@ -42,7 +42,6 @@ class SeedDefaultPairsUseCaseTest {
         override fun forgetDeleted() = error("not used")
 
         override fun observeDeleted(): Flow<CurrencyPair?> = error("not used")
-
     }
 
     private val appStateRepository = object : AppStateRepository {

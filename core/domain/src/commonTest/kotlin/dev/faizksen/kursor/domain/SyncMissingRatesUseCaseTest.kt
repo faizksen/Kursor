@@ -1,25 +1,25 @@
 package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.data.RatesRepository
-import dev.faizksen.kursor.model.WidgetSnapshot
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.model.SourceId
-import dev.faizksen.kursor.model.SyncReport
 import dev.faizksen.kursor.model.SyncQueue
+import dev.faizksen.kursor.model.SyncReport
 import dev.faizksen.kursor.model.SyncTrigger
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
+import dev.faizksen.kursor.model.WidgetSnapshot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class SyncMissingRatesUseCaseTest {
 

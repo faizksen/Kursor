@@ -1,7 +1,7 @@
 package dev.faizksen.kursor.settings.main
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,14 +35,13 @@ import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.designsystem.components.KursorSmallButton
 import dev.faizksen.kursor.designsystem.components.RootTopBar
-import dev.faizksen.kursor.model.AppSettings
 import dev.faizksen.kursor.model.HistoryPeriod
 import dev.faizksen.kursor.model.SyncInterval
 import dev.faizksen.kursor.model.ThemeChoice
 import dev.faizksen.kursor.settings.resources.Res
 import dev.faizksen.kursor.settings.resources.settings_base_currency
-import dev.faizksen.kursor.settings.resources.settings_days
 import dev.faizksen.kursor.settings.resources.settings_base_currency_hint
+import dev.faizksen.kursor.settings.resources.settings_days
 import dev.faizksen.kursor.settings.resources.settings_forget
 import dev.faizksen.kursor.settings.resources.settings_forget_action
 import dev.faizksen.kursor.settings.resources.settings_forget_hint
@@ -55,10 +54,10 @@ import dev.faizksen.kursor.settings.resources.settings_section_data
 import dev.faizksen.kursor.settings.resources.settings_section_sync
 import dev.faizksen.kursor.settings.resources.settings_spares_battery
 import dev.faizksen.kursor.settings.resources.settings_theme
-import dev.faizksen.kursor.settings.resources.settings_title
 import dev.faizksen.kursor.settings.resources.settings_theme_dark
 import dev.faizksen.kursor.settings.resources.settings_theme_light
 import dev.faizksen.kursor.settings.resources.settings_theme_system
+import dev.faizksen.kursor.settings.resources.settings_title
 import dev.faizksen.kursor.settings.resources.settings_wifi_only
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource

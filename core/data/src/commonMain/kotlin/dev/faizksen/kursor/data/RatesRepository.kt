@@ -2,26 +2,26 @@ package dev.faizksen.kursor.data
 
 import dev.faizksen.kursor.data.mappers.toColumn
 import dev.faizksen.kursor.data.mappers.toSourceId
-import dev.faizksen.kursor.model.PermanentKind
-import dev.faizksen.kursor.model.ProviderAttempt
-import dev.faizksen.kursor.model.SyncErrorKind
-import dev.faizksen.kursor.model.SyncReport
-import dev.faizksen.kursor.model.toSyncErrorKind
-import dev.faizksen.kursor.model.SyncOutcome
 import dev.faizksen.kursor.database.dao.RatesDao
 import dev.faizksen.kursor.database.dao.WatchedPairsDao
 import dev.faizksen.kursor.database.entities.RateEntity
 import dev.faizksen.kursor.database.entities.WatchedPairEntity
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
+import dev.faizksen.kursor.model.PermanentKind
+import dev.faizksen.kursor.model.ProviderAttempt
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.model.SourceId
+import dev.faizksen.kursor.model.SyncErrorKind
+import dev.faizksen.kursor.model.SyncOutcome
+import dev.faizksen.kursor.model.SyncReport
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
 import dev.faizksen.kursor.model.WidgetRate
 import dev.faizksen.kursor.model.WidgetSnapshot
+import dev.faizksen.kursor.model.toSyncErrorKind
 import dev.faizksen.kursor.network.RatesRemoteSource
 import dev.faizksen.kursor.network.model.RemoteRate
 import kotlinx.coroutines.CancellationException
@@ -293,7 +293,6 @@ internal class RatesRepositoryImpl(
             returned.any { remote -> remote.base == pair.base && remote.quote == pair.quote }
         }
     }
-
 }
 
 internal fun missingWindow(

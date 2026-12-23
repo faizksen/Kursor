@@ -5,8 +5,8 @@ import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.PublishCadence
 import kotlinx.datetime.LocalDate
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ProviderFilterTest {
 

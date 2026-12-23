@@ -19,8 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -44,9 +44,9 @@ import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.pairdetail.resources.Res
 import dev.faizksen.kursor.pairdetail.resources.pair_detail_chart_no_data
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun RateChart(

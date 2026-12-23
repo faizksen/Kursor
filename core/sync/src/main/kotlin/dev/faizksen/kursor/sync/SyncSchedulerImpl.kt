@@ -22,8 +22,8 @@ import dev.faizksen.kursor.model.SyncTrigger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlin.time.Instant
 import java.util.concurrent.TimeUnit
+import kotlin.time.Instant
 
 class SyncSchedulerImpl(
     private val workManager: WorkManager,

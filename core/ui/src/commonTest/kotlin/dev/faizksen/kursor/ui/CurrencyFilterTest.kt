@@ -3,8 +3,8 @@ package dev.faizksen.kursor.ui
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyType
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class CurrencyFilterTest {
 

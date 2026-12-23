@@ -2,7 +2,6 @@ package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.data.AlertsRepository
 import dev.faizksen.kursor.data.RatesRepository
-import dev.faizksen.kursor.model.WidgetSnapshot
 import dev.faizksen.kursor.model.AlertDirection
 import dev.faizksen.kursor.model.AlertFire
 import dev.faizksen.kursor.model.AlertMode
@@ -16,6 +15,7 @@ import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.SyncReport
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
+import dev.faizksen.kursor.model.WidgetSnapshot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest

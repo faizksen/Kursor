@@ -14,13 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.faizksen.kursor.designsystem.resources.Res
-import dev.faizksen.kursor.designsystem.resources.ds_navigate_back
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.faizksen.kursor.designsystem.KursorTheme
+import dev.faizksen.kursor.designsystem.resources.Res
+import dev.faizksen.kursor.designsystem.resources.ds_navigate_back
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

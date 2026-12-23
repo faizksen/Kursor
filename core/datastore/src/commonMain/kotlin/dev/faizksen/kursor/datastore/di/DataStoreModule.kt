@@ -3,11 +3,11 @@ package dev.faizksen.kursor.datastore.di
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import dev.faizksen.kursor.datastore.DataStoreSettingsStore
+import dev.faizksen.kursor.datastore.SettingsStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import dev.faizksen.kursor.datastore.DataStoreSettingsStore
-import dev.faizksen.kursor.datastore.SettingsStore
 import okio.Path.Companion.toPath
 import org.koin.core.module.Module
 import org.koin.dsl.module

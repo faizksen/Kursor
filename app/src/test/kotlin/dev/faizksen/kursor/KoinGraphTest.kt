@@ -3,9 +3,9 @@ package dev.faizksen.kursor
 import android.content.Context
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import dev.faizksen.kursor.di.androidAppModule
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.CoroutineDispatcher
-import dev.faizksen.kursor.di.androidAppModule
 import org.junit.Test
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.test.verify.verify

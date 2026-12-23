@@ -1,0 +1,85 @@
+build:
+  maxIssues: 0
+
+complexity:
+  LongMethod:
+    threshold: 80
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    functionThreshold: 12
+    constructorThreshold: 12
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    thresholdInInterfaces: 20
+    thresholdInFiles: 30
+    thresholdInClasses: 20
+    thresholdInObjects: 25
+    ignorePrivate: true
+    ignoreAnnotatedFunctions: ['Composable', 'Preview']
+  CyclomaticComplexMethod:
+    threshold: 20
+  NestedBlockDepth:
+    threshold: 6
+
+style:
+  LoopWithTooManyJumpStatements:
+    maxJumpCount: 3
+  MagicNumber:
+    active: false
+  ReturnCount:
+    max: 10
+    excludeGuardClauses: true
+  MaxLineLength:
+    maxLineLength: 110
+    excludeRawStrings: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**']
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview', 'PreviewLightDark']
+  WildcardImport:
+    active: true
+  ForbiddenComment:
+    active: false
+
+naming:
+  MatchingDeclarationName:
+    active: false
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
+    privatePropertyPattern: '[A-Za-z][_A-Za-z0-9]*'
+    propertyPattern: '[A-Za-z][_A-Za-z0-9]*'
+
+formatting:
+  AnnotationOnSeparateLine:
+    active: false
+  MultiLineIfElse:
+    active: false
+  Filename:
+    active: false
+  SpacingAroundColon:
+    active: false
+  MaximumLineLength:
+    active: false
+  FunctionNaming:
+    active: false
+  ArgumentListWrapping:
+    active: false
+  ParameterListWrapping:
+    active: false
+  Wrapping:
+    active: false
+  TrailingCommaOnCallSite:
+    active: false
+  TrailingCommaOnDeclarationSite:
+    active: false
+
+performance:
+  SpreadOperator:
+    active: false
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+  SwallowedException:
+    active: false

@@ -10,10 +10,10 @@ import dev.faizksen.kursor.model.PublishCadence
 import dev.faizksen.kursor.model.WatchedPair
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.test.runTest
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class ResolveMissingProvidersUseCaseTest {
 
@@ -44,7 +44,6 @@ class ResolveMissingProvidersUseCaseTest {
         override fun forgetDeleted() = error("not used")
 
         override fun observeDeleted(): Flow<CurrencyPair?> = error("not used")
-
     }
 
     private val resolveMissingProviders = ResolveMissingProvidersUseCaseImpl(

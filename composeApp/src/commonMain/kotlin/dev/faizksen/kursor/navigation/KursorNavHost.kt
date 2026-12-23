@@ -2,34 +2,24 @@ package dev.faizksen.kursor.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import dev.faizksen.kursor.resources.Res
-import dev.faizksen.kursor.resources.top_level_converter
-import dev.faizksen.kursor.resources.top_level_more
 import dev.faizksen.kursor.alerts.navigation.alertsScreen
 import dev.faizksen.kursor.converter.navigation.converterScreen
-import dev.faizksen.kursor.settings.navigation.SettingsRoute
+import dev.faizksen.kursor.pairdetail.navigation.navigateToPairDetail
+import dev.faizksen.kursor.pairdetail.navigation.pairDetailScreen
 import dev.faizksen.kursor.settings.navigation.navigateToRunDetail
-import dev.faizksen.kursor.settings.navigation.settingsScreen
 import dev.faizksen.kursor.settings.navigation.navigateToSyncStatus
 import dev.faizksen.kursor.settings.navigation.runDetailScreen
+import dev.faizksen.kursor.settings.navigation.settingsScreen
 import dev.faizksen.kursor.settings.navigation.syncStatusScreen
 import dev.faizksen.kursor.ui.KursorAppState
 import dev.faizksen.kursor.watchlist.navigation.WatchlistRoute
 import dev.faizksen.kursor.watchlist.navigation.addPairScreen
 import dev.faizksen.kursor.watchlist.navigation.changeProviderScreen
-import dev.faizksen.kursor.watchlist.navigation.navigateToChangeProvider
 import dev.faizksen.kursor.watchlist.navigation.navigateToAddPair
-import dev.faizksen.kursor.pairdetail.navigation.navigateToPairDetail
-import dev.faizksen.kursor.pairdetail.navigation.pairDetailScreen
+import dev.faizksen.kursor.watchlist.navigation.navigateToChangeProvider
 import dev.faizksen.kursor.watchlist.navigation.watchlistScreen
 
 @Composable
@@ -67,15 +57,5 @@ fun KursorNavHost(
         converterScreen()
         alertsScreen()
         settingsScreen()
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(name: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = name)
     }
 }

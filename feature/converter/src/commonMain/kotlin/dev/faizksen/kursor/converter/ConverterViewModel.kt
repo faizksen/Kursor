@@ -12,10 +12,10 @@ import dev.faizksen.kursor.domain.ProviderCandidatesUseCase
 import dev.faizksen.kursor.domain.RefreshCatalogueUseCase
 import dev.faizksen.kursor.model.Amount
 import dev.faizksen.kursor.model.CurrencyCode
-import dev.faizksen.kursor.model.canonicalDecimal
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.WatchedPairWithRate
+import dev.faizksen.kursor.model.canonicalDecimal
 import dev.faizksen.kursor.ui.BaseMviViewModel
 import dev.faizksen.kursor.ui.displayedPair
 import kotlinx.coroutines.Job

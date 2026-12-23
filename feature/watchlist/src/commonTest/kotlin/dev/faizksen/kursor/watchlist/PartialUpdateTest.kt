@@ -1,8 +1,8 @@
 package dev.faizksen.kursor.watchlist
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.Test
 import kotlin.time.Instant
 
 class PartialUpdateTest {

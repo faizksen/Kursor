@@ -1,7 +1,6 @@
 package dev.faizksen.kursor.watchlist.addpair
 
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
 import dev.faizksen.kursor.model.ProviderMerit
 import dev.faizksen.kursor.model.PublishCadence
 import dev.faizksen.kursor.ui.cadenceText
@@ -9,6 +8,7 @@ import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.add_pair_cadence_with_merit
 import dev.faizksen.kursor.watchlist.resources.add_pair_merit_issuer
 import dev.faizksen.kursor.watchlist.resources.add_pair_merit_official
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun standingText(cadence: PublishCadence, merit: ProviderMerit?): String {

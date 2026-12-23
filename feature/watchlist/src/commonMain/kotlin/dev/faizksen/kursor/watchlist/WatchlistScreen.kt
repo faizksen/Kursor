@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -46,9 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,19 +62,12 @@ import dev.faizksen.kursor.designsystem.components.RootTopBar
 import dev.faizksen.kursor.designsystem.components.TopAppBarButton
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
-import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.model.ProviderKey
+import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.WatchedPair
 import dev.faizksen.kursor.model.WatchedPairWithRate
-import kotlin.time.Clock
-import kotlin.time.Instant
-import kotlinx.coroutines.delay
-import kotlinx.datetime.LocalDate
-import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.rememberReorderableLazyGridState
-import org.koin.compose.viewmodel.koinViewModel
 import dev.faizksen.kursor.ui.displayedPair
 import dev.faizksen.kursor.ui.displayedValue
 import dev.faizksen.kursor.ui.rememberRateValueText
@@ -111,6 +100,16 @@ import dev.faizksen.kursor.watchlist.resources.watchlist_updated_hours_ago
 import dev.faizksen.kursor.watchlist.resources.watchlist_updated_just_now
 import dev.faizksen.kursor.watchlist.resources.watchlist_updated_minutes_ago
 import dev.faizksen.kursor.watchlist.resources.watchlist_updated_partially
+import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyGridState
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 private const val HeaderItems = 1
 

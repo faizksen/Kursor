@@ -41,10 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
-import dev.faizksen.kursor.format.numberFormats
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -55,11 +51,12 @@ import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.designsystem.components.KursorButton
 import dev.faizksen.kursor.designsystem.components.KursorSmallButton
 import dev.faizksen.kursor.designsystem.components.ScreenTopBar
+import dev.faizksen.kursor.format.numberFormats
 import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.SyncErrorKind
+import dev.faizksen.kursor.model.SyncQueue
 import dev.faizksen.kursor.model.SyncResult
 import dev.faizksen.kursor.model.SyncRun
-import dev.faizksen.kursor.model.SyncQueue
 import dev.faizksen.kursor.model.SyncState
 import dev.faizksen.kursor.model.SyncTrigger
 import dev.faizksen.kursor.settings.resources.Res
@@ -101,14 +98,15 @@ import dev.faizksen.kursor.settings.resources.sync_status_trigger_manual
 import dev.faizksen.kursor.settings.resources.sync_status_trigger_pair_added
 import dev.faizksen.kursor.settings.resources.sync_status_trigger_periodic
 import dev.faizksen.kursor.settings.resources.sync_status_updated_count
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-import kotlinx.coroutines.delay
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
-import org.koin.compose.viewmodel.koinViewModel
 
 private val TwoPaneMaxHeight = 480.dp
 private val PaneSpacing = 10.dp

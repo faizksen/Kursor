@@ -2,7 +2,6 @@ package dev.faizksen.kursor.designsystem.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -37,7 +36,7 @@ fun RootTopBar(
     lifted: Boolean = false,
     collapsed: Boolean = false,
     compactContent: @Composable () -> Unit = {},
-    actions:  @Composable (RowScope.() -> Unit) = {}
+    actions: @Composable (RowScope.() -> Unit) = {}
 ) {
     val elevation by animateDpAsState(
         targetValue = if (lifted) 2.dp else 0.dp,

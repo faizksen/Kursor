@@ -70,4 +70,3 @@ sealed interface ConverterUiAction : UiAction {
     data object SheetDismissed : ConverterUiAction
     data object TrackClicked : ConverterUiAction
 }
-

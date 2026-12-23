@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import dev.faizksen.kursor.designsystem.KursorDimens
 import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTheme
-import dev.faizksen.kursor.ui.SearchField
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.HistoryPeriod
 import dev.faizksen.kursor.model.ThemeChoice
@@ -45,6 +44,7 @@ import dev.faizksen.kursor.settings.resources.settings_forget_question
 import dev.faizksen.kursor.settings.resources.settings_history_depth
 import dev.faizksen.kursor.settings.resources.settings_nothing_found
 import dev.faizksen.kursor.settings.resources.settings_theme
+import dev.faizksen.kursor.ui.SearchField
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)

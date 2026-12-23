@@ -1,5 +1,6 @@
 package dev.faizksen.kursor.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -7,12 +8,10 @@ import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import org.jetbrains.compose.resources.stringResource
 import androidx.window.core.layout.WindowSizeClass
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.domain.ObserveSettingsUseCase
@@ -21,6 +20,7 @@ import dev.faizksen.kursor.model.ThemeChoice
 import dev.faizksen.kursor.navigation.KursorNavHost
 import dev.faizksen.kursor.navigation.TopLevelDestination
 import dev.faizksen.kursor.pairdetail.navigation.navigateToPairDetail
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)

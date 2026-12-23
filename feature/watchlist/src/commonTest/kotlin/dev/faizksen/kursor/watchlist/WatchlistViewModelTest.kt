@@ -3,8 +3,8 @@ package dev.faizksen.kursor.watchlist
 import app.cash.turbine.test
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
-import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.model.ProviderKey
+import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.SyncRun
@@ -22,14 +22,13 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
-import kotlin.time.Instant
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class WatchlistViewModelTest {
-
 
     private val pairs = MutableStateFlow<List<WatchedPairWithRate>>(emptyList())
     private val runs = MutableStateFlow<List<SyncRun>>(emptyList())
@@ -121,10 +120,13 @@ class WatchlistViewModelTest {
         pairs.value = listOf(watchedPair())
 
         viewModel().screenState.test {
-            assertEquals(WatchlistUiState.Results(
+            assertEquals(
+                WatchlistUiState.Results(
                     lastUpdate = LastUpdate.Empty,
-                    pairs = listOf(watchedPair())
-                ), awaitItem())
+                    pairs = listOf(watchedPair()),
+                ),
+                awaitItem(),
+            )
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -172,10 +174,13 @@ class WatchlistViewModelTest {
         viewModel().screenState.test {
             assertEquals(WatchlistUiState.Empty, awaitItem())
             pairs.value = listOf(watchedPair())
-            assertEquals(WatchlistUiState.Results(
+            assertEquals(
+                WatchlistUiState.Results(
                     lastUpdate = LastUpdate.Empty,
-                    pairs = listOf(watchedPair())
-                ), awaitItem())
+                    pairs = listOf(watchedPair()),
+                ),
+                awaitItem(),
+            )
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -185,15 +190,21 @@ class WatchlistViewModelTest {
         pairs.value = listOf(watchedPair())
 
         viewModel().screenState.test {
-            assertEquals(WatchlistUiState.Results(
+            assertEquals(
+                WatchlistUiState.Results(
                     lastUpdate = LastUpdate.Empty,
-                    pairs = listOf(watchedPair())
-                ), awaitItem())
+                    pairs = listOf(watchedPair()),
+                ),
+                awaitItem(),
+            )
             syncState.value = SyncState.Running
-            assertEquals(WatchlistUiState.Results(
+            assertEquals(
+                WatchlistUiState.Results(
                     lastUpdate = LastUpdate.Progress(0),
-                    pairs = listOf(watchedPair())
-                ), awaitItem())
+                    pairs = listOf(watchedPair()),
+                ),
+                awaitItem(),
+            )
             cancelAndIgnoreRemainingEvents()
         }
     }

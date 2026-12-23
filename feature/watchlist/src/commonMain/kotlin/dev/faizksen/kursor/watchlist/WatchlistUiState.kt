@@ -40,5 +40,4 @@ sealed interface WatchlistUiAction: UiAction {
     data class PairsReordered(val ids: List<Long>): WatchlistUiAction
 }
 
-sealed interface WatchlistUiEffect: UiEffect {
-}
+sealed interface WatchlistUiEffect: UiEffect

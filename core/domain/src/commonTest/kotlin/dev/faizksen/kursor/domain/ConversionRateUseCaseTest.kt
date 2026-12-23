@@ -2,7 +2,6 @@ package dev.faizksen.kursor.domain
 
 import dev.faizksen.kursor.data.CatalogueRepository
 import dev.faizksen.kursor.data.RatesRepository
-import dev.faizksen.kursor.model.WidgetSnapshot
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
@@ -14,6 +13,7 @@ import dev.faizksen.kursor.model.RatePoint
 import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.SyncReport
 import dev.faizksen.kursor.model.WatchedPairWithRate
+import dev.faizksen.kursor.model.WidgetSnapshot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate

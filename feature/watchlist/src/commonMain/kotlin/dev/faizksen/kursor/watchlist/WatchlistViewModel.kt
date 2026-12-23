@@ -56,7 +56,7 @@ class WatchlistViewModel(
     }
 
     override fun handleActions(action: WatchlistUiAction) {
-        when(action) {
+        when (action) {
             WatchlistUiAction.RefreshClicked -> requestManualSync()
             WatchlistUiAction.UndoDeleteClicked -> viewModelScope.launch { undoDeletedPair() }
             WatchlistUiAction.DeleteNoticeDismissed -> forgetDeletedPair()

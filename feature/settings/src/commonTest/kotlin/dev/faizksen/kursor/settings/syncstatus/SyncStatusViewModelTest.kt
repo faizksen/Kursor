@@ -1,9 +1,6 @@
 package dev.faizksen.kursor.settings.syncstatus
 
 import app.cash.turbine.test
-import dev.faizksen.kursor.domain.ObserveSyncLogUseCase
-import dev.faizksen.kursor.domain.ObserveSyncQueueUseCase
-import dev.faizksen.kursor.domain.RequestManualSyncUseCase
 import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.SyncQueue
 import dev.faizksen.kursor.model.SyncResult
@@ -66,11 +63,14 @@ class SyncStatusViewModelTest {
         periodic.value = queue(SyncState.Scheduled, attemptCount = 1)
         manual.value = queue(SyncState.Running, attemptCount = 2)
 
-        assertEquals(SyncStatusUiState.Content(
+        assertEquals(
+            SyncStatusUiState.Content(
                 periodic = queue(SyncState.Scheduled, attemptCount = 1),
                 manual = queue(SyncState.Running, attemptCount = 2),
                 runs = listOf(syncRun()),
-            ), viewModel().screenState.value)
+            ),
+            viewModel().screenState.value,
+        )
     }
 
     @Test

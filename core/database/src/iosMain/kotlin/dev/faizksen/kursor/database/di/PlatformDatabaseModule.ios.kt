@@ -14,7 +14,6 @@ actual val platformDatabaseModule: Module = module {
     single {
         kursorDatabase(
             builder = Room.databaseBuilder<KursorDatabase>(name = databasePath()),
-            clock = get(),
             queryContext = get<IoDispatcher>().dispatcher,
         )
     }

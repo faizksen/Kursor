@@ -3,8 +3,8 @@ package dev.faizksen.kursor.pairdetail
 import app.cash.turbine.test
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
-import dev.faizksen.kursor.model.PairHistory
 import dev.faizksen.kursor.model.HistoryPeriod
+import dev.faizksen.kursor.model.PairHistory
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.PublishCadence
@@ -150,7 +150,6 @@ class PairDetailViewModelTest {
             assertTrue((awaitItem() as PairDetailUiState.Watching).watched.quiet)
         }
     }
-
 
     @Test
     fun `the history of the default period is asked for and the backfill requested once`() = runTest {

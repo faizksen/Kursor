@@ -1,6 +1,5 @@
 package dev.faizksen.kursor.domain
 
-
 fun interface RequestManualSyncUseCase {
     operator fun invoke()
 }

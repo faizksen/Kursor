@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 
 class SyncRequestTest {
 
-    private val DefaultPlan = SyncPlan(
+    private val defaultPlan = SyncPlan(
         interval = AppSettings.Default.syncInterval,
         wifiOnly = AppSettings.Default.wifiOnly,
         sparesBattery = AppSettings.Default.sparesBattery,
@@ -20,7 +20,7 @@ class SyncRequestTest {
 
     @Test
     fun `the periodic sync runs every six hours with an hour of slack`() {
-        val spec = periodicSyncRequest(DefaultPlan).workSpec
+        val spec = periodicSyncRequest(defaultPlan).workSpec
 
         assertEquals(TimeUnit.HOURS.toMillis(6), spec.intervalDuration)
         assertEquals(TimeUnit.HOURS.toMillis(1), spec.flexDuration)
@@ -30,13 +30,13 @@ class SyncRequestTest {
     fun `the periodic sync stays off roaming networks`() {
         assertEquals(
             NetworkType.NOT_ROAMING,
-            periodicSyncRequest(DefaultPlan).workSpec.constraints.requiredNetworkType,
+            periodicSyncRequest(defaultPlan).workSpec.constraints.requiredNetworkType,
         )
     }
 
     @Test
     fun `the periodic sync backs off exponentially from thirty seconds`() {
-        val spec = periodicSyncRequest(DefaultPlan).workSpec
+        val spec = periodicSyncRequest(defaultPlan).workSpec
 
         assertEquals(BackoffPolicy.EXPONENTIAL, spec.backoffPolicy)
         assertEquals(TimeUnit.SECONDS.toMillis(30), spec.backoffDelayDuration)
@@ -46,7 +46,7 @@ class SyncRequestTest {
     fun `the periodic sync tells the worker it was not asked for`() {
         assertEquals(
             SyncTrigger.Periodic,
-            periodicSyncRequest(DefaultPlan).workSpec.input.syncTrigger(),
+            periodicSyncRequest(defaultPlan).workSpec.input.syncTrigger(),
         )
     }
 
@@ -70,7 +70,7 @@ class SyncRequestTest {
     fun `both requests target the sync worker`() {
         assertEquals(
             FiatRatesSyncWorker::class.java.name,
-            periodicSyncRequest(DefaultPlan).workSpec.workerClassName,
+            periodicSyncRequest(defaultPlan).workSpec.workerClassName,
         )
         assertEquals(
             FiatRatesSyncWorker::class.java.name,
@@ -80,14 +80,14 @@ class SyncRequestTest {
 
     @Test
     fun `a chosen interval reaches the periodic sync`() {
-        val spec = periodicSyncRequest(DefaultPlan.copy(interval = SyncInterval.H24)).workSpec
+        val spec = periodicSyncRequest(defaultPlan.copy(interval = SyncInterval.H24)).workSpec
 
         assertEquals(TimeUnit.HOURS.toMillis(24), spec.intervalDuration)
     }
 
     @Test
     fun `asking for Wi-Fi only keeps the periodic sync off mobile data`() {
-        val spec = periodicSyncRequest(DefaultPlan.copy(wifiOnly = true)).workSpec
+        val spec = periodicSyncRequest(defaultPlan.copy(wifiOnly = true)).workSpec
 
         assertEquals(NetworkType.UNMETERED, spec.constraints.requiredNetworkType)
     }
@@ -96,12 +96,12 @@ class SyncRequestTest {
     fun `sparing the battery holds the periodic sync back when the charge is low`() {
         assertEquals(
             true,
-            periodicSyncRequest(DefaultPlan.copy(sparesBattery = true))
+            periodicSyncRequest(defaultPlan.copy(sparesBattery = true))
                 .workSpec.constraints.requiresBatteryNotLow(),
         )
         assertEquals(
             false,
-            periodicSyncRequest(DefaultPlan.copy(sparesBattery = false))
+            periodicSyncRequest(defaultPlan.copy(sparesBattery = false))
                 .workSpec.constraints.requiresBatteryNotLow(),
         )
     }

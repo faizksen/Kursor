@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.faizksen.kursor.designsystem.KursorDimens
@@ -37,6 +36,7 @@ import dev.faizksen.kursor.watchlist.resources.add_pair_no_providers
 import dev.faizksen.kursor.watchlist.resources.add_pair_nothing_found
 import dev.faizksen.kursor.watchlist.resources.add_pair_recommended
 import dev.faizksen.kursor.watchlist.resources.add_pair_show_all
+import org.jetbrains.compose.resources.stringResource
 
 private val RadioSize = 20.dp
 private val RadioDotSize = 10.dp

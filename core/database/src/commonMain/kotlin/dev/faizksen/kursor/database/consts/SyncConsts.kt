@@ -40,9 +40,13 @@ sealed interface ErrorColumn {
     data object Timeout: ErrorColumn { override val columnValue = NETWORK_TRANSIENT_ERROR_TIMEOUT }
     data object ServerError: ErrorColumn { override val columnValue = NETWORK_TRANSIENT_ERROR_SERVER }
     data object RateLimited: ErrorColumn { override val columnValue = NETWORK_TRANSIENT_ERROR_RATE_LIMITED }
-    data object InvalidCurrency: ErrorColumn { override val columnValue = NETWORK_PERMANENT_ERROR_INVALID_CURRENCY }
+    data object InvalidCurrency: ErrorColumn {
+        override val columnValue = NETWORK_PERMANENT_ERROR_INVALID_CURRENCY
+    }
     data object ParseError: ErrorColumn { override val columnValue = NETWORK_PERMANENT_ERROR_PARSE }
-    data object UnknownSource: ErrorColumn { override val columnValue = NETWORK_PERMANENT_ERROR_UNKNOWN_SOURCE }
+    data object UnknownSource: ErrorColumn {
+        override val columnValue = NETWORK_PERMANENT_ERROR_UNKNOWN_SOURCE
+    }
     data object Unknown: ErrorColumn { override val columnValue = NETWORK_PERMANENT_ERROR_UNKNOWN }
     data class Unrecognized(override val columnValue: String): ErrorColumn
 }

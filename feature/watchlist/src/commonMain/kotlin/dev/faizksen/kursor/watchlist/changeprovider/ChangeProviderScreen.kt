@@ -18,12 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.faizksen.kursor.designsystem.KursorDimens
 import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.designsystem.components.KursorButton
 import dev.faizksen.kursor.designsystem.components.ScreenTopBar
+import dev.faizksen.kursor.watchlist.addpair.ProviderList
 import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.change_provider_confirm
 import dev.faizksen.kursor.watchlist.resources.change_provider_current_gone
@@ -31,7 +31,7 @@ import dev.faizksen.kursor.watchlist.resources.change_provider_gone
 import dev.faizksen.kursor.watchlist.resources.change_provider_subtitle
 import dev.faizksen.kursor.watchlist.resources.change_provider_subtitle_named
 import dev.faizksen.kursor.watchlist.resources.change_provider_title
-import dev.faizksen.kursor.watchlist.addpair.ProviderList
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable

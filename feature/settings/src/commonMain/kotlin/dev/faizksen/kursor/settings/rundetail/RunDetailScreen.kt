@@ -21,8 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.faizksen.kursor.designsystem.KursorDimens
@@ -53,6 +51,8 @@ import dev.faizksen.kursor.settings.resources.sync_error_timeout
 import dev.faizksen.kursor.settings.resources.sync_error_unknown
 import dev.faizksen.kursor.settings.resources.sync_error_unknown_source
 import dev.faizksen.kursor.settings.syncstatus.rememberRunTimeText
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 private val CardBorderWidth = 1.dp

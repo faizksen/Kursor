@@ -5,11 +5,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import org.jetbrains.compose.resources.stringResource
 import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.watchlist_pair_deleted
 import dev.faizksen.kursor.watchlist.resources.watchlist_undo
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun DeletedPairSnackbar(

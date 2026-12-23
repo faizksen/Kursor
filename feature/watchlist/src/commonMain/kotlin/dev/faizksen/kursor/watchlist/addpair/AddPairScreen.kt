@@ -64,12 +64,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.window.core.layout.WindowSizeClass
 import dev.faizksen.kursor.designsystem.KursorDimens
 import dev.faizksen.kursor.designsystem.KursorRadius
 import dev.faizksen.kursor.designsystem.KursorTheme
@@ -77,11 +76,11 @@ import dev.faizksen.kursor.designsystem.components.KursorButton
 import dev.faizksen.kursor.designsystem.components.KursorSmallButton
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
-import dev.faizksen.kursor.ui.CurrencyNamer
-import dev.faizksen.kursor.ui.isShortOnHeight
-import dev.faizksen.kursor.ui.rememberCurrencyNamer
 import dev.faizksen.kursor.ui.SearchField
+import dev.faizksen.kursor.ui.isShortOnHeight
 import dev.faizksen.kursor.ui.matching
+import dev.faizksen.kursor.ui.rememberCurrencyNamer
+import dev.faizksen.kursor.watchlist.rememberScrollingUp
 import dev.faizksen.kursor.watchlist.resources.Res
 import dev.faizksen.kursor.watchlist.resources.add_pair_close
 import dev.faizksen.kursor.watchlist.resources.add_pair_confirm
@@ -99,7 +98,6 @@ import dev.faizksen.kursor.watchlist.resources.add_pair_step_provider
 import dev.faizksen.kursor.watchlist.resources.add_pair_step_quote
 import dev.faizksen.kursor.watchlist.resources.add_pair_title
 import dev.faizksen.kursor.watchlist.resources.add_pair_too_old
-import dev.faizksen.kursor.watchlist.rememberScrollingUp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel

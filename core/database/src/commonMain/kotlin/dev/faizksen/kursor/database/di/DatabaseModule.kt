@@ -16,7 +16,6 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 import kotlin.coroutines.CoroutineContext
-import kotlin.time.Clock
 
 expect val platformDatabaseModule: Module
 
@@ -34,7 +33,6 @@ val databaseModule = module {
 
 internal fun kursorDatabase(
     builder: RoomDatabase.Builder<KursorDatabase>,
-    clock: Clock,
     queryContext: CoroutineContext,
 ): KursorDatabase = builder
     .addMigrations(*KursorMigrations)

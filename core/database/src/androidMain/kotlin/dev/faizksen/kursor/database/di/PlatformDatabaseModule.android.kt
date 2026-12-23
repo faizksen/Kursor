@@ -16,7 +16,6 @@ actual val platformDatabaseModule: Module = module {
                 context = context,
                 name = context.getDatabasePath(DATABASE_NAME).absolutePath,
             ),
-            clock = get(),
             queryContext = get<IoDispatcher>().dispatcher,
         )
     }

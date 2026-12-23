@@ -1,9 +1,9 @@
 package dev.faizksen.kursor.settings.main
 
 import dev.faizksen.kursor.model.AppSettings
+import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.HistoryPeriod
-import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.SyncInterval
 import dev.faizksen.kursor.model.ThemeChoice
 import dev.faizksen.kursor.ui.UiAction

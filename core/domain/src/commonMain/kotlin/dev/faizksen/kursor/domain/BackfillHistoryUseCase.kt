@@ -6,9 +6,9 @@ import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.SourceId
 import dev.faizksen.kursor.model.SyncOutcome
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
-import kotlinx.coroutines.flow.first
 import kotlinx.datetime.minus
 import kotlin.time.Clock
 
