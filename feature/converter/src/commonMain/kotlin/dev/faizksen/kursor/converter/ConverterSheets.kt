@@ -6,11 +6,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +26,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.WindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,16 +55,19 @@ import dev.faizksen.kursor.designsystem.KursorTheme
 import dev.faizksen.kursor.model.Currency
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.Provider
+import androidx.compose.ui.unit.dp
 import dev.faizksen.kursor.ui.SearchField
+import dev.faizksen.kursor.ui.isShortOnHeight
 import dev.faizksen.kursor.ui.matching
 import dev.faizksen.kursor.ui.rememberCurrencyNamer
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 internal fun ConverterSheets(
     state: ConverterUiState,
     onAction: (ConverterUiAction) -> Unit,
+    windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfoV2(),
 ) {
     val converting = state as? ConverterUiState.Converting ?: return
     val sheet = converting.sheet ?: return
@@ -65,6 +78,7 @@ internal fun ConverterSheets(
 
     ModalBottomSheet(
         onDismissRequest = { onAction(ConverterUiAction.SheetDismissed) },
+        modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars),
         sheetState = sheetState,
         containerColor = KursorTheme.colorScheme.surface,
         shape = RoundedCornerShape(
@@ -73,12 +87,17 @@ internal fun ConverterSheets(
         ),
     ) {
         when (sheet) {
-            ConverterSheet.Issuer -> IssuerSheet(state = converting, onAction = onAction)
+            ConverterSheet.Issuer -> IssuerSheet(
+                state = converting,
+                onAction = onAction,
+                searchBeside = windowAdaptiveInfo.isShortOnHeight(),
+            )
 
             is ConverterSheet.Currencies -> CurrencySheet(
                 state = converting,
                 field = sheet.field,
                 onAction = onAction,
+                searchBeside = windowAdaptiveInfo.isShortOnHeight(),
             )
         }
     }
@@ -88,16 +107,13 @@ internal fun ConverterSheets(
 private fun IssuerSheet(
     state: ConverterUiState.Converting,
     onAction: (ConverterUiAction) -> Unit,
+    searchBeside: Boolean,
 ) {
     val matches = remember(state.issuers, state.issuerQuery) {
         state.issuers.matching(state.issuerQuery)
     }
-    val listState = rememberLazyListState()
-    val scrolled by remember {
-        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
-    }
 
-    SheetHeader(
+    SheetScaffold(
         title = if (state.showingEveryIssuer) {
             stringResource(Res.string.converter_issuer_sheet_title_all, state.everyIssuerCount)
         } else {
@@ -108,38 +124,27 @@ private fun IssuerSheet(
             state.given.code,
             state.taken.code,
         ),
-        divided = scrolled,
-    )
-
-    if (state.showingEveryIssuer) {
-        SearchField(
-            query = state.issuerQuery,
-            onQueryChanged = { query -> onAction(ConverterUiAction.IssuerQueryChanged(query)) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = KursorDimens.bottomSheetPaddingHorizontal,
-                    vertical = KursorDimens.listItemSpacing,
-                ),
-        )
-    }
-
-    if (state.issuers.isEmpty()) {
-        SheetNote(text = stringResource(Res.string.converter_issuer_none))
-        return
-    }
-
-    if (matches.isEmpty()) {
-        SheetNote(
-            text = stringResource(Res.string.converter_nothing_found, state.issuerQuery.trim()),
-        )
-        return
-    }
-
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.padding(horizontal = KursorDimens.bottomSheetPaddingHorizontal),
+        query = state.issuerQuery.takeIf { state.showingEveryIssuer },
+        onQueryChanged = { query -> onAction(ConverterUiAction.IssuerQueryChanged(query)) },
+        searchBeside = searchBeside,
     ) {
+        if (state.issuers.isEmpty()) {
+            item { SheetNote(text = stringResource(Res.string.converter_issuer_none)) }
+            return@SheetScaffold
+        }
+
+        if (matches.isEmpty()) {
+            item {
+                SheetNote(
+                    text = stringResource(
+                        Res.string.converter_nothing_found,
+                        state.issuerQuery.trim(),
+                    ),
+                )
+            }
+            return@SheetScaffold
+        }
+
         items(items = matches, key = { provider -> provider.key.key }) { provider ->
             if (provider != matches.first()) {
                 HorizontalDivider(color = KursorTheme.colorScheme.outlineVariant)
@@ -180,6 +185,7 @@ private fun CurrencySheet(
     state: ConverterUiState.Converting,
     field: ConverterField,
     onAction: (ConverterUiAction) -> Unit,
+    searchBeside: Boolean,
 ) {
     val nameOf = rememberCurrencyNamer()
     val excluded = when (field) {
@@ -197,42 +203,29 @@ private fun CurrencySheet(
         ConverterField.GIVEN -> state.given
         ConverterField.TAKEN -> state.taken
     }
-    val listState = rememberLazyListState()
-    val scrolled by remember {
-        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
-    }
 
-    SheetHeader(
+    SheetScaffold(
         title = when (field) {
             ConverterField.GIVEN -> stringResource(Res.string.converter_currency_sheet_given)
             ConverterField.TAKEN -> stringResource(Res.string.converter_currency_sheet_taken)
         },
         note = null,
-        divided = scrolled,
-    )
-
-    SearchField(
         query = state.currencyQuery,
         onQueryChanged = { query -> onAction(ConverterUiAction.CurrencyQueryChanged(query)) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = KursorDimens.bottomSheetPaddingHorizontal,
-                vertical = KursorDimens.listItemSpacing,
-            ),
-    )
-
-    if (matches.isEmpty()) {
-        SheetNote(
-            text = stringResource(Res.string.converter_nothing_found, state.currencyQuery.trim()),
-        )
-        return
-    }
-
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.padding(horizontal = KursorDimens.bottomSheetPaddingHorizontal),
+        searchBeside = searchBeside,
     ) {
+        if (matches.isEmpty()) {
+            item {
+                SheetNote(
+                    text = stringResource(
+                        Res.string.converter_nothing_found,
+                        state.currencyQuery.trim(),
+                    ),
+                )
+            }
+            return@SheetScaffold
+        }
+
         items(items = matches, key = { currency -> currency.code.code }) { currency ->
             if (currency != matches.first()) {
                 HorizontalDivider(color = KursorTheme.colorScheme.outlineVariant)
@@ -248,31 +241,102 @@ private fun CurrencySheet(
 }
 
 @Composable
-private fun SheetHeader(title: String, note: String?, divided: Boolean) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = KursorDimens.bottomSheetPaddingHorizontal),
+private fun SheetScaffold(
+    title: String,
+    note: String?,
+    query: String?,
+    onQueryChanged: (String) -> Unit,
+    searchBeside: Boolean,
+    rows: LazyListScope.() -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { listState.canScrollBackward } }
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.padding(horizontal = KursorDimens.bottomSheetPaddingHorizontal),
     ) {
-        Text(
-            text = title,
-            style = KursorTheme.typography.titleLarge,
-            color = KursorTheme.colorScheme.onSurface,
-        )
-        if (note != null) {
-            Text(
-                text = note,
-                style = KursorTheme.typography.bodyMedium,
-                color = KursorTheme.colorScheme.onSurfaceVariant,
+        item {
+            SheetHeader(
+                title = title,
+                note = note,
+                query = query.takeIf { searchBeside },
+                onQueryChanged = onQueryChanged,
             )
+        }
+
+        if (query != null && !searchBeside) {
+            stickyHeader {
+                Surface(color = KursorTheme.colorScheme.surface) {
+                    Column {
+                        SearchField(
+                            query = query,
+                            onQueryChanged = onQueryChanged,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = KursorDimens.listItemSpacing),
+                        )
+                        HorizontalDivider(
+                            color = if (scrolled) {
+                                KursorTheme.colorScheme.outlineVariant
+                            } else {
+                                Color.Transparent
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        rows()
+
+        item {
+            Spacer(modifier = Modifier.height(KursorDimens.bottomSheetPaddingVertical))
+        }
+    }
+}
+
+@Composable
+private fun SheetHeader(
+    title: String,
+    note: String?,
+    query: String?,
+    onQueryChanged: (String) -> Unit,
+) {
+    val heading: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing)) {
+            Text(
+                text = title,
+                style = KursorTheme.typography.titleLarge,
+                color = KursorTheme.colorScheme.onSurface,
+            )
+            if (note != null) {
+                Text(
+                    text = note,
+                    style = KursorTheme.typography.bodyMedium,
+                    color = KursorTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 
-    if (divided) {
-        HorizontalDivider(
-            color = KursorTheme.colorScheme.outlineVariant,
-            modifier = Modifier.padding(top = KursorDimens.listItemSpacing),
+    if (query == null) {
+        Column(modifier = Modifier.padding(bottom = KursorDimens.listItemSpacing)) { heading() }
+        return
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(KursorDimens.metaRowSpacing),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = KursorDimens.listItemSpacing),
+    ) {
+        Box(modifier = Modifier.weight(1f)) { heading() }
+        SearchField(
+            query = query,
+            onQueryChanged = onQueryChanged,
+            modifier = Modifier.width(SearchFieldWidth),
         )
     }
 }
@@ -409,3 +473,5 @@ private fun SheetLink(text: String, onClick: () -> Unit) {
             .padding(vertical = KursorDimens.sheetRowPaddingVertical),
     )
 }
+
+private val SearchFieldWidth = 280.dp
