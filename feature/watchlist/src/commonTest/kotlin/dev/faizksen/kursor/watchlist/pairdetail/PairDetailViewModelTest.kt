@@ -3,6 +3,8 @@ package dev.faizksen.kursor.watchlist.pairdetail
 import app.cash.turbine.test
 import dev.faizksen.kursor.model.CurrencyCode
 import dev.faizksen.kursor.model.CurrencyPair
+import dev.faizksen.kursor.model.PairHistory
+import dev.faizksen.kursor.model.HistoryPeriod
 import dev.faizksen.kursor.model.Provider
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.PublishCadence
@@ -147,9 +149,87 @@ class PairDetailViewModelTest {
         }
     }
 
+
+    @Test
+    fun `the history of the default period is asked for and the backfill requested once`() = runTest {
+        detail.value = WatchedPairDetail(watched = watched(), provider = NBP)
+
+        viewModel().screenState.test {
+            skipItems(1)
+
+            val state = awaitItem() as PairDetailUiState.Watching
+
+            assertEquals(HistoryPeriod.MONTH, state.period)
+            assertEquals(listOf(HistoryPeriod.MONTH), askedPeriods)
+            assertEquals(1, backfilled.size)
+            assertEquals(PAIR, backfilled.single().first)
+            assertEquals(NBP.key, backfilled.single().second)
+        }
+    }
+
+    @Test
+    fun `picking a period asks the history again without asking for another backfill`() = runTest {
+        detail.value = WatchedPairDetail(watched = watched(), provider = NBP)
+
+        val viewModel = viewModel()
+
+        viewModel.screenState.test {
+            skipItems(2)
+
+            viewModel.obtainAction(PairDetailUiAction.PeriodPicked(HistoryPeriod.YEAR))
+
+            assertEquals(HistoryPeriod.YEAR, (awaitItem() as PairDetailUiState.Watching).period)
+        }
+
+        assertEquals(listOf(HistoryPeriod.MONTH, HistoryPeriod.YEAR), askedPeriods)
+        assertEquals(1, backfilled.size)
+    }
+
+    @Test
+    fun `a flipped pair asks for an inverted history`() = runTest {
+        detail.value = WatchedPairDetail(
+            watched = watched().let { pair ->
+                pair.copy(watchedPair = pair.watchedPair.copy(inverted = true))
+            },
+            provider = NBP,
+        )
+
+        viewModel().screenState.test {
+            skipItems(1)
+            awaitItem()
+        }
+
+        assertEquals(listOf(true), askedInverted)
+    }
+
+    @Test
+    fun `a pair without an issuer asks for no history`() = runTest {
+        detail.value = WatchedPairDetail(
+            watched = watched().let { pair ->
+                pair.copy(watchedPair = pair.watchedPair.copy(provider = null))
+            },
+            provider = null,
+        )
+
+        viewModel().screenState.test {
+            skipItems(1)
+
+            assertEquals(null, (awaitItem() as PairDetailUiState.Watching).history)
+        }
+
+        assertTrue(askedPeriods.isEmpty())
+        assertTrue(backfilled.isEmpty())
+    }
+
     private fun viewModel() = PairDetailViewModel(
         pairId = 1,
         observePairDetail = { detail },
+        observePairHistory = { _, _, period, inverted ->
+            askedPeriods += period
+            askedInverted += inverted
+            history
+        },
+        requestHistoryBackfill = { pair, provider -> backfilled += pair to provider },
         deletePair = { id ->
             deletedId = id
             detail.value = null
@@ -157,6 +237,24 @@ class PairDetailViewModelTest {
         },
         flipPair = { id -> flippedId = id },
     )
+
+    private val history = MutableStateFlow(
+        PairHistory(
+            period = HistoryPeriod.MONTH,
+            points = emptyList(),
+            shortened = false,
+            overPeriod = null,
+            sincePreviousPublication = null,
+            minimum = null,
+            maximum = null,
+        )
+    )
+
+    private val askedPeriods = mutableListOf<HistoryPeriod>()
+
+    private val askedInverted = mutableListOf<Boolean>()
+
+    private val backfilled = mutableListOf<Pair<CurrencyPair, ProviderKey>>()
 
     private fun watched(value: String = "4.4032") = WatchedPairWithRate(
         watchedPair = WatchedPair(

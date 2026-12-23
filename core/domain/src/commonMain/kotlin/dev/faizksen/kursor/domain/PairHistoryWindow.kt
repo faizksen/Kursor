@@ -11,6 +11,15 @@ import kotlinx.datetime.plus
 
 internal const val ShortHistoryDays = 7
 
+internal fun List<RatePoint>.displayedAs(inverted: Boolean): List<RatePoint> =
+    if (!inverted) {
+        this
+    } else {
+        mapNotNull { point ->
+            point.value.inverted()?.let { value -> point.copy(value = value) }
+        }
+    }
+
 internal fun historyOf(
     points: List<RatePoint>,
     period: HistoryPeriod,

@@ -36,6 +36,19 @@ object KursorDimens {
     val bottomSheetPaddingHorizontal = 24.dp
 
     val chartHeight = 170.dp
+    val chartHeightTall = 240.dp
+    val chartLineWidth = 2.dp
+    val chartGapDashOn = 4.dp
+    val chartGapDashOff = 5.dp
+    val chartMarkerRadius = 5.dp
+    val chartMarkerStroke = 2.dp
+    val chartScrubWidth = 1.dp
+    val chartLabelGutterPadding = 6.dp
+    val chartGridLineWidth = 1.dp
+    val chartPlaceholderStroke = 2.dp
+    val chartPlaceholderIcon = 28.dp
+    val chipPaddingVertical = 6.dp
+    val extremeCardSpacing = 2.dp
 }
 
 object KursorRadius {
@@ -50,4 +63,10 @@ object KursorRadius {
     val deltaBadge = 6.dp
     val bottomSheetTop = 28.dp
     val widget = 22.dp
+}
+
+object KursorAlpha {
+    const val chartArea = 0.12f
+    const val chartGap = 0.55f
+    const val chartTailHatch = 0.5f
 }

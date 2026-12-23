@@ -1,5 +1,49 @@
 package dev.faizksen.kursor.watchlist.pairdetail
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.WindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.window.core.layout.WindowSizeClass
+import dev.faizksen.kursor.designsystem.KursorAlpha
+import dev.faizksen.kursor.format.numberFormats
+import dev.faizksen.kursor.model.HistoryPeriod
+import dev.faizksen.kursor.model.PairHistory
+import dev.faizksen.kursor.model.RateChange
+import dev.faizksen.kursor.watchlist.rememberShortDateText
+import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_change
+import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_description
+import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_loading
+import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_maximum
+import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_minimum
+import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_one_point
+import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_one_publication
+import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_over
+import dev.faizksen.kursor.watchlist.resources.pair_detail_chart_since
+import dev.faizksen.kursor.watchlist.resources.pair_detail_period_month
+import dev.faizksen.kursor.watchlist.resources.pair_detail_period_quarter
+import dev.faizksen.kursor.watchlist.resources.pair_detail_period_year
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -120,6 +164,7 @@ internal fun PairDetailContent(
                 is PairDetailUiState.Watching -> Watching(
                     state = state,
                     onChangeProviderClick = onChangeProviderClick,
+                    onAction = onAction,
                 )
             }
         }
@@ -127,7 +172,11 @@ internal fun PairDetailContent(
 }
 
 @Composable
-private fun Watching(state: PairDetailUiState.Watching, onChangeProviderClick: () -> Unit) {
+private fun Watching(
+    state: PairDetailUiState.Watching,
+    onChangeProviderClick: () -> Unit,
+    onAction: (PairDetailUiAction) -> Unit,
+) {
     val rate = state.watched.rate
     val value = state.watched.displayedValue()
     val issuer = state.issuerName()
@@ -135,6 +184,7 @@ private fun Watching(state: PairDetailUiState.Watching, onChangeProviderClick: (
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(
                 start = KursorDimens.screenHorizontalPadding,
                 end = KursorDimens.screenHorizontalPadding,
@@ -162,6 +212,10 @@ private fun Watching(state: PairDetailUiState.Watching, onChangeProviderClick: (
                 observedOn = rate.date,
                 onClick = onChangeProviderClick,
             )
+        }
+
+        if (state.watched.watchedPair.provider != null) {
+            HistorySection(state = state, onAction = onAction)
         }
 
         Column(
@@ -288,6 +342,378 @@ private fun Message(text: String) {
 }
 
 @Composable
+private fun HistorySection(
+    state: PairDetailUiState.Watching,
+    onAction: (PairDetailUiAction) -> Unit,
+    windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfoV2(),
+) {
+    val history = state.history
+    var scrubbed by remember(history) { mutableStateOf<RatePoint?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing)) {
+        PeriodChips(
+            period = state.period,
+            onPick = { period -> onAction(PairDetailUiAction.PeriodPicked(period)) },
+        )
+
+        ChartStatusRow(history = history, scrubbed = scrubbed)
+
+        when {
+            history == null || history.points.isEmpty() -> ChartPlaceholder(
+                text = stringResource(Res.string.pair_detail_chart_loading),
+                height = chartHeightFor(windowAdaptiveInfo),
+            )
+
+            !history.hasLine -> SinglePointChart(
+                text = stringResource(Res.string.pair_detail_chart_one_point),
+                height = chartHeightFor(windowAdaptiveInfo),
+            )
+
+            else -> {
+                RateChart(
+                    history = history,
+                    cadence = state.provider?.cadence ?: PublishCadence.UNKNOWN,
+                    quiet = state.watched.quiet,
+                    today = today(),
+                    height = chartHeightFor(windowAdaptiveInfo),
+                    description = chartDescription(state = state, history = history),
+                    scrubbed = scrubbed,
+                    onScrubChange = { point -> scrubbed = point },
+                )
+
+                TimeAxis(history = history, today = today())
+
+                MinMaxCards(history = history)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PeriodChips(period: HistoryPeriod, onPick: (HistoryPeriod) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing)) {
+        HistoryPeriod.entries.forEach { entry ->
+            val picked = entry == period
+
+            Surface(
+                onClick = { onPick(entry) },
+                shape = RoundedCornerShape(KursorRadius.periodChip),
+                color = if (picked) {
+                    KursorTheme.colorScheme.secondaryContainer
+                } else {
+                    KursorTheme.colorScheme.surfaceVariant
+                },
+            ) {
+                Text(
+                    text = periodText(entry),
+                    style = KursorTheme.typography.labelLarge,
+                    color = if (picked) {
+                        KursorTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        KursorTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.padding(
+                        horizontal = KursorDimens.cardCompactPaddingHorizontal,
+                        vertical = KursorDimens.chipPaddingVertical,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChartStatusRow(history: PairHistory?, scrubbed: RatePoint?) {
+    val left: String
+    val right: String
+
+    when {
+        scrubbed != null -> {
+            left = rememberLongDateText(scrubbed.date)
+            right = rememberRateValueText(scrubbed.value)
+        }
+
+        history == null || history.points.isEmpty() -> {
+            left = ""
+            right = ""
+        }
+
+        !history.hasLine -> {
+            left = stringResource(Res.string.pair_detail_chart_one_publication)
+            right = rememberLongDateText(history.points.first().date)
+        }
+
+        else -> {
+            left = if (history.shortened) {
+                stringResource(
+                    Res.string.pair_detail_chart_since,
+                    rememberLongDateText(history.points.first().date),
+                )
+            } else {
+                stringResource(Res.string.pair_detail_chart_over, periodText(history.period))
+            }
+            right = history.overPeriod?.let { change -> rememberChangeText(change) }.orEmpty()
+        }
+    }
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing),
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Text(
+            text = left,
+            style = KursorTheme.typography.bodySmall,
+            color = KursorTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+
+        Text(
+            text = right,
+            style = KursorTheme.typography.labelLarge,
+            color = KursorTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun TimeAxis(history: PairHistory, today: LocalDate) {
+    val left = if (history.shortened) {
+        history.points.first().date
+    } else {
+        today.minus(DatePeriod(days = history.period.days))
+    }
+    val middle = LocalDate.fromEpochDays((left.toEpochDays() + today.toEpochDays()) / 2)
+
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        listOf(left, middle, today).forEach { date ->
+            Text(
+                text = rememberShortDateText(date),
+                style = KursorTheme.typography.labelSmall,
+                color = KursorTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MinMaxCards(history: PairHistory) {
+    Row(horizontalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing)) {
+        history.minimum?.let { point ->
+            ExtremeCard(
+                label = stringResource(
+                    Res.string.pair_detail_chart_minimum,
+                    rememberShortDateText(point.date),
+                ),
+                value = rememberRateValueText(point.value),
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        history.maximum?.let { point ->
+            ExtremeCard(
+                label = stringResource(
+                    Res.string.pair_detail_chart_maximum,
+                    rememberShortDateText(point.date),
+                ),
+                value = rememberRateValueText(point.value),
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExtremeCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(
+        color = KursorTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(KursorRadius.cardCompact),
+        modifier = modifier,
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(KursorDimens.extremeCardSpacing),
+            modifier = Modifier.padding(
+                horizontal = KursorDimens.cardCompactPaddingHorizontal,
+                vertical = KursorDimens.cardCompactPaddingVertical,
+            ),
+        ) {
+            Text(
+                text = label,
+                style = KursorTheme.typography.labelMedium,
+                color = KursorTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text(
+                text = value,
+                style = KursorTheme.typography.titleMedium,
+                color = KursorTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChartPlaceholder(text: String, height: Dp) {
+    val color = KursorTheme.colorScheme.outlineVariant
+    val stroke = KursorDimens.chartPlaceholderStroke
+    val radius = KursorRadius.card
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(height)
+            .drawBehind {
+                drawRoundRect(
+                    color = color,
+                    cornerRadius = CornerRadius(radius.toPx()),
+                    style = Stroke(
+                        width = stroke.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(
+                            floatArrayOf(
+                                KursorDimens.chartGapDashOn.toPx(),
+                                KursorDimens.chartGapDashOff.toPx(),
+                            ),
+                        ),
+                    ),
+                )
+            },
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing),
+            modifier = Modifier.padding(horizontal = KursorDimens.screenHorizontalPadding),
+        ) {
+            CircularProgressIndicator(modifier = Modifier.size(KursorDimens.chartPlaceholderIcon))
+
+            Text(
+                text = text,
+                style = KursorTheme.typography.bodyMedium,
+                color = KursorTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SinglePointChart(text: String, height: Dp) {
+    val baseline = KursorTheme.colorScheme.outlineVariant
+    val marker = KursorTheme.colorScheme.primary
+    val markerStroke = KursorTheme.colorScheme.background
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing),
+    ) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(height)) {
+            drawLine(
+                color = baseline,
+                start = Offset(0f, size.height),
+                end = Offset(size.width, size.height),
+                strokeWidth = KursorDimens.chartGridLineWidth.toPx(),
+            )
+            drawCircle(
+                color = marker,
+                radius = KursorDimens.chartMarkerRadius.toPx(),
+                center = Offset(size.width / 2, size.height / 2),
+            )
+            drawCircle(
+                color = markerStroke,
+                radius = KursorDimens.chartMarkerRadius.toPx(),
+                center = Offset(size.width / 2, size.height / 2),
+                style = Stroke(width = KursorDimens.chartMarkerStroke.toPx()),
+            )
+        }
+
+        Text(
+            text = text,
+            style = KursorTheme.typography.bodyMedium,
+            color = KursorTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun periodText(period: HistoryPeriod): String = stringResource(
+    when (period) {
+        HistoryPeriod.MONTH -> Res.string.pair_detail_period_month
+        HistoryPeriod.QUARTER -> Res.string.pair_detail_period_quarter
+        HistoryPeriod.YEAR -> Res.string.pair_detail_period_year
+    }
+)
+
+@Composable
+private fun rememberChangeText(change: RateChange): String {
+    val languageTag = LocalLocale.current.toLanguageTag()
+    val absolute = rememberRateValueText(change.absolute)
+    val percent = remember(change, languageTag) {
+        numberFormats.decimal(
+            value = change.percent,
+            languageTag = languageTag,
+            fractionDigits = PercentFractionDigits,
+        )
+    }
+    val sign = if (change.absolute.units > 0) PlusSign else ""
+
+    return stringResource(
+        Res.string.pair_detail_chart_change,
+        sign + absolute,
+        sign + percent,
+    )
+}
+
+@Composable
+private fun chartDescription(
+    state: PairDetailUiState.Watching,
+    history: PairHistory,
+): String {
+    val languageTag = LocalLocale.current.toLanguageTag()
+    val percent = remember(history, languageTag) {
+        numberFormats.decimal(
+            value = history.overPeriod?.percent ?: 0.0,
+            languageTag = languageTag,
+            fractionDigits = PercentFractionDigits,
+        )
+    }
+
+    return stringResource(
+        Res.string.pair_detail_chart_description,
+        state.watched.watchedPair.displayedPair().let { shown ->
+            stringResource(Res.string.watchlist_pair, shown.base.code, shown.quote.code)
+        },
+        periodText(history.period),
+        rememberRateValueText(history.points.first().value),
+        rememberRateValueText(history.points.last().value),
+        percent,
+        history.minimum?.let { point -> rememberRateValueText(point.value) }.orEmpty(),
+        history.minimum?.let { point -> rememberLongDateText(point.date) }.orEmpty(),
+        history.maximum?.let { point -> rememberRateValueText(point.value) }.orEmpty(),
+        history.maximum?.let { point -> rememberLongDateText(point.date) }.orEmpty(),
+    )
+}
+
+@Composable
+private fun today(): LocalDate = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+private fun chartHeightFor(windowAdaptiveInfo: WindowAdaptiveInfo): Dp =
+    if (windowAdaptiveInfo.windowSizeClass
+            .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_EXPANDED_LOWER_BOUND)
+    ) {
+        KursorDimens.chartHeightTall
+    } else {
+        KursorDimens.chartHeight
+    }
+
+private const val PercentFractionDigits = 2
+private const val PlusSign = "+"
+
+@Composable
 private fun Centred(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
@@ -315,6 +741,8 @@ private fun PairDetailPreview() {
             state = PairDetailUiState.Watching(
                 watched = previewPair(),
                 provider = previewProvider(),
+                period = HistoryPeriod.MONTH,
+                history = previewHistory(),
             ),
             onBackClick = {},
             onChangeProviderClick = {},
@@ -331,6 +759,8 @@ private fun PairDetailQuietPreview() {
             state = PairDetailUiState.Watching(
                 watched = previewPair().copy(quiet = true),
                 provider = previewProvider(),
+                period = HistoryPeriod.MONTH,
+                history = previewHistory(),
             ),
             onBackClick = {},
             onChangeProviderClick = {},
@@ -364,3 +794,24 @@ private fun previewPair() = WatchedPairWithRate(
         provider = ProviderKey("NBP"),
     ),
 )
+
+private fun previewHistory(): PairHistory {
+    val points = listOf("4.3902", "4.3988", "4.4120", "4.4032").mapIndexed { index, value ->
+        RatePoint(
+            date = LocalDate.parse("2026-11-09").plus(DatePeriod(days = index * 3)),
+            value = Rate.parse(value)!!,
+            sourceId = SourceId.FRANKFURTER,
+            provider = ProviderKey("NBP"),
+        )
+    }
+
+    return PairHistory(
+        period = HistoryPeriod.MONTH,
+        points = points,
+        shortened = false,
+        overPeriod = RateChange(from = points.first(), to = points.last()),
+        sincePreviousPublication = RateChange(from = points[2], to = points.last()),
+        minimum = points.first(),
+        maximum = points[2],
+    )
+}

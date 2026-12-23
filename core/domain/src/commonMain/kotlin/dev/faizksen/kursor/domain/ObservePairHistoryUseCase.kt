@@ -17,6 +17,7 @@ fun interface ObservePairHistoryUseCase {
         pair: CurrencyPair,
         provider: ProviderKey,
         period: HistoryPeriod,
+        inverted: Boolean,
     ): Flow<PairHistory>
 }
 
@@ -29,12 +30,13 @@ internal class ObservePairHistoryUseCaseImpl(
         pair: CurrencyPair,
         provider: ProviderKey,
         period: HistoryPeriod,
+        inverted: Boolean,
     ): Flow<PairHistory> {
         val today = clock.now().toLocalDate(TimeZone.currentSystemDefault())
         val from = today.minus(DatePeriod(days = HistoryPeriod.YEAR.days))
 
         return ratesRepository
             .observeHistory(pair, provider, from)
-            .map { points -> historyOf(points, period, today) }
+            .map { points -> historyOf(points.displayedAs(inverted), period, today) }
     }
 }

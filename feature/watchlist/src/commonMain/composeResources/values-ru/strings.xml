@@ -114,4 +114,17 @@
     <string name="watchlist_pair_deleted">%1$s / %2$s удалена</string>
     <string name="watchlist_undo">Отменить</string>
     <string name="pair_detail_flip">Перевернуть</string>
+    <string name="pair_detail_period_month">30 дней</string>
+    <string name="pair_detail_period_quarter">90 дней</string>
+    <string name="pair_detail_period_year">год</string>
+    <string name="pair_detail_chart_loading">Загружаю историю за год. Обычно это меньше минуты.</string>
+    <string name="pair_detail_chart_one_point">Пока одна публикация. Линия появится со следующей.</string>
+    <string name="pair_detail_chart_no_data">нет данных</string>
+    <string name="pair_detail_chart_over">за %1$s</string>
+    <string name="pair_detail_chart_since">с %1$s</string>
+    <string name="pair_detail_chart_change">%1$s (%2$s %%)</string>
+    <string name="pair_detail_chart_minimum">Минимум · %1$s</string>
+    <string name="pair_detail_chart_maximum">Максимум · %1$s</string>
+    <string name="pair_detail_chart_description">График %1$s за %2$s: с %3$s до %4$s, изменение %5$s %%. Минимум %6$s %7$s, максимум %8$s %9$s.</string>
+    <string name="pair_detail_chart_one_publication">Одна публикация</string>
 </resources>

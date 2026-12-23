@@ -21,6 +21,8 @@ import dev.faizksen.kursor.domain.BackfillHistoryUseCase
 import dev.faizksen.kursor.domain.BackfillHistoryUseCaseImpl
 import dev.faizksen.kursor.domain.ObservePairDetailUseCase
 import dev.faizksen.kursor.domain.ObservePairDetailUseCaseImpl
+import dev.faizksen.kursor.domain.RequestHistoryBackfillUseCase
+import dev.faizksen.kursor.domain.RequestHistoryBackfillUseCaseImpl
 import dev.faizksen.kursor.domain.ObservePairHistoryUseCase
 import dev.faizksen.kursor.domain.ObservePairHistoryUseCaseImpl
 import dev.faizksen.kursor.domain.ObserveRunUseCase
@@ -77,6 +79,8 @@ val domainModule = module {
     factoryOf(::ObservePairHistoryUseCaseImpl) bind ObservePairHistoryUseCase::class
 
     factoryOf(::BackfillHistoryUseCaseImpl) bind BackfillHistoryUseCase::class
+
+    factoryOf(::RequestHistoryBackfillUseCaseImpl) bind RequestHistoryBackfillUseCase::class
     factoryOf(::DeletePairUseCaseImpl) bind DeletePairUseCase::class
     factoryOf(::FlipPairUseCaseImpl) bind FlipPairUseCase::class
     factoryOf(::ReorderPairsUseCaseImpl) bind ReorderPairsUseCase::class

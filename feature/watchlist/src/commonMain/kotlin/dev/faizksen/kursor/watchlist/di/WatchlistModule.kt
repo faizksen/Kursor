@@ -29,6 +29,8 @@ val watchlistModule = module {
         PairDetailViewModel(
             pairId = handle.toRoute<PairDetailRoute>().pairId,
             observePairDetail = get(),
+            observePairHistory = get(),
+            requestHistoryBackfill = get(),
             deletePair = get(),
             flipPair = get(),
         )
