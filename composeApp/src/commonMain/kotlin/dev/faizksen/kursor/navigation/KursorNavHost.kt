@@ -1,8 +1,7 @@
 package dev.faizksen.kursor.navigation
 
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -42,10 +41,10 @@ fun KursorNavHost(
         navController = appState.navController,
         startDestination = WatchlistRoute,
         modifier = modifier,
-        enterTransition = { fadeIn(tween(ScreenFadeMillis)) },
-        exitTransition = { fadeOut(tween(ScreenFadeMillis)) },
-        popEnterTransition = { fadeIn(tween(ScreenFadeMillis)) },
-        popExitTransition = { fadeOut(tween(ScreenFadeMillis)) },
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None },
     ) {
         watchlistScreen(
             onPairClick = appState.navController::navigateToPairDetail,
@@ -70,8 +69,6 @@ fun KursorNavHost(
         composable<SettingsRoute> { PlaceholderScreen(stringResource(Res.string.top_level_more)) }
     }
 }
-
-private const val ScreenFadeMillis = 100
 
 @Composable
 private fun PlaceholderScreen(name: String) {
