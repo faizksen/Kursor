@@ -1,7 +1,8 @@
 package dev.faizksen.kursor.watchlist.pairdetail
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -76,14 +77,30 @@ internal fun RateChart(
                 .height(height)
                 .semantics { contentDescription = description }
                 .pointerInput(shape) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { start ->
-                            onScrubChange(shape.pointNearest(start.x, size.width))
-                        },
-                        onDragEnd = { onScrubChange(null) },
-                        onDragCancel = { onScrubChange(null) },
-                    ) { change, _ ->
-                        onScrubChange(shape.pointNearest(change.position.x, size.width))
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+
+                        onScrubChange(shape.pointNearest(down.position.x, size.width))
+                        down.consume()
+
+                        var pressed = true
+
+                        while (pressed) {
+                            val event = awaitPointerEvent()
+
+                            event.changes.forEach { change ->
+                                if (change.pressed) {
+                                    onScrubChange(
+                                        shape.pointNearest(change.position.x, size.width),
+                                    )
+                                    change.consume()
+                                }
+                            }
+
+                            pressed = event.changes.any { change -> change.pressed }
+                        }
+
+                        onScrubChange(null)
                     }
                 },
         ) {
@@ -106,33 +123,32 @@ internal fun RateChart(
                 drawArea(shape = shape, color = lineColor)
                 drawSeries(shape = shape, color = lineColor)
 
-                val last = shape.points.last()
-                drawCircle(
-                    color = lineColor,
-                    radius = KursorDimens.chartMarkerRadius.toPx(),
-                    center = Offset(last.x * size.width, last.y * size.height),
-                )
-                drawCircle(
-                    color = markerStrokeColor,
-                    radius = KursorDimens.chartMarkerRadius.toPx(),
-                    center = Offset(last.x * size.width, last.y * size.height),
-                    style = Stroke(width = KursorDimens.chartMarkerStroke.toPx()),
-                )
+                val placed = scrubbed?.let { point ->
+                    shape.points.firstOrNull { candidate -> candidate.point == point }
+                }
 
-                scrubbed?.let { point ->
-                    shape.points.firstOrNull { placed -> placed.point == point }?.let { placed ->
-                        drawLine(
-                            color = scrubColor,
-                            start = Offset(placed.x * size.width, 0f),
-                            end = Offset(placed.x * size.width, size.height),
-                            strokeWidth = KursorDimens.chartScrubWidth.toPx(),
-                        )
-                        drawCircle(
-                            color = scrubColor,
-                            radius = KursorDimens.chartMarkerRadius.toPx(),
-                            center = Offset(placed.x * size.width, placed.y * size.height),
-                        )
-                    }
+                if (placed == null) {
+                    val last = shape.points.last()
+
+                    drawMarker(
+                        center = Offset(last.x * size.width, last.y * size.height),
+                        radius = KursorDimens.chartEndMarkerRadius.toPx(),
+                        color = lineColor,
+                        ringColor = markerStrokeColor,
+                    )
+                } else {
+                    drawLine(
+                        color = scrubColor,
+                        start = Offset(placed.x * size.width, 0f),
+                        end = Offset(placed.x * size.width, size.height),
+                        strokeWidth = KursorDimens.chartScrubWidth.toPx(),
+                    )
+                    drawMarker(
+                        center = Offset(placed.x * size.width, placed.y * size.height),
+                        radius = KursorDimens.chartPointMarkerRadius.toPx(),
+                        color = lineColor,
+                        ringColor = markerStrokeColor,
+                    )
                 }
             }
 
@@ -185,6 +201,23 @@ private fun GridLabels(lines: List<ChartGridLine>, height: Dp) {
             )
         }
     }
+}
+
+private fun DrawScope.drawMarker(
+    center: Offset,
+    radius: Float,
+    color: Color,
+    ringColor: Color,
+) {
+    val ring = KursorDimens.chartMarkerStroke.toPx()
+
+    drawCircle(color = color, radius = radius, center = center)
+    drawCircle(
+        color = ringColor,
+        radius = radius + ring / 2,
+        center = center,
+        style = Stroke(width = ring),
+    )
 }
 
 private fun DrawScope.drawArea(shape: ChartShape, color: Color) {

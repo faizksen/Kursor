@@ -40,7 +40,8 @@ object KursorDimens {
     val chartLineWidth = 2.dp
     val chartGapDashOn = 4.dp
     val chartGapDashOff = 5.dp
-    val chartMarkerRadius = 5.dp
+    val chartEndMarkerRadius = 4.dp
+    val chartPointMarkerRadius = 5.dp
     val chartMarkerStroke = 2.dp
     val chartScrubWidth = 1.dp
     val chartLabelGutterPadding = 6.dp

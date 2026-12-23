@@ -616,16 +616,18 @@ private fun SinglePointChart(text: String, height: Dp) {
                 end = Offset(size.width, size.height),
                 strokeWidth = KursorDimens.chartGridLineWidth.toPx(),
             )
+            val ring = KursorDimens.chartMarkerStroke.toPx()
+
             drawCircle(
                 color = marker,
-                radius = KursorDimens.chartMarkerRadius.toPx(),
+                radius = KursorDimens.chartPointMarkerRadius.toPx(),
                 center = Offset(size.width / 2, size.height / 2),
             )
             drawCircle(
                 color = markerStroke,
-                radius = KursorDimens.chartMarkerRadius.toPx(),
+                radius = KursorDimens.chartPointMarkerRadius.toPx() + ring / 2,
                 center = Offset(size.width / 2, size.height / 2),
-                style = Stroke(width = KursorDimens.chartMarkerStroke.toPx()),
+                style = Stroke(width = ring),
             )
         }
 
