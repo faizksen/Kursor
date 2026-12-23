@@ -325,7 +325,7 @@ private fun SheetScaffold(
 @Composable
 private fun PinnedTop(scrolled: Boolean, content: @Composable () -> Unit) {
     Surface(color = KursorTheme.colorScheme.surface) {
-        Column(modifier = Modifier.padding(bottom = KursorDimens.listItemSpacing)) {
+        Column {
             Box(modifier = Modifier.sheetSides()) { content() }
             HorizontalDivider(
                 color = if (scrolled) {
