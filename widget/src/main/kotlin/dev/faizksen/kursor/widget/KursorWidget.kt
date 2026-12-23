@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -29,7 +28,7 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
-import androidx.glance.layout.wrapContentHeight
+import androidx.glance.layout.fillMaxSize
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -43,14 +42,14 @@ class KursorWidget : GlanceAppWidget(), KoinComponent {
 
     private val ratesRepository: RatesRepository by inject()
 
-    override val sizeMode = SizeMode.Responsive(setOf(CompactSize, WideSize))
+    override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val snapshot = ratesRepository.widgetSnapshot(limit = MaxRows)
 
         provideContent {
             GlanceTheme {
-                if (LocalSize.current.height < WideSize.height) {
+                if (LocalSize.current.height < WideFrom) {
                     Compact(snapshot = snapshot)
                 } else {
                     Wide(snapshot = snapshot)
@@ -104,6 +103,9 @@ private fun Compact(snapshot: WidgetSnapshot) {
 
 @Composable
 private fun Wide(snapshot: WidgetSnapshot) {
+    val room = LocalSize.current.height - CardPaddingVertical * 2 - HeaderHeight
+    val fit = (room / RowHeight).toInt().coerceAtLeast(1)
+
     Card {
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
@@ -131,7 +133,7 @@ private fun Wide(snapshot: WidgetSnapshot) {
             )
         }
 
-        snapshot.rates.forEach { rate ->
+        snapshot.rates.take(fit).forEach { rate ->
             Spacer(
                 modifier = GlanceModifier
                     .fillMaxWidth()
@@ -193,8 +195,7 @@ private fun RefreshButton() {
 private fun Card(content: @Composable () -> Unit) {
     Column(
         modifier = GlanceModifier
-            .fillMaxWidth()
-            .wrapContentHeight()
+            .fillMaxSize()
             .cornerRadius(WidgetRadius)
             .background(GlanceTheme.colors.surface)
             .padding(horizontal = CardPaddingHorizontal, vertical = CardPaddingVertical),
@@ -208,9 +209,8 @@ private fun openPair(watchedPairId: Long) = actionStartActivity(
 )
 
 internal const val PairUri = "kursor://pair/"
-private const val MaxRows = 4
-private val CompactSize = DpSize(180.dp, 80.dp)
-private val WideSize = DpSize(250.dp, 180.dp)
+private const val MaxRows = 16
+private val WideFrom = 140.dp
 private val WidgetRadius = 22.dp
 private val CardPaddingHorizontal = 18.dp
 private val CardPaddingVertical = 14.dp
@@ -219,3 +219,5 @@ private val HairlineHeight = 1.dp
 private val RefreshSize = 40.dp
 private val RefreshPadding = 9.dp
 private val DeltaGap = 8.dp
+private val HeaderHeight = 46.dp
+private val RowHeight = 43.dp
