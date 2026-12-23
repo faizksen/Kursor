@@ -29,7 +29,7 @@ class AlertsViewModel(
     private val saveAlertRule: SaveAlertRuleUseCase,
     private val setAlertEnabled: SetAlertEnabledUseCase,
     private val deleteAlertRule: DeleteAlertRuleUseCase,
-) : BaseMviViewModel<AlertsUiState, AlertsUiAction, Nothing>(AlertsUiState.Loading) {
+) : BaseMviViewModel<AlertsUiState, AlertsUiAction, AlertsUiEffect>(AlertsUiState.Loading) {
 
     init {
         combine(
@@ -94,8 +94,12 @@ class AlertsViewModel(
                 copy(draft = row.toDraft(choice))
             }
 
-            is AlertsUiAction.RuleToggled -> viewModelScope.launch {
-                setAlertEnabled(id = action.id, enabled = action.enabled)
+            is AlertsUiAction.RuleToggled -> {
+                if (action.enabled) sendEffect(AlertsUiEffect.RuleArmed)
+
+                viewModelScope.launch {
+                    setAlertEnabled(id = action.id, enabled = action.enabled)
+                }
             }
 
             AlertsUiAction.SheetDismissed -> listing { copy(draft = null) }
@@ -145,6 +149,8 @@ class AlertsViewModel(
         val direction = if (draft.inverted) draft.direction.flipped() else draft.direction
 
         listing { copy(draft = null) }
+
+        if (draft.enabled) sendEffect(AlertsUiEffect.RuleArmed)
 
         viewModelScope.launch {
             saveAlertRule(

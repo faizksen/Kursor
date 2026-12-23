@@ -24,7 +24,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -78,8 +82,17 @@ fun AlertsScreen(viewModel: AlertsViewModel = koinViewModel()) {
 
     val listing = state as? AlertsUiState.Listing
 
+    var armed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.effect.collect { effect ->
+            if (effect is AlertsUiEffect.RuleArmed) armed = true
+        }
+    }
+
     val access = rememberNotifyAccess(
         needed = listing?.rules?.any { rule -> rule.enabled } == true,
+        ask = armed,
     )
 
     AlertsContent(state = state, access = access, onAction = viewModel::obtainAction)

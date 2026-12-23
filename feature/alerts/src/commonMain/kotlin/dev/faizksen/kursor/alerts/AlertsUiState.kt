@@ -6,6 +6,7 @@ import dev.faizksen.kursor.model.CurrencyPair
 import dev.faizksen.kursor.model.ProviderKey
 import dev.faizksen.kursor.model.Rate
 import dev.faizksen.kursor.ui.UiAction
+import dev.faizksen.kursor.ui.UiEffect
 import dev.faizksen.kursor.ui.UiState
 import kotlin.time.Instant
 
@@ -82,6 +83,10 @@ sealed interface AlertsUiAction : UiAction {
     data class ModePicked(val mode: AlertMode) : AlertsUiAction
     data class EnabledToggled(val enabled: Boolean) : AlertsUiAction
     data object SaveClicked : AlertsUiAction
+}
+
+sealed interface AlertsUiEffect : UiEffect {
+    data object RuleArmed : AlertsUiEffect
 }
 
 internal fun AlertDirection.flipped(): AlertDirection = when (this) {

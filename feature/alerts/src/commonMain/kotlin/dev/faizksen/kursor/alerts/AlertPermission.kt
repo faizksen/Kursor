@@ -8,4 +8,4 @@ data class NotifyAccess(
 )
 
 @Composable
-expect fun rememberNotifyAccess(needed: Boolean): NotifyAccess
+expect fun rememberNotifyAccess(needed: Boolean, ask: Boolean): NotifyAccess

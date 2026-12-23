@@ -18,6 +18,8 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
@@ -326,5 +328,44 @@ class AlertsViewModelTest {
         assertEquals("0.2", draft.threshold)
         assertEquals(AlertDirection.ABOVE, draft.direction)
         assertEquals(checkNotNull(Rate.parse("0.25")), draft.currentRate)
+    }
+
+    @Test
+    fun `saving a live rule asks about notifications`() = runTest {
+        watchlist.value = listOf(watched(1, CurrencyPair(EUR, PLN), NBP, "4.2718"))
+
+        val viewModel = listing()
+        val seen = mutableListOf<AlertsUiEffect>()
+        val watcher = launch { viewModel.effect.toList(seen) }
+
+        viewModel.obtainAction(AlertsUiAction.NewRuleClicked)
+        viewModel.obtainAction(AlertsUiAction.SaveClicked)
+        runCurrent()
+
+        assertEquals(listOf<AlertsUiEffect>(AlertsUiEffect.RuleArmed), seen)
+
+        watcher.cancel()
+    }
+
+    @Test
+    fun `switching a rule off asks nothing`() = runTest {
+        watchlist.value = listOf(watched(1, CurrencyPair(EUR, PLN), NBP, "4.2718"))
+        rules.value = listOf(rule(id = 5))
+
+        val viewModel = listing()
+        val seen = mutableListOf<AlertsUiEffect>()
+        val watcher = launch { viewModel.effect.toList(seen) }
+
+        viewModel.obtainAction(AlertsUiAction.RuleToggled(id = 5, enabled = false))
+        runCurrent()
+
+        assertTrue(seen.isEmpty())
+
+        viewModel.obtainAction(AlertsUiAction.RuleToggled(id = 5, enabled = true))
+        runCurrent()
+
+        assertEquals(listOf<AlertsUiEffect>(AlertsUiEffect.RuleArmed), seen)
+
+        watcher.cancel()
     }
 }

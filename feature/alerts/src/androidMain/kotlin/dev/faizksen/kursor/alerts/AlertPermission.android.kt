@@ -21,11 +21,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 @Composable
-actual fun rememberNotifyAccess(needed: Boolean): NotifyAccess {
+actual fun rememberNotifyAccess(needed: Boolean, ask: Boolean): NotifyAccess {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(context.notificationsEnabled()) }
     var asked by remember { mutableStateOf(false) }
-    var refused by remember { mutableStateOf(false) }
 
     LifecycleResumeEffect(context) {
         enabled = context.notificationsEnabled()
@@ -34,26 +33,20 @@ actual fun rememberNotifyAccess(needed: Boolean): NotifyAccess {
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-        onResult = { granted ->
-            enabled = granted && context.notificationsEnabled()
-            refused = !granted && !context.canAskAgain()
-        },
+        onResult = { granted -> enabled = granted && context.notificationsEnabled() },
     )
 
-    LaunchedEffect(needed, enabled) {
-        if (!needed || enabled || asked) return@LaunchedEffect
+    LaunchedEffect(ask, enabled) {
+        if (!ask || enabled || asked) return@LaunchedEffect
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            refused = true
-            return@LaunchedEffect
-        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@LaunchedEffect
 
         asked = true
         launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     return NotifyAccess(
-        blocked = needed && !enabled && refused,
+        blocked = needed && !enabled && !context.canAskAgain(),
         openSettings = { context.openNotificationSettings() },
     )
 }
