@@ -10,6 +10,7 @@ import dev.faizksen.kursor.network.model.RemoteRate
 import dev.faizksen.kursor.network.model.RemoteSourceException
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import kotlinx.datetime.LocalDate
@@ -23,6 +24,22 @@ internal class FrankfurterSource(
     override suspend fun latest(
         provider: ProviderKey?,
         pairs: List<CurrencyPair>,
+    ): List<RemoteRate> = fetch(provider, pairs) {}
+
+    override suspend fun range(
+        provider: ProviderKey?,
+        pairs: List<CurrencyPair>,
+        from: LocalDate,
+        to: LocalDate,
+    ): List<RemoteRate> = fetch(provider, pairs) {
+        parameter(FROM_PARAM, from.toString())
+        parameter(TO_PARAM, to.toString())
+    }
+
+    private suspend fun fetch(
+        provider: ProviderKey?,
+        pairs: List<CurrencyPair>,
+        window: HttpRequestBuilder.() -> Unit,
     ): List<RemoteRate> = pairs.groupBy(
         keySelector = { it.base },
         valueTransform = { it.quote }
@@ -31,6 +48,7 @@ internal class FrankfurterSource(
             httpClient.get(ratesPath(provider)) {
                 parameter(BASE_PARAM, base.code)
                 parameter(QUOTES_PARAM, quotes.toQueryParam())
+                window()
             }
                 .body<List<FrankfurterRateDto>>()
                 .map(FrankfurterRateDto::toRemoteRate)
@@ -58,3 +76,5 @@ private const val RATES_PATH = "rates"
 private const val PROVIDERS_PATH = "providers"
 private const val BASE_PARAM = "base"
 private const val QUOTES_PARAM = "quotes"
+private const val FROM_PARAM = "from"
+private const val TO_PARAM = "to"

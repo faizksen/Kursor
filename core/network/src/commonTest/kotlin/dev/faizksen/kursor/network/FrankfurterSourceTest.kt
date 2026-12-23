@@ -68,6 +68,53 @@ class FrankfurterSourceTest {
     }
 
     @Test
+    fun sendsTheWindowOfADatedRequest() = runTest {
+        enqueue(200, RANGE_RESPONSE)
+
+        source.range(
+            provider = null,
+            pairs = listOf(EUR_PLN),
+            from = LocalDate(2026, 11, 30),
+            to = LocalDate(2026, 12, 4),
+        )
+
+        val parameters = engine.requestHistory.single().url.parameters
+        assertEquals("EUR", parameters["base"])
+        assertEquals("PLN", parameters["quotes"])
+        assertEquals("2026-11-30", parameters["from"])
+        assertEquals("2026-12-04", parameters["to"])
+    }
+
+    @Test
+    fun keepsADatedRateThatPrecedesTheRequestedWindow() = runTest {
+        enqueue(200, RANGE_RESPONSE)
+
+        val result = source.range(
+            provider = null,
+            pairs = listOf(EUR_PLN),
+            from = LocalDate(2026, 11, 30),
+            to = LocalDate(2026, 12, 4),
+        )
+
+        assertEquals(
+            listOf(LocalDate(2026, 11, 27), LocalDate(2026, 12, 1), LocalDate(2026, 12, 4)),
+            result.map { rate -> rate.date },
+        )
+        assertEquals(Rate.parse("4.2718"), result.last().value)
+    }
+
+    @Test
+    fun sendsNoWindowForTheLatestRates() = runTest {
+        enqueue(200, EUR_RESPONSE)
+
+        source.latest(provider = null, pairs = listOf(EUR_PLN))
+
+        val parameters = engine.requestHistory.single().url.parameters
+        assertNull(parameters["from"])
+        assertNull(parameters["to"])
+    }
+
+    @Test
     fun sendsBaseAndCommaSeparatedQuotes() = runTest {
         enqueue(200, EUR_RESPONSE)
 
@@ -152,6 +199,11 @@ class FrankfurterSourceTest {
 
         private const val EUR_RESPONSE = """
             [{"date":"2026-09-05","base":"EUR","quote":"PLN","rate":4.3244}]
+        """
+        private const val RANGE_RESPONSE = """
+            [{"date":"2026-11-27","base":"EUR","quote":"PLN","rate":4.3008},
+             {"date":"2026-12-01","base":"EUR","quote":"PLN","rate":4.2896},
+             {"date":"2026-12-04","base":"EUR","quote":"PLN","rate":4.2718}]
         """
         private const val USD_RESPONSE = """
             [{"date":"2026-09-07","base":"USD","quote":"EUR","rate":0.8603}]
