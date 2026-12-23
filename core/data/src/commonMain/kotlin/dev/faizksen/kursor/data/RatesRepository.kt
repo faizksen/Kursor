@@ -25,13 +25,28 @@ import dev.faizksen.kursor.network.model.RemoteRate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import kotlin.time.Clock
 import kotlin.time.Instant
 
 interface RatesRepository {
     fun observeWatchlist(): Flow<List<WatchedPairWithRate>>
     suspend fun refresh(sourceId: SourceId, only: CurrencyPair? = null): SyncReport
+    fun observeHistory(
+        pair: CurrencyPair,
+        provider: ProviderKey,
+        from: LocalDate,
+    ): Flow<List<RatePoint>>
+    suspend fun ensureHistoryLoaded(
+        sourceId: SourceId,
+        pair: CurrencyPair,
+        provider: ProviderKey,
+        from: LocalDate,
+        to: LocalDate,
+    ): SyncReport
+    suspend fun pruneHistoryBefore(date: LocalDate)
 }
 
 internal class RatesRepositoryImpl(
@@ -56,6 +71,60 @@ internal class RatesRepositoryImpl(
             }
         }
 
+    override fun observeHistory(
+        pair: CurrencyPair,
+        provider: ProviderKey,
+        from: LocalDate,
+    ): Flow<List<RatePoint>> = ratesDao
+        .observeHistory(
+            base = pair.base.code,
+            quote = pair.quote.code,
+            provider = provider.key,
+            from = from.toString(),
+        )
+        .map { rates -> rates.mapNotNull { rate -> rate.toRatePoint() } }
+
+    override suspend fun ensureHistoryLoaded(
+        sourceId: SourceId,
+        pair: CurrencyPair,
+        provider: ProviderKey,
+        from: LocalDate,
+        to: LocalDate,
+    ): SyncReport {
+        val source = sources[sourceId]
+            ?: return SyncReport(
+                attempts = emptyList(),
+                firstFailure = SyncOutcome.Permanent(PermanentKind.UnknownSource),
+            )
+
+        val stored = ratesDao
+            .ratesOf(pair.base.code, pair.quote.code, provider.key)
+            .map { rate -> LocalDate.parse(rate.date) }
+        val window = missingWindow(stored, from, to)
+            ?: return SyncReport(attempts = emptyList())
+
+        val failures = mutableMapOf<SyncErrorKind, SyncOutcome>()
+        val attempt = attempt(provider, listOf(pair), failures) {
+            val fetchedAt = clock.now().toEpochMilliseconds()
+            val returned = source.range(provider, listOf(pair), window.first, window.second)
+
+            ratesDao.upsertAll(
+                returned.map { remote -> remote.toRateEntity(sourceId, provider, fetchedAt) }
+            )
+
+            if (returned.isEmpty()) 0 else 1
+        }
+
+        return SyncReport(
+            attempts = listOf(attempt),
+            firstFailure = attempt.errorKind?.let { kind -> failures[kind] },
+        )
+    }
+
+    override suspend fun pruneHistoryBefore(date: LocalDate) {
+        ratesDao.deleteRatesOlderThan(date.toString())
+    }
+
     override suspend fun refresh(sourceId: SourceId, only: CurrencyPair?): SyncReport {
         val watched = watchedPairsDao.getAll().map { entity -> entity.toWatchedPair() }
         val selected = if (only == null) watched else watched.filter { it.pair == only }
@@ -68,7 +137,9 @@ internal class RatesRepositoryImpl(
         val failures = mutableMapOf<SyncErrorKind, SyncOutcome>()
         val attempts = selected
             .groupBy({ it.provider }, { it.pair })
-            .map { (provider, pairs) -> attempt(source, sourceId, provider, pairs, failures) }
+            .map { (provider, pairs) ->
+                attempt(provider, pairs, failures) { fetch(source, sourceId, provider, pairs) }
+            }
 
         return SyncReport(
             attempts = attempts,
@@ -79,16 +150,15 @@ internal class RatesRepositoryImpl(
     }
 
     private suspend fun attempt(
-        source: RatesRemoteSource,
-        sourceId: SourceId,
         provider: ProviderKey?,
         pairs: List<CurrencyPair>,
         failures: MutableMap<SyncErrorKind, SyncOutcome>,
+        fetch: suspend () -> Int,
     ): ProviderAttempt {
         val startedAt = clock.now()
 
         return try {
-            val covered = fetch(source, sourceId, provider, pairs)
+            val covered = fetch()
 
             ProviderAttempt(
                 provider = provider,
@@ -134,6 +204,26 @@ internal class RatesRepositoryImpl(
         }
     }
 
+}
+
+internal fun missingWindow(
+    stored: List<LocalDate>,
+    from: LocalDate,
+    to: LocalDate,
+): Pair<LocalDate, LocalDate>? {
+    val dates = stored.sorted()
+    val earliest = dates.firstOrNull() ?: return from to to
+    val latest = dates.last()
+    val widestGap = dates
+        .zipWithNext { earlier, later -> earlier.daysUntil(later) }
+        .maxOrNull()
+        ?: 0
+
+    return when {
+        from.daysUntil(earliest) > widestGap -> from to to
+        latest >= to -> null
+        else -> latest to to
+    }
 }
 
 internal fun RateEntity.describes(pair: WatchedPairEntity): Boolean =
