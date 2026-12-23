@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import dev.faizksen.kursor.converter.resources.Res
 import dev.faizksen.kursor.converter.resources.converter_currency_sheet_given
 import dev.faizksen.kursor.converter.resources.converter_currency_sheet_taken
@@ -251,40 +252,60 @@ private fun SheetScaffold(
 ) {
     val listState = rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.canScrollBackward } }
+    val beside = searchBeside && query != null
 
     LazyColumn(
         state = listState,
         modifier = Modifier.padding(horizontal = KursorDimens.bottomSheetPaddingHorizontal),
     ) {
-        item {
-            SheetHeader(
-                title = title,
-                note = note,
-                query = query.takeIf { searchBeside },
-                onQueryChanged = onQueryChanged,
-            )
+        if (!beside) {
+            item { Heading(title = title, note = note) }
         }
 
-        if (query != null && !searchBeside) {
+        if (query != null) {
             stickyHeader {
-                Surface(color = KursorTheme.colorScheme.surface) {
-                    Column {
+                PinnedTop(scrolled = scrolled) {
+                    if (beside) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(
+                                KursorDimens.metaRowSpacing,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = title,
+                                style = KursorTheme.typography.titleLarge,
+                                color = KursorTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            SearchField(
+                                query = query,
+                                onQueryChanged = onQueryChanged,
+                                modifier = Modifier.width(SearchFieldWidth),
+                            )
+                        }
+                    } else {
                         SearchField(
                             query = query,
                             onQueryChanged = onQueryChanged,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = KursorDimens.listItemSpacing),
-                        )
-                        HorizontalDivider(
-                            color = if (scrolled) {
-                                KursorTheme.colorScheme.outlineVariant
-                            } else {
-                                Color.Transparent
-                            },
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
+            }
+        }
+
+        if (beside && note != null) {
+            item {
+                Text(
+                    text = note,
+                    style = KursorTheme.typography.bodyMedium,
+                    color = KursorTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = KursorDimens.listItemSpacing),
+                )
             }
         }
 
@@ -297,47 +318,40 @@ private fun SheetScaffold(
 }
 
 @Composable
-private fun SheetHeader(
-    title: String,
-    note: String?,
-    query: String?,
-    onQueryChanged: (String) -> Unit,
-) {
-    val heading: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing)) {
-            Text(
-                text = title,
-                style = KursorTheme.typography.titleLarge,
-                color = KursorTheme.colorScheme.onSurface,
+private fun PinnedTop(scrolled: Boolean, content: @Composable () -> Unit) {
+    Surface(color = KursorTheme.colorScheme.surface) {
+        Column(modifier = Modifier.padding(bottom = KursorDimens.listItemSpacing)) {
+            content()
+            HorizontalDivider(
+                color = if (scrolled) {
+                    KursorTheme.colorScheme.outlineVariant
+                } else {
+                    Color.Transparent
+                },
+                modifier = Modifier.padding(top = KursorDimens.listItemSpacing),
             )
-            if (note != null) {
-                Text(
-                    text = note,
-                    style = KursorTheme.typography.bodyMedium,
-                    color = KursorTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
+}
 
-    if (query == null) {
-        Column(modifier = Modifier.padding(bottom = KursorDimens.listItemSpacing)) { heading() }
-        return
-    }
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(KursorDimens.metaRowSpacing),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = KursorDimens.listItemSpacing),
+@Composable
+private fun Heading(title: String, note: String?) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(KursorDimens.listItemSpacing),
+        modifier = Modifier.padding(bottom = KursorDimens.listItemSpacing),
     ) {
-        Box(modifier = Modifier.weight(1f)) { heading() }
-        SearchField(
-            query = query,
-            onQueryChanged = onQueryChanged,
-            modifier = Modifier.width(SearchFieldWidth),
+        Text(
+            text = title,
+            style = KursorTheme.typography.titleLarge,
+            color = KursorTheme.colorScheme.onSurface,
         )
+        if (note != null) {
+            Text(
+                text = note,
+                style = KursorTheme.typography.bodyMedium,
+                color = KursorTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

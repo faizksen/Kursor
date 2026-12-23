@@ -58,7 +58,7 @@ class ConverterViewModel(
                     counterpart = null,
                     rate = null,
                     searching = true,
-                    trackedId = null,
+                    trackedId = trackedIdOf(pair),
                     issuers = emptyList(),
                     everyIssuerCount = 0,
                     showingEveryIssuer = false,
@@ -230,7 +230,9 @@ class ConverterViewModel(
     }
 
     private suspend fun startingPair(known: List<CurrencyCode>): CurrencyPair {
-        val watched = observeWatchlist().first().firstOrNull()?.watchedPair
+        if (watchlist.isEmpty()) watchlist = observeWatchlist().first()
+
+        val watched = watchlist.firstOrNull()?.watchedPair
 
         if (watched != null) return watched.displayedPair()
 

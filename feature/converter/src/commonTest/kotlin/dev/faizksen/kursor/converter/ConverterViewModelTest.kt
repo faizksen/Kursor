@@ -224,6 +224,18 @@ class ConverterViewModelTest {
     }
 
     @Test
+    fun `a pair on the list is marked even when the list arrived first`() = runTest {
+        watchlist.value = listOf(watched(CurrencyPair(EUR, USD), id = 4))
+        rates = mapOf((CurrencyPair(EUR, USD) to null) to rate(CurrencyPair(EUR, USD), "1.0825"))
+
+        val viewModel = viewModel()
+        runCurrent()
+        watchlist.value = watchlist.value
+
+        assertEquals(4L, viewModel.state().trackedId)
+    }
+
+    @Test
     fun `tracking adds the pair with the issuer that was shown`() = runTest {
         rates = mapOf((CurrencyPair(EUR, USD) to null) to rate(CurrencyPair(EUR, USD), "1.0825"))
 
