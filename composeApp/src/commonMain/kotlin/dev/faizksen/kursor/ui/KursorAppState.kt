@@ -2,6 +2,8 @@ package dev.faizksen.kursor.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -31,6 +33,15 @@ class KursorAppState(
             return TopLevelDestination.entries.firstOrNull { current.isRouteInHierarchy(it.route) }
         }
 
+    val showsNavigation: Boolean
+        @Composable get() {
+            val visible by navController.visibleEntries.collectAsState()
+
+            if (visible.isEmpty()) return false
+
+            return visible.all { entry -> entry.destination.topLevel() != null }
+        }
+
     fun navigateToTopLevelDestination(destination: TopLevelDestination) {
         val options = navOptions {
             popUpTo(navController.graph.findStartDestination().id) {
@@ -57,3 +68,6 @@ fun rememberKursorAppState(
 
 private fun NavDestination?.isRouteInHierarchy(route: KClass<*>) =
     this?.hierarchy?.any { it.hasRoute(route) } == true
+
+private fun NavDestination.topLevel(): TopLevelDestination? = TopLevelDestination.entries
+    .firstOrNull { destination -> isRouteInHierarchy(destination.route) }

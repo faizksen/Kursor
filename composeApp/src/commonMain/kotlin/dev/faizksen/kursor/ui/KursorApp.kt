@@ -20,6 +20,7 @@ fun KursorApp(
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfoV2(),
 ) {
     val currentDestination = appState.currentTopLevelDestination
+    val showsNavigation = appState.showsNavigation
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             TopLevelDestination.entries.forEach { destination ->
@@ -31,7 +32,7 @@ fun KursorApp(
                 )
             }
         },
-        layoutType = if (currentDestination == null) {
+        layoutType = if (!showsNavigation) {
             NavigationSuiteType.None
         } else {
             navigationTypeFor(windowAdaptiveInfo)
